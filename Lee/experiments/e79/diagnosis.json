@@ -1,0 +1,93 @@
+{
+  "passed": true,
+  "records": [
+    {
+      "policy_seed": 0,
+      "air_offset": -0.181640625,
+      "native_upper_breaches": 0,
+      "matched_upper_breaches": 0,
+      "matched_predicted_component_increase_rows": [
+        23131,
+        0
+      ],
+      "native_do_difference_pct_points": -0.0026315789473684214,
+      "matched_do_difference_pct_points": -0.006578947368421053,
+      "matched_nh4_difference_pct_points": -0.2743421052631554,
+      "audit_sha256": "e5b4e773ffd951102c24ce1589020643b1c3efc9919d55be678247964b251cb8",
+      "comparison_sha256": "c902ba4d7446ddbe19521f247d6483c9c01e553f17b90757ce9998b10e19d74e"
+    },
+    {
+      "policy_seed": 1,
+      "air_offset": -0.015625,
+      "native_upper_breaches": 0,
+      "matched_upper_breaches": 0,
+      "matched_predicted_component_increase_rows": [
+        4064,
+        0
+      ],
+      "native_do_difference_pct_points": -0.021710526315789465,
+      "matched_do_difference_pct_points": -0.03026315789473684,
+      "matched_nh4_difference_pct_points": -0.8559210526315777,
+      "audit_sha256": "74f625e6375994425ffb62df5a60414c3e8e566e344da83f43aef5b6033251f9",
+      "comparison_sha256": "01044488fd23b7249587e2569fab37a85cf0eb4811213dd356c68462b00a7b89"
+    },
+    {
+      "policy_seed": 2,
+      "air_offset": -0.173828125,
+      "native_upper_breaches": 0,
+      "matched_upper_breaches": 0,
+      "matched_predicted_component_increase_rows": [
+        13812,
+        0
+      ],
+      "native_do_difference_pct_points": 0.0532894736842105,
+      "matched_do_difference_pct_points": -0.1230263157894737,
+      "matched_nh4_difference_pct_points": -3.187500000000007,
+      "audit_sha256": "45bb06f8a166c33879bb284c616e8a11cf9f00ef82acbaa44d2a5d461ceadbd5",
+      "comparison_sha256": "2ede51f72c7dcf77dd816d71b4d78499e36309651319cba4fe9985fba8028700"
+    },
+    {
+      "policy_seed": 3,
+      "air_offset": 0.08203125,
+      "native_upper_breaches": 0,
+      "matched_upper_breaches": 6900,
+      "matched_predicted_component_increase_rows": [
+        0,
+        19239
+      ],
+      "native_do_difference_pct_points": -0.07039473684210518,
+      "matched_do_difference_pct_points": 0.010526315789473717,
+      "matched_nh4_difference_pct_points": -2.4381578947368396,
+      "audit_sha256": "925b7b3e4fcce14d3f39ee41a3f81d6690b0ce52b85964076298450dc4f3d1e8",
+      "comparison_sha256": "514262e5504b2d3a9c47687e71bf0b3e2bef5a21c2777e6b5b9823415a731c79"
+    },
+    {
+      "policy_seed": 4,
+      "air_offset": -0.078125,
+      "native_upper_breaches": 0,
+      "matched_upper_breaches": 0,
+      "matched_predicted_component_increase_rows": [
+        9174,
+        0
+      ],
+      "native_do_difference_pct_points": 0.003947368421052633,
+      "matched_do_difference_pct_points": 0.0,
+      "matched_nh4_difference_pct_points": -7.958552631578943,
+      "audit_sha256": "9039f137c65b4adce8a0d29ca059a11d6e599faeb39fb9c38d7ed86ef71fe763",
+      "comparison_sha256": "34b5a2c1d18a2bbfb2cdf7437d5c353ddb5b64f10c17d185fc300d473bf3f153"
+    }
+  ],
+  "checks": {
+    "all_five_seeds_air_matched": true,
+    "cost_difference_interval_below_zero": true,
+    "nh4_difference_interval_below_zero": true,
+    "do_difference_interval_not_above_zero": false
+  },
+  "test_evaluated": false,
+  "new_environment_queries": 0,
+  "new_fitting": false,
+  "code_commit": "d1660471c9c764a0e188b5f0a6f256097b8db795",
+  "source_sha256": "415ebb408a66d0ab9199e56a08cb6f66324767ae91c4ad1f4b0d11a4c8cf56d0",
+  "comparison_sha256": "93d05945a386637e160939285a4f8d8f717549f4d8317eec9bfac1580f0708bb",
+  "limitation": "Aggregates describe different trajectories; guard breaches do not identify causes of physical DO outcomes."
+}

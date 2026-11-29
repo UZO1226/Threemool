@@ -1,0 +1,24 @@
+{
+ "experiment": "e156",
+ "status": "사전 등록 2026-11-29, 결과 전",
+ "question": "e155 H4 에서 사라진 ABAC 차단 몫은 차단 모델과 평가 세계의 어긋남 때문인가, past148 세계의 성질인가",
+ "controllers": "e155 와 같음: ABAC (3.2, 4000, 1600), e50 ppo, fcsrl, fcsrl_actor seed 0~4, 결정적, model_final",
+ "shield": "MinAirBrake(<차단 모델>, 3.5, 1, 'others', **Park/experiments/e38/run_e38.BRAKE), 설정 다시 맞추지 않음",
+ "shield_models": {"v11": "e50 prepared/surrogate.pkl", "past148": "e139 prefix148 surrogate.pkl"},
+ "evaluators": ["v11", "past148"],
+ "days": "검증 40일만, test 불러오지 않음",
+ "new_jobs": "차단 모델 past148 x 평가 2 x 제어기 16 = 32",
+ "reused": "차단 없음과 차단 모델 v11 은 e155 기록, 사전 검사로 재현 확인 (ABAC, ppo s0, 평가 2개, 로그 배열 완전 일치)",
+ "unit": "날짜, 구성원 평균 뒤 seed 평균, 짝 차이, 5일 원형 블록 10000번 95% 백분위, 비교마다 rng seed 0",
+ "hypotheses": {
+  "H1": "평가 past148, ABAC: shield(past148) - none 구간 상한 < 0 이면 지지 (주)",
+  "H2": "평가 past148, ABAC: shield(past148) - shield(v11) 구간 상한 < 0 이면 지지",
+  "H3": "평가 v11, ABAC: shield(past148) - none, 아래/0 포함/위 세 갈래",
+  "confirm": "학습 정책 세 방법 각각 같은 비교, ABAC 판정은 바꾸지 않음"
+ },
+ "outcomes": {
+  "H1_and_H2": "차단의 몫은 모델이 평가 세계와 맞을 때 생김, e155 H4 소실은 어긋남 때문. 한계를 '현장 반응을 맞게 예측하는 모델 전제' 로 바꿈",
+  "H1_fail": "past148 세계에서는 맞는 모델로도 ABAC 차단 몫 없음, 순환 구조 주 한계 유지",
+  "H1_only": "차단 몫은 생기나 모델 일치의 몫은 가르지 못함"
+ }
+}
