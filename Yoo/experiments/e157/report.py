@@ -34,20 +34,27 @@ def main():
     rows, paired, by_seed = [], [], []
     for ev in MODELS:
         arms = {}
-        for arm in ('none', 'risk', 'shield', *ARMS):
+        for arm in ('none', 'risk', 'shield', *ARMS, 'actor_shield', 'actor_cut_only'):
             data = []
             for seed in ref.SEEDS:
-                path = OUTPUT / f'{ev}_{seed}_{arm}.npz' if arm in ARMS else reference_log(ev, seed, arm)
+                if arm in (*ARMS, 'actor_cut_only'):
+                    path = OUTPUT / f'{ev}_{seed}_{arm}.npz'
+                elif arm == 'actor_shield':
+                    path = reference_log(ev, seed, 'shield', 'fcsrl_actor')
+                else:
+                    path = reference_log(ev, seed, arm)
                 data.append(daily(path, days, members))
             arms[arm] = np.stack(data)
             rows.append(dict(model=ev, arm=arm, **dict(zip(METRICS, arms[arm].mean(axis=(0, 1))))))
-        for arm in ARMS:
-            difference = arms[arm] - arms['shield']
+        comparisons = [(arm, 'shield') for arm in ARMS]
+        comparisons += [('actor_cut_only', other) for other in ('actor_shield', 'cut_only', 'shield')]
+        for arm, other in comparisons:
+            difference = arms[arm] - arms[other]
             for seed, m in zip(ref.SEEDS, difference.mean(axis=1)):
-                by_seed.append(dict(model=ev, arm=arm, seed=seed, **dict(zip(METRICS, m))))
+                by_seed.append(dict(model=ev, arm=arm, reference=other, seed=seed, **dict(zip(METRICS, m))))
             for key, values in zip(METRICS, difference.mean(axis=0).T):
                 lo, hi = ref.block_ci(values, np.random.default_rng(0))
-                paired.append(dict(model=ev, arm=arm, metric=key, delta=values.mean(), lower=lo, upper=hi))
+                paired.append(dict(model=ev, arm=arm, reference=other, metric=key, delta=values.mean(), lower=lo, upper=hi))
     write_csv('means.csv', rows)
     write_csv('differences.csv', paired)
     write_csv('seeds.csv', by_seed)

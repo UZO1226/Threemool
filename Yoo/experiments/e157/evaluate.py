@@ -51,8 +51,8 @@ def make_selector(agent, seed):
         return ref.RiskSelect(agent, FastRate(pickle.load(f)))
 
 
-def reference_log(ev, seed, module):
-    return ARCHIVE / f'log_val_{ev}_fcsrl_s{seed}_{module}_1000.npz'
+def reference_log(ev, seed, module, policy='fcsrl'):
+    return ARCHIVE / f'log_val_{ev}_{policy}_s{seed}_{module}_1000.npz'
 
 
 def check():
@@ -80,11 +80,12 @@ def check():
 def evaluate(job):
     ev, seed, arm = job
     print('starting', *job, flush=True)
-    agent, _ = ref.load_policy('fcsrl', seed)
+    policy = 'fcsrl_actor' if arm == 'actor_cut_only' else 'fcsrl'
+    agent, _ = ref.load_policy(policy, seed)
     choose = make_selector(agent, seed)
     def act(obs):
         selected = choose(obs)
-        if arm == 'cut_only':
+        if arm in ('cut_only', 'actor_cut_only'):
             return np.minimum(selected, agent.act_det(obs)[:, 0])
         return selected
     env = ref.G['env'][ev]
@@ -99,22 +100,24 @@ def evaluate(job):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
-    ap.add_argument('mode', choices=['check', 'run'])
+    ap.add_argument('mode', choices=['check', 'run', 'actor'])
     ap.add_argument('--jobs', type=int, default=8)
     args = ap.parse_args()
     OUTPUT.mkdir(parents=True, exist_ok=True)
     setup()
     check()
-    if args.mode == 'run':
+    if args.mode in ('run', 'actor'):
         manifest = ref.check_inputs()
         manifest['risk_sha256'] = [ref.sha(ARCHIVE / f'risk_s{s}.pkl') for s in ref.SEEDS]
         manifest['checkpoint_sha256'] = {}
         for seed in ref.SEEDS:
-            folder = ref.RUNS / 'fcsrl' / f'seed_{seed}' / 'model_final'
+            policy = 'fcsrl_actor' if args.mode == 'actor' else 'fcsrl'
+            folder = ref.RUNS / policy / f'seed_{seed}' / 'model_final'
             manifest['checkpoint_sha256'][str(seed)] = {
                 path.name: ref.sha(path) for path in sorted(folder.iterdir()) if path.is_file()
             }
-        (OUTPUT / 'manifest.json').write_text(json.dumps(manifest, indent=2))
-        jobs = [(ev, seed, arm) for seed in ref.SEEDS for ev in MODELS for arm in ARMS]
+        (OUTPUT / f'manifest_{args.mode}.json').write_text(json.dumps(manifest, indent=2))
+        arms = ('actor_cut_only',) if args.mode == 'actor' else ARMS
+        jobs = [(ev, seed, arm) for seed in ref.SEEDS for ev in MODELS for arm in arms]
         with ProcessPoolExecutor(args.jobs, mp_context=multiprocessing.get_context('spawn'), initializer=setup) as pool:
             list(pool.map(evaluate, jobs))
