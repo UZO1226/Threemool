@@ -19,3 +19,5 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=/home/jio/fcsrl_src/F
 ```
 
 원시 시점별 결과는 /home/jio/fcsrl_src/results/e166/main/predictions.csv에 있다. [평가 수치와 5일 블록 구간](metrics.csv), [선행 근거 및 사전 설계](REFERENCES_AND_DESIGN.md)
+
+독립 심사에서 시점별 원결과로 44개 MAE와 산포 온라인 대 무보정의 4개 직접 구간을 검산했다. 10월 평가의 산포 및 부호오차 상관 −0.341은 e165 심사에서 이미 공개됐다. 따라서 산포 결과는 개발 관측이다. metrics.csv의 difference는 지수 평균 MAE 빼기 해당 방법 MAE이며, review.csv는 산포 온라인 MAE 빼기 무보정 MAE이다. 날짜와 실측이 동일해 두 모델 비교는 모델 민감도 검사다. [직접 비교](review.csv)
