@@ -1,5 +1,6 @@
 """Rebuild the frozen e159 decisions. Inspect paired disagreements and severity."""
 import argparse
+import json
 from pathlib import Path
 import sys
 
@@ -140,6 +141,13 @@ def run(out):
     totals['without_date'] = [days[days.date != day].groupby('seed').net.mean().mean() for day in totals.index]
     np.testing.assert_allclose(totals.contribution.sum(), seed_avg.net.mean(), atol=1e-10)
     totals.to_csv(HERE/'severity_dates.csv')
+    top = totals.contribution.abs().nlargest(3).index
+    rest = days[~days.date.isin(top)].groupby('seed').net.mean()
+    summary = dict(top_absolute_dates=list(top), mean_after_removing_three=float(rest.mean()))
+    for arm in ARMS:
+        summary[arm + '_all'] = {k:int(v) for k,v in pairs[arm].value_counts().items()}
+        assert summary[arm + '_all']['clean'] == 709 - int(ref.xs(arm, level='method').harmed.sum())
+    (HERE/'summary.json').write_text(json.dumps(summary, indent=2)+'\n')
 
 
 if __name__ == '__main__':
