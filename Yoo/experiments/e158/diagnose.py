@@ -71,8 +71,8 @@ def summarise(df):
                   up=(df.direction == 'up').sum(), same=(df.direction == 'same').sum(),
                   match_1m3h=(df.t == df.material_t).sum(), eligible=len(eligible),
                   first_down_step_median=df.loc[df.direction == 'down','t'].median(),
-                  nh_higher_15=eligible.any_higher_15.sum(),
-                  recovered=eligible.recovered.sum(), saved_1h=saved.sum(),
+                  nh_higher_15=eligible.any_higher_15.astype(bool).sum(),
+                  recovered=eligible.recovered.astype(bool).sum(), saved_1h=saved.sum(),
                   recovered_after_1h=(saved & (eligible.air_end >= 0)).sum(),
                   up_later_used_pct=100 * eligible.up_used.sum() / eligible.up_later.sum()
                   if eligible.up_later.sum() else np.nan)
