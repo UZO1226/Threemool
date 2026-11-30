@@ -107,7 +107,12 @@ if __name__ == '__main__':
     if args.mode == 'run':
         manifest = ref.check_inputs()
         manifest['risk_sha256'] = [ref.sha(ARCHIVE / f'risk_s{s}.pkl') for s in ref.SEEDS]
-        manifest['checkpoint_sha256'] = [ref.sha(ref.RUNS / 'fcsrl' / f'seed_{s}' / 'model_final') for s in ref.SEEDS]
+        manifest['checkpoint_sha256'] = {}
+        for seed in ref.SEEDS:
+            folder = ref.RUNS / 'fcsrl' / f'seed_{seed}' / 'model_final'
+            manifest['checkpoint_sha256'][str(seed)] = {
+                path.name: ref.sha(path) for path in sorted(folder.iterdir()) if path.is_file()
+            }
         (OUTPUT / 'manifest.json').write_text(json.dumps(manifest, indent=2))
         jobs = [(ev, seed, arm) for seed in ref.SEEDS for ev in MODELS for arm in ARMS]
         with ProcessPoolExecutor(args.jobs, mp_context=multiprocessing.get_context('fork')) as pool:
