@@ -1,0 +1,3 @@
+mode,method,threshold,events,detected,false,alerts,precision,window_tp,window_fp,median_lead_minutes
+cal,slope,4.0,3,3,10,13,0.23076923076923078,8,14,30.0
+eval,slope,4.0,14,14,59,73,0.1917808219178082,35,108,45.0

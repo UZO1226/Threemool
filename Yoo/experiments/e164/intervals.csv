@@ -1,0 +1,9 @@
+baseline,metric,difference,low,high
+trend,tp,1.0,0.0,3.0
+trend,fp,55.0,-1.0,111.0
+mlp,tp,0.0,0.0,0.0
+mlp,fp,9.0,-3.0,21.0
+supervised_encoder,tp,0.0,0.0,0.0
+supervised_encoder,fp,0.0,-7.0,7.0
+random,tp,1.0,0.0,3.0
+random,fp,-19.0,-75.0,39.0

@@ -1,0 +1,23 @@
+{
+  "eligible_days": 25,
+  "safe_windows": 14875,
+  "event_windows": 525,
+  "joint_seeds": 0,
+  "comparisons": [
+    {
+      "comparison": "vrex-mixed",
+      "difference": -0.0005364264098274086,
+      "lower": -0.0013753969927398854,
+      "upper": 0.0004988764093258604,
+      "seeds_gain01": 0
+    },
+    {
+      "comparison": "vrex-history",
+      "difference": -0.021797717592524624,
+      "lower": -0.060873121428214154,
+      "upper": 0.02056499265617747,
+      "seeds_gain01": 1
+    }
+  ],
+  "passed": false
+}

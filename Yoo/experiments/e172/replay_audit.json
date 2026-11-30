@@ -1,0 +1,67 @@
+[
+  {
+    "seed": 0,
+    "all_66_updates_identical": true,
+    "first_difference": null,
+    "checkpoint_identical": {
+      "config.json": true,
+      "model.pt": true,
+      "normalizer.json": true,
+      "prior.pt": true,
+      "representation.json": true,
+      "representation.pt": true
+    }
+  },
+  {
+    "seed": 1,
+    "all_66_updates_identical": true,
+    "first_difference": null,
+    "checkpoint_identical": {
+      "config.json": true,
+      "model.pt": true,
+      "normalizer.json": true,
+      "prior.pt": true,
+      "representation.json": true,
+      "representation.pt": true
+    }
+  },
+  {
+    "seed": 2,
+    "all_66_updates_identical": true,
+    "first_difference": null,
+    "checkpoint_identical": {
+      "config.json": true,
+      "model.pt": true,
+      "normalizer.json": true,
+      "prior.pt": true,
+      "representation.json": true,
+      "representation.pt": true
+    }
+  },
+  {
+    "seed": 3,
+    "all_66_updates_identical": true,
+    "first_difference": null,
+    "checkpoint_identical": {
+      "config.json": true,
+      "model.pt": true,
+      "normalizer.json": true,
+      "prior.pt": true,
+      "representation.json": true,
+      "representation.pt": true
+    }
+  },
+  {
+    "seed": 4,
+    "all_66_updates_identical": true,
+    "first_difference": null,
+    "checkpoint_identical": {
+      "config.json": true,
+      "model.pt": true,
+      "normalizer.json": true,
+      "prior.pt": true,
+      "representation.json": true,
+      "representation.pt": true
+    }
+  }
+]
