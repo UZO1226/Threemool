@@ -98,8 +98,8 @@ def evaluate(key):
             print("evaluated", arm, seed, world, mode, flush=True)
 
 
-def watch(jobs, backend):
-    pending = [(a,s) for s in range(8) for a in ARMS]
+def watch(jobs, backend, reserved=()):
+    pending = [(a,s) for s in range(8) for a in ARMS if f"{a}/{s}" not in reserved]
     with ProcessPoolExecutor(jobs, initializer=setup, initargs=(backend,)) as pool:
         active = {}
         while pending or active:
@@ -123,6 +123,7 @@ if __name__ == "__main__":
     p.add_argument("mode", choices=["check", "watch", "replay"])
     p.add_argument("--jobs", type=int, default=3)
     p.add_argument("--backend", choices=["table","old"], default="table")
+    p.add_argument("--reserved", nargs="*", default=[], help="arm/seed pairs already running in another worker")
     args = p.parse_args()
     if args.mode == "check":
         setup(args.backend)
@@ -141,4 +142,4 @@ if __name__ == "__main__":
                 np.testing.assert_array_equal(v, original[k])
         print("all 19,000 transitions equal to prior shield implementation", flush=True)
     else:
-        watch(args.jobs, args.backend)
+        watch(args.jobs, args.backend, args.reserved)
