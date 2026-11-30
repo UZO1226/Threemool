@@ -1,0 +1,9 @@
+input,group,windows,normal_through_60,first_at_30,first_at_45,first_at_60
+asof,park_false,114,87,17,7,3
+asof,removed_false,57,49,3,3,2
+asof,retained_false,57,38,14,4,1
+asof,no_park_alarm,2961,2724,71,81,85
+native,park_false,112,86,16,7,3
+native,removed_false,55,48,2,3,2
+native,retained_false,57,38,14,4,1
+native,no_park_alarm,2963,2725,72,81,85
