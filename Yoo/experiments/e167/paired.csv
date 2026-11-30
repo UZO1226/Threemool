@@ -1,0 +1,13 @@
+mode,method,baseline,wins,losses,exact_p
+frozen,online,slope,0,0,1.0
+frozen,online,logistic,0,0,1.0
+frozen,online,static,0,0,1.0
+frozen,combined,slope,0,0,1.0
+frozen,combined,logistic,0,0,1.0
+frozen,combined,static,0,0,1.0
+retrospective,online,slope,0,1,1.0
+retrospective,online,logistic,2,1,1.0
+retrospective,online,static,2,0,0.5
+retrospective,combined,slope,0,0,1.0
+retrospective,combined,logistic,2,0,0.5
+retrospective,combined,static,3,0,0.25
