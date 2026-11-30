@@ -34,6 +34,26 @@ Table: Daily cost and air by execution module on the same controllers | 같은 �
 차단을 켠 상태에서 학습 정책과 피드백 제어기를 비교하면 하루 비용 차이는 평가 모델과 날짜에 따라 −0.38~+0.12였다. 학습 정책이 공기를 덜 쓴 것은 정책을 학습한 188일뿐이었으며, 검증 40일에는 기본 FCSRL이 8,696 m³ [6,549, 10,876] 더 사용했다. 이 비교는 결과를 본 뒤 추가하였으므로 판정에는 사용하지 않았다. 이와 별도로, 표현 학습 정책은 차단 개입이 적다는 선행 관찰을 PPO-Lag와 같은 실행 공기량에서 확인하려 했다. 그러나 FCSRL의 공기량이 PPO-Lag 배율 0.9~1.1의 범위를 벗어난 시드가 5개 중 4개였고, 비교가 가능했던 한 시드에서는 FCSRL의 개입률이 7.85%p 높았다. 이 표본에서는 FCSRL 고유의 기여를 확인하지 못했다.
 <!-- exp: Yoo/e155 README.md and results.md, Park/e51 README.md, results commit 7080520 -->
 
+## 위험 선택과 예측 차단의 결합
+
+@tab:composition 은 기본 FCSRL에 차단만 붙인 경우와 비교한 결과다. 위험 선택을 그대로 차단 앞에 두면 두 모델에서 NH4와 DO 위반률의 평균이 모두 소폭 낮아졌고 공기는 각각 5,929 m³와 4,314 m³ 늘었다. 선택기가 제안한 증량을 원 명령으로 되돌리면 기준 모델에서는 공기가 1,320 m³ 줄었다(날짜 블록 95% 구간 −1,858~−793 m³). 그러나 DO 위반률의 평균이 0.045%p 높아졌고, 앞 148일 모델에서는 공기량 차이의 구간이 −675~+479 m³였다. 어느 모델에서도 이 감량 선택이 세 지표를 함께 만족한 시드는 하나였다.
+<!-- exp: Yoo/e157 means.csv, differences.csv and seeds.csv, results commit 77de9a4 -->
+
+Table: Change from shielded FCSRL on the same 40 validation days | 같은 검증 40일에서 기본 FCSRL 차단 단독 대비 결합 효과 {#tab:composition}
+
+| Evaluation model | Modules on FCSRL | Air change (m³) | NH4 change (pp) | DO change (pp) | Seeds meeting all criteria |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Base | Risk selection + shield | +5,929 | −0.015 | −0.013 | 0/5 |
+| Base | Cut selection + shield | −1,320 | −0.002 | +0.045 | 1/5 |
+| Base | Actor correction + cut selection + shield | −5,840 | +0.049 | +0.133 | 0/5 |
+| Past148 | Risk selection + shield | +4,314 | −0.115 | −0.158 | 0/5 |
+| Past148 | Cut selection + shield | −92 | +0.206 | −0.171 | 1/5 |
+| Past148 | Actor correction + cut selection + shield | +149 | +0.606 | −0.140 | 0/5 |
+<!-- exp: Yoo/e157 differences.csv and seeds.csv, results commit 77de9a4 -->
+
+출력 보정, 감량 선택, 차단을 모두 결합하자 기준 모델에서 공기량은 6.54% 줄었지만 두 위반률의 평균은 높아졌다. 앞 148일 모델에서는 NH4 위반률이 0.606%p 높아졌고(날짜 블록 95% 구간 +0.085~+1.416%p), DO 위반률은 0.140%p 낮아졌다. 출력을 보정한 정책을 그대로 유지하고 감량 선택만 추가해도 기준 모델에서는 공기가 1,995 m³ 줄면서 DO 위반률이 0.171%p 높아졌다. 두 모델이 같은 겨울 날짜와 다섯 정책 시드를 공유하므로 이 비교는 평가 모델에 대한 민감도를 보여준다.
+<!-- exp: Yoo/e157 differences.csv and means.csv, results commit 77de9a4 -->
+
 ## 다음 기간에서의 수질 개선과 공기 사용량
 
 @tab:chron 은 같은 시드에서 공기 사용 범위를 맞췄을 때 NH4 위반 시간과 초과 적분이 모두 줄고 DO 위반 시간이 늘지 않은 시드 수다. 결합 정책은 첫 기간에 기본 FCSRL보다 다섯 시드 모두에서 수질을 개선했다. 둘째 기간에는 평균 NH4 위반 시간이 77.26분 줄었지만 세 시드에서 초과 적분이 커져 두 시드만 통과했다. 결합 정책의 기본 대비 NH4 초과 적분 차이에 대한 95% 구간도 첫 기간 [−18.664, −5.153]에서 둘째 기간 [−12.397, +6.929]로 넓어졌다. 기본 및 위험 선택 단독을 대상으로 한 사전 주 비교에서 결합 정책의 우위는 두 기간에 걸쳐 재현되지 않았다.
