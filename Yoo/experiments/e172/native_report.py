@@ -1,4 +1,5 @@
 """Summarize e50 native checkpoints using development dates and e169 controls."""
+from importlib.util import module_from_spec, spec_from_file_location
 from itertools import combinations
 import json
 from pathlib import Path
@@ -7,8 +8,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-from train_frozen import base, factory, out, prep, root
-from importlib.util import module_from_spec, spec_from_file_location
+from train_frozen import factory, out, prep, root
 
 here = Path(__file__).resolve().parent
 spec = spec_from_file_location("e169_eval", here.parent / "e169/evaluate.py")
@@ -60,6 +60,10 @@ def report():
     for world in worlds:
         for seed in range(5):
             frames = {m: daily(m, seed, world) for m in methods}
+            if world == "v11":
+                recorded = json.loads((out / "frozen" / f"seed_{seed}" / "metrics.json").read_text())["val_final"]
+                for name, key in (("air", "air_m3"), ("cost", "cost")):
+                    np.testing.assert_allclose(frames["frozen"][name].mean(), recorded[key], atol=1e-8, rtol=1e-10)
             for method, frame in frames.items():
                 means.append(dict(world=world, seed=seed, method=method, **frame.mean().to_dict()))
                 days.append(frame.rename_axis("day").reset_index().assign(world=world, seed=seed, method=method))
