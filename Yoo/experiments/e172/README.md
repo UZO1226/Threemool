@@ -29,3 +29,9 @@ for seed in 0 1 2 3 4; do "$py" Yoo/experiments/e172/train_frozen.py --seed "$se
 ```
 
 원자료 디렉터리는 /home/jio/fcsrl_src/results/e172/main 이다. 학습 명령은 새 출력 경로를 요구한다. 저장된 원경로의 통계만 재생하려면 native_report.py report를 실행한다. [실험 설계](REFERENCES_AND_DESIGN.md) · [정책별 수치](operating_points.csv) · [시드별 차이 및 구간](paired.csv) · [시드 수 판정](summary.csv)
+
+## 두 학습 환경의 동치 검산
+
+심사 후 학습 표현군도 e172의 경로로 5시드 모두 처음부터 재학습했다. 시드마다 66회의 전체 훈련 로그가 원래 e50과 정확히 같았다(총 330회). Actor, 두 Critic, 행동 분포의 표준편차 파라미터, 인코더·보조망, prior의 저장 텐서가 모두 원본과 같았고 설정·정규화 JSON도 같았다. 겨울 평가 없이 재현했다. 이 재실행으로 학습 경로 차이가 e172의 시드별 비용 반전을 만들었다는 설명을 배제할 수 있다. [5시드 전체 검산](replay_audit.json)
+
+위 실행 환경에서 `"$py" Yoo/experiments/e172/replay_learned.py`로 저장된 두 학습 결과를 검산한다. 새 디렉터리에 학습까지 재실행할 때는 `--train`을 사용한다.
