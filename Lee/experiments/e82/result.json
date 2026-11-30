@@ -1,0 +1,443 @@
+{
+  "kind": "agent",
+  "evaluation_environment": "new",
+  "baseline_method": "e63_matched_risk_only_h4",
+  "candidate_method": "e81_fine_grid_executed_upper_guard",
+  "baseline_training_environment": "new",
+  "candidate_training_environment": "new",
+  "freeze_canonical_sha256": "a7aedafa35295d02369a43a76742b286eeff8e8608fe8029242935c491afa4b9",
+  "policy_seeds": [
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "metrics": {
+    "candidate_native": {
+      "air_m3": {
+        "baseline_mean": 64008.266554856535,
+        "candidate_mean": 66504.85424363747,
+        "baseline_sd": 16182.535873738052,
+        "candidate_sd": 14687.375923609608,
+        "baseline_values": [
+          53304.19749674649,
+          79829.45233417515,
+          47921.32222731888,
+          56008.88358916454,
+          82977.47712687757
+        ],
+        "candidate_values": [
+          57181.62049602713,
+          80356.16854563923,
+          54886.54388255615,
+          55490.20205272499,
+          84609.73624123987
+        ],
+        "paired_difference": [
+          3877.422999280636,
+          526.7162114640814,
+          6965.22165523727,
+          -518.6815364395516,
+          1632.2591143622994
+        ],
+        "paired_mean_difference": 2496.5876887809472,
+        "paired_seed_bootstrap95_ci": [
+          329.66569288227186,
+          5059.960835291306
+        ]
+      },
+      "cost": {
+        "baseline_mean": 14.13925,
+        "candidate_mean": 11.677000000000001,
+        "baseline_sd": 7.858826128945722,
+        "candidate_sd": 5.224755627509051,
+        "baseline_values": [
+          20.983125,
+          6.785625,
+          23.5,
+          12.823125,
+          6.604375
+        ],
+        "candidate_values": [
+          15.663125,
+          6.63125,
+          18.105625,
+          11.4525,
+          6.5325
+        ],
+        "paired_difference": [
+          -5.32,
+          -0.15437499999999993,
+          -5.394375,
+          -1.3706249999999986,
+          -0.07187500000000036
+        ],
+        "paired_mean_difference": -2.46225,
+        "paired_seed_bootstrap95_ci": [
+          -4.559875,
+          -0.36462499999999987
+        ]
+      },
+      "nh4_viol_pct": {
+        "baseline_mean": 14.328815789473685,
+        "candidate_mean": 11.872631578947367,
+        "baseline_sd": 8.818835397803142,
+        "candidate_sd": 5.909752550467425,
+        "baseline_values": [
+          21.852631578947367,
+          5.399342105263158,
+          24.719736842105263,
+          13.469736842105263,
+          6.2026315789473685
+        ],
+        "candidate_values": [
+          16.267105263157895,
+          5.725657894736842,
+          19.049342105263158,
+          12.023026315789473,
+          6.298026315789474
+        ],
+        "paired_difference": [
+          -5.585526315789473,
+          0.3263157894736839,
+          -5.6703947368421055,
+          -1.4467105263157904,
+          0.09539473684210531
+        ],
+        "paired_mean_difference": -2.456184210526316,
+        "paired_seed_bootstrap95_ci": [
+          -4.791710526315789,
+          -0.12065789473684241
+        ]
+      },
+      "do_viol_pct": {
+        "baseline_mean": 0.5546052631578947,
+        "candidate_mean": 0.4189473684210526,
+        "baseline_sd": 0.7278996543864792,
+        "candidate_sd": 0.5197514987940053,
+        "baseline_values": [
+          0.2348684210526316,
+          1.7434210526315792,
+          0.017105263157894738,
+          0.02828947368421052,
+          0.7493421052631578
+        ],
+        "candidate_values": [
+          0.22039473684210528,
+          1.2546052631578946,
+          0.009210526315789473,
+          0.03223684210526316,
+          0.5782894736842106
+        ],
+        "paired_difference": [
+          -0.014473684210526305,
+          -0.48881578947368465,
+          -0.007894736842105265,
+          0.00394736842105264,
+          -0.17105263157894723
+        ],
+        "paired_mean_difference": -0.13565789473684217,
+        "paired_seed_bootstrap95_ci": [
+          -0.32671052631578973,
+          -0.004473684210526311
+        ]
+      },
+      "reward": {
+        "baseline_mean": -28.448118468825122,
+        "candidate_mean": -29.55771299717221,
+        "baseline_sd": 7.192238166105799,
+        "candidate_sd": 6.52772263271538,
+        "baseline_values": [
+          -23.69075444299844,
+          -35.47975659296673,
+          -21.298365434363948,
+          -24.892837150739798,
+          -36.878878723056694
+        ],
+        "candidate_values": [
+          -25.414053553789834,
+          -35.713852686950766,
+          -24.39401950335829,
+          -24.66231202343333,
+          -37.60432721832883
+        ],
+        "paired_difference": [
+          -1.7232991107913946,
+          -0.23409609398403575,
+          -3.0956540689943424,
+          0.23052512730646768,
+          -0.7254484952721327
+        ],
+        "paired_mean_difference": -1.1095945283470876,
+        "paired_seed_bootstrap95_ci": [
+          -2.2488714823516913,
+          -0.14651808572545377
+        ]
+      },
+      "days_within_limit_pct": {
+        "baseline_mean": 70.35,
+        "candidate_mean": 75.4625,
+        "baseline_sd": 14.654790705602043,
+        "candidate_sd": 9.291040711351986,
+        "baseline_values": [
+          53.5625,
+          83.25,
+          56.9375,
+          72.625,
+          85.375
+        ],
+        "candidate_values": [
+          65.125,
+          83.5,
+          67.375,
+          75.4375,
+          85.875
+        ],
+        "paired_difference": [
+          11.5625,
+          0.25,
+          10.4375,
+          2.8125,
+          0.5
+        ],
+        "paired_mean_difference": 5.1125,
+        "paired_seed_bootstrap95_ci": [
+          0.8625,
+          9.3625
+        ]
+      }
+    },
+    "candidate_matched": {
+      "air_m3": {
+        "baseline_mean": 64008.266554856535,
+        "candidate_mean": 64001.73798569373,
+        "baseline_sd": 16182.535873738052,
+        "candidate_sd": 15978.664939780778,
+        "baseline_values": [
+          53304.19749674649,
+          79829.45233417515,
+          47921.32222731888,
+          56008.88358916454,
+          82977.47712687757
+        ],
+        "candidate_values": [
+          53620.630145062496,
+          79424.27584173798,
+          48457.00799396209,
+          55490.20205272499,
+          83016.57389498112
+        ],
+        "paired_difference": [
+          316.4326483160039,
+          -405.1764924371673,
+          535.6857666432115,
+          -518.6815364395516,
+          39.096768103554496
+        ],
+        "paired_mean_difference": -6.528569162789791,
+        "paired_seed_bootstrap95_ci": [
+          -361.72385792997665,
+          348.6667196043971
+        ]
+      },
+      "cost": {
+        "baseline_mean": 14.13925,
+        "candidate_mean": 13.605375,
+        "baseline_sd": 7.858826128945722,
+        "candidate_sd": 7.528881754201616,
+        "baseline_values": [
+          20.983125,
+          6.785625,
+          23.5,
+          12.823125,
+          6.604375
+        ],
+        "candidate_values": [
+          19.343125,
+          6.935,
+          23.5125,
+          11.4525,
+          6.78375
+        ],
+        "paired_difference": [
+          -1.6400000000000006,
+          0.14937500000000004,
+          0.01249999999999929,
+          -1.3706249999999986,
+          0.17937500000000028
+        ],
+        "paired_mean_difference": -0.5338749999999999,
+        "paired_seed_bootstrap95_ci": [
+          -1.22825,
+          0.13399999999999998
+        ]
+      },
+      "nh4_viol_pct": {
+        "baseline_mean": 14.328815789473685,
+        "candidate_mean": 13.961315789473684,
+        "baseline_sd": 8.818835397803142,
+        "candidate_sd": 8.276752239872561,
+        "baseline_values": [
+          21.852631578947367,
+          5.399342105263158,
+          24.719736842105263,
+          13.469736842105263,
+          6.2026315789473685
+        ],
+        "candidate_values": [
+          20.23421052631579,
+          6.117105263157895,
+          24.75,
+          12.023026315789473,
+          6.6822368421052625
+        ],
+        "paired_difference": [
+          -1.6184210526315788,
+          0.717763157894737,
+          0.03026315789473699,
+          -1.4467105263157904,
+          0.479605263157894
+        ],
+        "paired_mean_difference": -0.36750000000000027,
+        "paired_seed_bootstrap95_ci": [
+          -1.2200000000000002,
+          0.48499999999999976
+        ]
+      },
+      "do_viol_pct": {
+        "baseline_mean": 0.5546052631578947,
+        "candidate_mean": 0.3601315789473684,
+        "baseline_sd": 0.7278996543864792,
+        "candidate_sd": 0.4945195228886373,
+        "baseline_values": [
+          0.2348684210526316,
+          1.7434210526315792,
+          0.017105263157894738,
+          0.02828947368421052,
+          0.7493421052631578
+        ],
+        "candidate_values": [
+          0.12697368421052632,
+          1.1828947368421052,
+          0.0,
+          0.03223684210526316,
+          0.4585526315789474
+        ],
+        "paired_difference": [
+          -0.10789473684210527,
+          -0.560526315789474,
+          -0.017105263157894738,
+          0.00394736842105264,
+          -0.29078947368421043
+        ],
+        "paired_mean_difference": -0.19447368421052635,
+        "paired_seed_bootstrap95_ci": [
+          -0.3978947368421054,
+          -0.02684210526315789
+        ]
+      },
+      "reward": {
+        "baseline_mean": -28.448118468825122,
+        "candidate_mean": -28.44521688253055,
+        "baseline_sd": 7.192238166105799,
+        "candidate_sd": 7.10162886212479,
+        "baseline_values": [
+          -23.69075444299844,
+          -35.47975659296673,
+          -21.298365434363948,
+          -24.892837150739798,
+          -36.878878723056694
+        ],
+        "candidate_values": [
+          -23.83139117558333,
+          -35.29967815188355,
+          -21.536447997316486,
+          -24.66231202343333,
+          -36.896255064436055
+        ],
+        "paired_difference": [
+          -0.14063673258489118,
+          0.18007844108318238,
+          -0.23808256295253827,
+          0.23052512730646768,
+          -0.017376341379360838
+        ],
+        "paired_mean_difference": 0.002901586294571956,
+        "paired_seed_bootstrap95_ci": [
+          -0.15496298649084395,
+          0.16076615907998787
+        ]
+      },
+      "days_within_limit_pct": {
+        "baseline_mean": 70.35,
+        "candidate_mean": 71.3875,
+        "baseline_sd": 14.654790705602043,
+        "candidate_sd": 14.181124668904086,
+        "baseline_values": [
+          53.5625,
+          83.25,
+          56.9375,
+          72.625,
+          85.375
+        ],
+        "candidate_values": [
+          56.875,
+          83.125,
+          55.93749999999999,
+          75.4375,
+          85.5625
+        ],
+        "paired_difference": [
+          3.3125,
+          -0.125,
+          -1.000000000000007,
+          2.8125,
+          0.1875
+        ],
+        "paired_mean_difference": 1.0374999999999985,
+        "paired_seed_bootstrap95_ci": [
+          -0.41250000000000286,
+          2.525
+        ]
+      }
+    }
+  },
+  "checks": {
+    "all_five_seeds_air_matched": false,
+    "cost_difference_interval_below_zero": false,
+    "nh4_difference_interval_below_zero": false,
+    "do_difference_interval_not_above_zero": true
+  },
+  "meets_prespecified_simulation_criterion": false,
+  "test_evaluated": false,
+  "uncertainty_unit": "Five fresh policy training seeds5 through9, sample SD ddof1 and10000 paired seed-bootstrap resamples. Model members, noise draws and dates are not independent policy seeds.",
+  "limitations": "Fresh policy randomness on the same reused validation dates, not an independent observational holdout; frozen surrogate and air-matched actions; no physical plant claim. The refined air grid is finite and the offset is part of the guarded policy.",
+  "independent_replays": [
+    {
+      "seed": 5,
+      "pair_sha256": "38c42de362da9cb5504be9d5f8110299632c9f483bd18419dda1112ab29153ed",
+      "audit_sha256": "b03246651d8771579a309c8989a2db2da79ed0b4defcf079e7ced5c82f26dd9e"
+    },
+    {
+      "seed": 6,
+      "pair_sha256": "de94c66b9d61b2790c312d606a7b3f1fe199e8a4ddfa53c4a274cdf6cd969f85",
+      "audit_sha256": "4a8b5ccf0859033ca354241a4a1b6e98a69b15afb7b9618679e5a24f10934270"
+    },
+    {
+      "seed": 7,
+      "pair_sha256": "a0f86f446edafa86b8a1e212cb8e3ff7c1b7bca7d411fd36e230fe9f516bb3e3",
+      "audit_sha256": "50e3ac773db92e1b9ea2b006e233690405314334fbd7ec912610b52263fd5b5d"
+    },
+    {
+      "seed": 8,
+      "pair_sha256": "d3fe9a8bb4bfab7604051400f95aead1921a769d77c28de88fbc4ba71ca634a1",
+      "audit_sha256": "55a81892b3e6a39deb867d96d4d0535f5b07280d68d8fb21fca737e5e70c7554"
+    },
+    {
+      "seed": 9,
+      "pair_sha256": "c6aa687d15510b733ad659c4d0ee9c56a4fc38a68b08a04bbbac989f4a593290",
+      "audit_sha256": "79b2fd7d56a45815969b20e854175d165f3656fc6310c3949657971637409db1"
+    }
+  ]
+}
