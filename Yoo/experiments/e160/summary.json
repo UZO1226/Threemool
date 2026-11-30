@@ -1,0 +1,24 @@
+{
+  "top_absolute_dates": [
+    "2021-09-29",
+    "2021-10-31",
+    "2021-10-20"
+  ],
+  "mean_after_removing_three": -0.0009016567796966974,
+  "original_all": {
+    "clean": 593,
+    "nh4_count": 64,
+    "excess_only_small": 21,
+    "excess_only_large": 14,
+    "do_count": 13,
+    "both_counts": 4
+  },
+  "updated_all": {
+    "clean": 585,
+    "nh4_count": 65,
+    "excess_only_small": 30,
+    "excess_only_large": 16,
+    "do_count": 8,
+    "both_counts": 5
+  }
+}
