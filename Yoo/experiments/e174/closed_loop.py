@@ -2,13 +2,17 @@
 import argparse
 from concurrent.futures import ProcessPoolExecutor
 import json
+import sys
 import time
 import numpy as np
 import torch
 
-from history import ARMS, OUT, HistoryEnv, base, factory, fast, load_development, prep, root
+from history import ARMS, HERE, OUT, HistoryEnv, base, factory, fast, load_development, prep, root
 from native_report import previous
 from risk import FastRate, logits
+
+sys.path.insert(0, str(HERE.parent / "e157"))
+from min_brake_park import MinAirBrake
 
 WORLDS = ("v11", "past148")
 FILTERS = ("off", "on")
@@ -27,6 +31,7 @@ class NumericTrees:
 
 
 def setup():
+    assert (HERE.parent / "e157/min_brake_park.py").read_bytes() == (HERE.parents[2] / "Park/code/min_brake.py").read_bytes()
     torch.set_num_threads(1)
     base.DeviceConfig().select_device(-1)
     splits, days = load_development(None)
@@ -45,7 +50,7 @@ def setup():
 
 
 def brake(dyn):
-    return previous.old.MinAirBrake(dyn, 3.5, 1, "others", **previous.old.run_e38.BRAKE)
+    return MinAirBrake(dyn, 3.5, 1, "others", **previous.old.run_e38.BRAKE)
 
 
 def check():
