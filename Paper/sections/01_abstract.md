@@ -1,10 +1,10 @@
 <!-- owner: none -->
 ## Abstract
 
-Using Tilburg wastewater records and learned surrogates, we evaluated FCSRL aeration policies with two execution-time modules. On 15 policies, a predictive shield cut daily cost over 188 training days from 11.5 to 12.7 to about 1.7 while using more air, and beat risk-based action selection on 40 validation days. With the shield on, learned policies differed little from an ammonium feedback controller, and FCSRL did not reduce shield intervention relative to PPO-Lag at equal air. Swapping models showed that the shield improved the feedback controller only when its prediction model matched the evaluation model.
+We evaluated FCSRL aeration control on surrogates fitted to Tilburg wastewater records. With the same five FCSRL policies on 40 validation days, risk-based action selection used 94,848 m³ per episode at a violation cost of 5.407. A predictive shield used 89,298 m³ at 4.348. In a second surrogate, shielding an ammonium feedback controller reduced total cost while ammonium violations increased. Four of five seeds lacked common air support for comparing shield use by FCSRL and PPO-Lag. Field savings remain unverified.
 <!-- exp: Yoo/e155 and Yoo/e156 results.md, results commits 7080520 and f3897ed -->
 
 ## 요약
 
-Tilburg 하수처리장 운전 기록과 이를 학습한 대리 모델로 안전 강화학습 기법 FCSRL의 폭기 정책과 실행 직전에 명령을 고치는 두 모듈을 평가하였다. 같은 정책 15개에 예측 차단을 붙이자 학습 188일의 하루 비용이 11.5~12.7에서 약 1.7로 낮아졌고 공기는 더 사용했다. 검증 40일에서는 차단이 위험 기반 행동 선택보다 비용과 공기가 모두 낮았다. 차단을 켜면 학습 정책과 암모늄 피드백 제어기의 차이는 작았고, FCSRL이 같은 공기량에서 PPO-Lag보다 차단 개입을 줄인다는 근거는 없었다. 과거 자료로 다시 학습한 시간순 비교에서 결합 정책이 기본 FCSRL의 수질을 지키며 공기를 절약한 시드는 두 기간 각각 1개와 2개였다. 차단의 예측 모델과 평가 모델을 바꿔 끼우면 두 모델이 같을 때만 피드백 제어기에 대한 차단 효과가 나타나, 결과는 차단 모델이 실제 반응을 맞게 예측한다는 전제 위에서만 유효하다.
-<!-- exp: Yoo/e155 results.md, results commit 7080520; Yoo/e139 quality_pairs.csv, commit e3d6499 -->
+Tilburg 하수처리장의 운전 기록으로 학습한 대리 환경에서 FCSRL 폭기 정책을 평가했다. 정책 학습 중 출력을 보존하는 보정, 실행할 후보 명령을 고르는 위험 선택, 실행 직전의 예측 차단이 각각 공기 사용량과 수질에 주는 영향을 비교했다. 같은 FCSRL 정책 다섯 개로 검증 40일을 평가했을 때 위험 선택과 예측 차단의 에피소드당 평균 공기량은 각각 94,848 m³와 89,298 m³였고, NH4 및 DO 위반을 합산한 비용은 5.407과 4.348이었다. 별도 대리 모델에서 암모늄 피드백 제어기에 차단을 적용하면 합산 비용이 낮아져도 NH4 위반이 늘었다. FCSRL과 PPO-Lag의 차단 개입률은 다섯 시드 중 하나에서만 같은 공기량으로 비교할 수 있었다. 이 결과로는 현장에서의 수질 개선이나 송풍 전력 절감을 판단하기 어렵다.
+<!-- exp: Yoo/e155 and Yoo/e156 results.md, results commits 7080520 and f3897ed -->
