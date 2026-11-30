@@ -21,3 +21,7 @@ py=/home/jio/fcsrl_src/.venv-skl191/bin/python
 "$py" Yoo/experiments/e169/evaluate.py run --jobs 4
 "$py" Yoo/experiments/e169/report.py
 ```
+
+## 심사 후 세계 안 공기 맞춤
+
+세계별로 두 정책만 맞추면 다섯 seed에서 모두 공통 공기 구간이 생긴다. 이 사후 추정에서 prefix148의 FCSRL 빼기 PPO-Lag 비용 차이는 seed 순서로 −3.68, −10.24, +2.66, −9.92, −20.24였다. 각 세계의 공기 구간이 달라 사전 추정량과 질문이 다르다. 배율을 올려도 실제 공기가 한 번 이상 줄어든 곡선은 20개 중 6개였으며, 보간 전에 실제 공기 순서로 정렬하고 중복 공기점은 비용 평균으로 합쳤다. [세계 안 공기 맞춤 사후 진단](within_world.csv)
