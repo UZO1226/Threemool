@@ -121,7 +121,7 @@ def factory(arm, seed, prepared, config):
     if arm != "ppo":
         agent.arm = arm
         agent.repr_config = replace(agent.repr_config, frozen=(arm=="frozen"))
-        with torch.random.fork_rng():
+        with torch.random.fork_rng(devices=[]):
             agent.trend = nn.Linear(2, agent.n_buckets)
         nn.init.zeros_(agent.trend.weight)
         nn.init.zeros_(agent.trend.bias)
