@@ -171,7 +171,7 @@ def run(path, out):
     pd.DataFrame(comparisons).to_csv(out/"intervals.csv",index=False)
     for name, d, j in [("cal",cal,0),("eval",ev,1)]:
         pd.DataFrame(dict(time=d["time"][d["normal"]],event=labels[j],
-                          **{m:s[j] for m,s in scores.items()})).to_csv(out/f"{name}_scores.csv",index=False)
+                          **{m:s[j].astype(np.float64) for m,s in scores.items()})).to_csv(out/f"{name}_scores.csv",index=False)
     print([(len(d["time"]), int(d["normal"].sum()), int((d["target"] & d["normal"]).sum()))
            for d in (train,cal,ev)])
     print(pd.DataFrame(rows).query("method in @METHODS or method == 'trend'").to_string(index=False))
