@@ -10,6 +10,7 @@ import torch
 from history import ARMS, HERE, OUT, HistoryEnv, base, factory, fast, load_development, prep, root
 from native_report import previous
 from risk import FastRate, logits
+from leaf_table import LeafTable
 
 sys.path.insert(0, str(HERE.parent / "e157"))
 from min_brake_park import MinAirBrake
@@ -30,7 +31,7 @@ class NumericTrees:
         return logits(np.asarray(x, dtype=np.float64), *self.args)[:, 0]
 
 
-def setup():
+def setup(backend="table"):
     assert (HERE.parent / "e157/min_brake_park.py").read_bytes() == (HERE.parents[2] / "Park/code/min_brake.py").read_bytes()
     torch.set_num_threads(1)
     base.DeviceConfig().select_device(-1)
@@ -42,7 +43,7 @@ def setup():
     dyn = fast.Dynamics(paths["v11"])
     for row in dyn.models:
         for i, orig in enumerate(row):
-            wrapped = NumericTrees(orig)
+            wrapped = LeafTable(orig) if backend == "table" else NumericTrees(orig)
             x = np.random.default_rng(157).normal(size=(256, orig.n_features_in_))
             np.testing.assert_array_equal(orig.predict(x), wrapped.predict(x))
             row[i] = wrapped
@@ -97,9 +98,9 @@ def evaluate(key):
             print("evaluated", arm, seed, world, mode, flush=True)
 
 
-def watch(jobs):
+def watch(jobs, backend):
     pending = [(a,s) for s in range(8) for a in ARMS]
-    with ProcessPoolExecutor(jobs, initializer=setup) as pool:
+    with ProcessPoolExecutor(jobs, initializer=setup, initargs=(backend,)) as pool:
         active = {}
         while pending or active:
             for key, task in list(active.items()):
@@ -119,11 +120,25 @@ def watch(jobs):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("mode", choices=["check", "watch"])
+    p.add_argument("mode", choices=["check", "watch", "replay"])
     p.add_argument("--jobs", type=int, default=3)
+    p.add_argument("--backend", choices=["table","old"], default="table")
     args = p.parse_args()
     if args.mode == "check":
-        setup()
+        setup(args.backend)
         check()
+    elif args.mode == "replay":
+        setup(args.backend)
+        # Compare against a completed full slow-backend path, without touching it.
+        path = OUT / "ppo/seed_1/v11_on.npz"
+        agent = factory("ppo",1,prep,base.common.config(66))
+        agent.load(path.parent / "model_final")
+        guard = brake(G["brake_dyn"])
+        _, actual = previous.old.rollout_log(G["env"]["v11"], G["dates"], lambda o: agent.act_det(o)[:,0],
+                                             shield=lambda o,a,e: guard(o[:,:11],a,e))
+        with np.load(path) as original:
+            for k,v in actual.items():
+                np.testing.assert_array_equal(v, original[k])
+        print("all 19,000 transitions equal to prior shield implementation", flush=True)
     else:
-        watch(args.jobs)
+        watch(args.jobs, args.backend)
