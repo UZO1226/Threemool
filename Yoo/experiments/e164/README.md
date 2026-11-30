@@ -26,7 +26,7 @@ DARROW 온라인 원자료의 첫 188개 완전한 날짜를 112일(5월 6일~8�
 
 ## 재현
 
-설계 15a74a6, 실행 2b9ae0e. Apache 2.0의 FCSRL d882b91 Encoder와 MLP를 가져와 CPU에서 적합했다. 보조손실과 원본 차이, 계수와 판정은 사전 설계에 있다. 합성 자료에서 시간 정렬과 문턱 동점을 검산하고 실제 시점별 점수에서 34개의 검출 및 오경보 집계를 다시 계산했다. 데이터 출처는 [DARROW 대회 원자료](https://www.kaggle.com/competitions/dynamic-modeling-of-wastewater-treatment-process/data)다. 시점별 출력은 서버 /home/jio/fcsrl_src/results/e164/main에 보관한다.
+설계 15a74a6, 실행 2b9ae0e, 시점별 점수 저장 53c815b. 최초 CSV의 32비트 점수가 문턱에서 반올림되는 문제를 수정해 같은 집계가 재현됨을 확인했다. Apache 2.0의 FCSRL d882b91 Encoder와 MLP를 가져와 CPU에서 적합했다. 보조손실과 원본 차이, 계수와 판정은 사전 설계에 있다. 합성 자료에서 시간 정렬과 문턱 동점을 검산하고 실제 시점별 점수에서 34개의 검출 및 오경보 집계를 다시 계산했다. 데이터 출처는 [DARROW 대회 원자료](https://www.kaggle.com/competitions/dynamic-modeling-of-wastewater-treatment-process/data)다. 시점별 출력은 서버 /home/jio/fcsrl_src/results/e164/main에 보관한다.
 
 ```bash
 export PYTHONPATH=/home/jio/fcsrl_src/FCSRL
