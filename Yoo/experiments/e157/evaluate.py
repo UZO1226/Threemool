@@ -79,6 +79,7 @@ def check():
 
 def evaluate(job):
     ev, seed, arm = job
+    print('starting', *job, flush=True)
     agent, _ = ref.load_policy('fcsrl', seed)
     choose = make_selector(agent, seed)
     def act(obs):
@@ -115,5 +116,5 @@ if __name__ == '__main__':
             }
         (OUTPUT / 'manifest.json').write_text(json.dumps(manifest, indent=2))
         jobs = [(ev, seed, arm) for seed in ref.SEEDS for ev in MODELS for arm in ARMS]
-        with ProcessPoolExecutor(args.jobs, mp_context=multiprocessing.get_context('fork')) as pool:
+        with ProcessPoolExecutor(args.jobs, mp_context=multiprocessing.get_context('spawn'), initializer=setup) as pool:
             list(pool.map(evaluate, jobs))
