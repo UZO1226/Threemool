@@ -138,7 +138,7 @@ def control(ev):
         old = ref.shield()
         for t in range(3):
             a, used = old(obs, act(obs), env)
-            obs, _, _, info = env.step(a)
+            obs, _, _, _, info = env.step(a)
             np.testing.assert_array_equal(base["air"][:, t], info["air"])
         _, log = ref.rollout_log(env, days, act, shield=brake)
         for key in ("day", "member"):
