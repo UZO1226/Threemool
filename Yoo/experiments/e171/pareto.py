@@ -47,13 +47,20 @@ def main():
                 day=diff.reindex(pd.date_range("2021-10-01",periods=40)).to_numpy()
                 rng=np.random.default_rng(0)
                 blocks=((rng.integers(40,size=(2000,8,1))+np.arange(5))%40).reshape(2000,40)
+                # Violation counts are discrete. Sum integer counts before dividing so
+                # an exact cost tie remains a tie for every bootstrap ordering.
+                per_date=5 if panel=="e169" else 15
+                cost_counts=np.rint(day[:,1]*per_date)
+                np.testing.assert_allclose(day[:,1]*per_date,cost_counts,atol=1e-9,rtol=0,equal_nan=True)
                 draws=np.nanmean(day[blocks],axis=1)
+                draws[:,1]=np.nanmean(cost_counts[blocks],axis=1)/per_date
                 assert np.isfinite(draws).all()
                 lo,hi=np.quantile(draws,[.025,.975],axis=0)
                 sign=dominance(draws)
                 probs=[np.mean(sign==i) for i in [1,-1,0]]
                 assert np.isclose(sum(probs),1.)
                 avg=diff.mean(0).to_numpy()
+                avg[1]=np.nanmean(cost_counts)/per_date
                 rows.append(dict(panel=panel,world=world,seed=seed,dates=len(diff),air=avg[0],cost=avg[1],
                                  air_low=lo[0],air_high=hi[0],cost_low=lo[1],cost_high=hi[1],
                                  point=int(dominance(avg)),p_lower=probs[0],p_higher=probs[1],p_tradeoff=probs[2]))
