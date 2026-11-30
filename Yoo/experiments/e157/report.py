@@ -1,9 +1,12 @@
 """Build paired summaries directly from completed trajectories and e155 controls."""
 import csv
+from pathlib import Path
+import sys
 
 import numpy as np
 
-from evaluate import ARMS, HERE, METRICS, MODELS, OUTPUT, ref, reference_log
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from e157.evaluate import ARMS, HERE, METRICS, MODELS, OUTPUT, ref, reference_log
 
 
 def daily(path, day_ids, members):
