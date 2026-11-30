@@ -124,8 +124,8 @@ def report(full):
 
 
 def control(ev):
-    sys.path.insert(0, str(HERE.parent / "e157"))
-    import evaluate
+    sys.path.insert(0, str(HERE.parent))
+    from e157 import evaluate
     evaluate.setup()
     ref = evaluate.ref
     days = ref.G["splits"]["val"]
