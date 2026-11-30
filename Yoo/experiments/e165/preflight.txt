@@ -1,0 +1,10 @@
+trend AP 0.7614 frozen TP/FP 12 61 matched TP 12
+mlp AP 0.3348 frozen TP/FP 13 107 matched TP 7
+random AP 0.3443 frozen TP/FP 12 135 matched TP 8
+supervised_encoder AP 0.4512 frozen TP/FP 13 116 matched TP 8
+real_repr AP 0.3903 frozen TP/FP 13 116 matched TP 8
+lr_two AP 0.7644 frozen TP/FP 12 50 matched TP 12
+('2021-08-22', '2021-09-30') 3414 32 8 7
+('2021-10-01', '2021-11-09') 3289 55 14 13
+80% planning MDE in independent paired-unit SDs 40 0.45425693968357017
+80% planning MDE in independent paired-unit SDs 8 1.1560346779947335
