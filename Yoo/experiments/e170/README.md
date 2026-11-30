@@ -24,3 +24,7 @@ py=/home/jio/fcsrl_src/.venv-skl191/bin/python
 "$py" Yoo/experiments/e170/report.py air
 "$py" Yoo/experiments/e170/report.py score
 ```
+
+## 심사 후 점검
+
+다섯 배율에서 실제 일평균 공기의 최대값과 최소값 차이는 곡선당 중앙값이 e63 2,299, prefix148 5,033 m³/일이었다. 배율로 제어할 수 있는 실제 공기 범위가 좁아 공기 맞춤 판정이 제한됐다. 원배율에서 공기와 비용이 모두 낮거나 모두 높은 경우를 사후에 세면 학습 표현이 우위/열위인 seed는 e63 2/1(엇갈림 7), prefix148 1/6(엇갈림 3)이었다. 이 방향은 표현 강건성 우위를 뒷받침하지 않는다.
