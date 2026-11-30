@@ -1,4 +1,4 @@
-﻿"""Summarize all five fresh seeds with the unchanged paired seed gates."""
+"""Summarize all five fresh seeds with the unchanged paired seed gates."""
 import argparse
 import hashlib
 import json
@@ -29,6 +29,7 @@ def main():
         assert pair['policy_seed'] == audit['policy_seed'] == seed
         assert audit['passed'] and not pair['test_evaluated'] and not audit['test_evaluated']
         assert audit['comparison_sha256'] == sha(path) and pair['admitted'] == audit['admitted']
+        assert audit['audit_source_sha256'] == sha(Path(__file__).with_name('mix_audit.py'))
         records.append({'policy_seed': seed, 'pair': pair, 'pair_sha256': sha(path), 'audit_sha256': sha(audit_path)})
     admitted = all(r['pair']['admitted'] for r in records)
     result = {'policy_seeds': SEEDS, 'all_bracketed': admitted, 'test_evaluated': False,

@@ -43,11 +43,12 @@ def main():
     assert all(len(q['rows']) == 1600 for q in queries)
     target = pair['baseline_native']['air_m3']
     choice = select_endpoints(offsets, {q['offset']: q['summary']['air_m3'] for q in queries}, target)
+    source_hashes = {name: sha(Path(__file__).with_name(name)) for name in ('mix_compare.py', 'air_mixture.py', 'reconstruct_guard.py')}
     args.out.mkdir(parents=True)
     if choice is None:
         (args.out / 'summary.json').write_text(json.dumps({'policy_seed': seed, 'admitted': False,
             'reason': 'No air bracket exists in the registered grid', 'test_evaluated': False,
-            'fine_pair_sha256': sha(pair_path), 'fine_audit_sha256': sha(audit_path)}, indent=2))
+            'fine_pair_sha256': sha(pair_path), 'fine_audit_sha256': sha(audit_path), 'source_sha256': source_hashes}, indent=2))
         return
     cert_path = w / 'results/e83_fresh_references/baseline_authentication.json'
     cert = json.loads(cert_path.read_text())
@@ -101,7 +102,7 @@ def main():
         'fine_selected': pair['candidate_matched'], 'mixed': summary,
         'fine_pair_sha256': sha(pair_path), 'fine_audit_sha256': sha(audit_path),
         'baseline_certificate_sha256': sha(cert_path), 'controller_config_sha256': sha(cfg),
-        'test_evaluated': False, 'checkpoint_replay_verified': False}
+        'test_evaluated': False, 'checkpoint_replay_verified': False, 'source_sha256': source_hashes}
     (args.out / 'mixed.json').write_text(json.dumps({'summary': summary, 'rows': rows}, indent=2, allow_nan=False))
     (args.out / 'summary.json').write_text(json.dumps(value, indent=2, allow_nan=False))
     print('MIXTURE_EVALUATED', seed, 'air_matched', value['matched_within_one_percent'], flush=True)

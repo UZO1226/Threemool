@@ -1,4 +1,4 @@
-﻿"""Independently replay the fixed air mixture and authenticate its comparator."""
+"""Independently replay the fixed air mixture and authenticate its comparator."""
 import argparse
 import hashlib
 import json
@@ -30,6 +30,7 @@ def main():
     w, seed = args.workspace.resolve(), args.seed
     pair_path = args.comparison / 'summary.json'
     pair = json.loads(pair_path.read_text())
+    assert all(sha(Path(__file__).with_name(name)) == digest for name, digest in pair['source_sha256'].items())
     fine = w / f'results/e83_fresh_fine/comparisons/seed_{seed}'
     fine_path = fine / 'summary.json'
     fine_audit = w / f'results/e83_fresh_fine/audits/seed_{seed}.json'
@@ -47,7 +48,7 @@ def main():
         assert not pair['admitted'] and pair['reason'] == 'No air bracket exists in the registered grid'
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps({'passed': True, 'policy_seed': seed, 'admitted': False,
-            'comparison_sha256': sha(pair_path), 'test_evaluated': False}, indent=2))
+            'comparison_sha256': sha(pair_path), 'audit_source_sha256': sha(Path(__file__)), 'test_evaluated': False}, indent=2))
         return
     assert pair['admitted'] and pair['choice'] == choice and not pair['checkpoint_replay_verified']
     assert pair['target_air_m3'] == target and pair['baseline'] == fine_pair['baseline_native']
@@ -107,7 +108,7 @@ def main():
         'baseline_reference_audit_sha256': sha(reference_dir / 'action_audit.json'),
         'action_rows': totals['rows'], 'fallback_rows': totals['fallback'],
         'independent_sklearn_actions_exact': True, 'trajectory_replay_exact': True,
-        'executed_air_accounting_exact': True, 'test_evaluated': False}
+        'executed_air_accounting_exact': True, 'audit_source_sha256': sha(Path(__file__)), 'test_evaluated': False}
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2, allow_nan=False))
     print('MIXTURE_INDEPENDENT_AUDIT_PASS', seed, flush=True)
