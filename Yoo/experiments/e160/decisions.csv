@@ -1,0 +1,6 @@
+seed,pairs,disagreements,minimum_with_threshold,first_original,first_updated,rank_corr,common_harmed,old_only,new_only,both,neither,original_nh4_count_events,original_do_count_events,original_nh4_excess_events,updated_nh4_count_events,updated_do_count_events,updated_nh4_excess_events
+0,86,43,34,34,33,0.09667437143261473,7,2,7,2,32,3,1,3,6,0,8
+1,168,64,49,60,72,0.24242416573149447,29,16,13,9,26,16,1,24,10,1,20
+2,160,70,56,62,62,0.12528144451180162,14,7,5,2,56,6,1,8,3,0,7
+3,94,35,28,64,59,0.18714802278785106,9,8,13,2,12,3,2,8,7,2,14
+4,201,81,72,85,118,0.28138170533471263,6,2,5,1,73,0,3,1,4,1,6
