@@ -1,4 +1,4 @@
-﻿# e83: Air matching by prespecified episode mixture
+# e83: Air matching by prespecified episode mixture
 
 e82 independently failed the registered criterion: one seed missed the1%
 air requirement and the NH4 and cost intervals include zero. This failure
@@ -38,3 +38,12 @@ The baseline references, evaluation partitions and e82 result remain fixed.
 Fresh policy seeds still reuse validation dates, so any apparent success is
 limited to this simulator and does not establish plant performance. The held
 out final test41 remains protected. e81 and e82 are not retroactively passed.
+
+The fixed episode schedule uses the canonical evaluation order in e42:
+member, draw, then validation date. For endpoint probability w and episode
+index i starting at zero, choose the upper air endpoint exactly when
+floor((i+1)w) exceeds floor(iw). This rule depends on episode index only.
+It is fixed before fresh candidate outcomes are examined. Report the counts
+and achieved air for the realized schedule. If either endpoint is missing,
+the target is outside their air range, or the mixture misses1%, record a
+failure rather than extrapolating or retuning.

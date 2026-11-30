@@ -1,4 +1,4 @@
-﻿"""Run every preregistered fresh seed and retain all comparisons and replays."""
+"""Run every preregistered fresh seed and retain all comparisons and replays."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
@@ -42,7 +42,7 @@ def main():
         return seed
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         list(pool.map(task, range(10, 15)))
-    event('study_complete', None)
+    event('grid_replays_complete', None)
 
 
 if __name__ == '__main__':
