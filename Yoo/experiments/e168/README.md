@@ -19,3 +19,7 @@
 export PYTHONPATH=/home/jio/fcsrl_src/FCSRL OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 /home/jio/fcsrl_src/.venv-skl191/bin/python Yoo/experiments/e168/match.py
 ```
+
+## 독립 심사에서 확인한 반사실 재생과 보정 민감도
+
+같은 증가 시점 35곳에서 초기 상태, 외생, 구역 비율, 모델 구성원을 고정했다. 기록 폭기 경로와 직전 총공기를 1시간 유지한 경로 사이에 평균 872 m³/h 차이가 생겼다. 기록 경로의 NH4 종점은 prefix108에서 평균 0.443, v1.1에서 0.519 mg N/L 낮았다. 이는 모형 안의 반응이다. 실제 짝 차이에서 NH4, 15분 변화, 직전 공기 차이를 회귀한 절편은 −0.156이었다. 안정군 전체에서 NH4, 15분/60분 변화, 직전 공기에 적합한 회귀로 보정한 차이는 −0.757이었다. 보정에 따른 범위는 실제 효과의 식별 구간이 아니다. 이 자료에서 FCSRL 가능성 헤드에 실측 행동 반응 기울기를 강제할 근거는 부족하다. [모델별 시점 결과](model_air_only.csv), [민감도 재계산](sensitivity.py)
