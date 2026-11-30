@@ -16,8 +16,12 @@ sources={"history":ROOT/"e174/main", "zero":OUT}
 
 
 def drift(folder):
-    records=pd.read_json(folder/"train_log.json")
-    assert len(records)==66 and (records.encoder_sync_kl>=0).all()
+    records = pd.DataFrame(json.loads((folder / "train_log.json").read_text()))
+    seed = int(folder.name.removeprefix("seed_"))
+    audit = json.loads((folder / "audit.json").read_text())
+    assert audit == {"steps": 401280, "arm": "full", "seed": seed, "reloaded": True}
+    assert len(records) == 66 and np.isfinite(records.to_numpy(dtype=float)).all()
+    assert (records.encoder_sync_kl >= 0).all() and (records["std"] > 0).all()
     return 4500*np.sqrt((2*records.encoder_sync_kl*records["std"]**2).mean())
 
 
