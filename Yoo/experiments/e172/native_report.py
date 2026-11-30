@@ -94,5 +94,5 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["run"]:
         generate()
     elif sys.argv[1:] != ["report"]:
-        raise SystemExit("usage: evaluate.py run|report")
+        raise SystemExit("usage: native_report.py run|report")
     report()
