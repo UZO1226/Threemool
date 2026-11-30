@@ -124,6 +124,7 @@ def report(full):
 
 
 def control(ev):
+    sys.path.insert(0, str(HERE.parent / "e157"))
     import evaluate
     evaluate.setup()
     ref = evaluate.ref
