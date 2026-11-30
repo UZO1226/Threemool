@@ -1,0 +1,10 @@
+comparison,metric,value,low,high,supported,draws
+e63,cost,,,,10,2000
+e63,nh4_excess,,,,10,2000
+e63,do_minutes,,,,10,2000
+prefix148,cost,,,,10,2000
+prefix148,nh4_excess,,,,10,2000
+prefix148,do_minutes,,,,10,2000
+shift,cost,,,,10,2000
+shift,nh4_excess,,,,10,2000
+shift,do_minutes,,,,10,2000
