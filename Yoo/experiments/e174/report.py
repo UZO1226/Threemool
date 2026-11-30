@@ -1,5 +1,6 @@
 """Paired operating points and interventions in the two DARROW development worlds."""
 from itertools import combinations
+import json
 from pathlib import Path
 
 import numpy as np
@@ -32,6 +33,19 @@ def read(arm, seed, world, mode):
 
 def main():
     blocks = ((np.random.default_rng(0).integers(40,size=(2000,8,1))+np.arange(5))%40).reshape(2000,40)
+    audits = []
+    for arm in ARMS:
+        for seed in range(8):
+            folder = OUT / arm / f"seed_{seed}"
+            run = pd.read_json(folder / "train_log.json")
+            saved = json.loads((folder / "audit.json").read_text())
+            assert len(run) == 66 and saved == {"steps": 401280, "arm": arm, "seed": seed, "reloaded": True}
+            assert np.isfinite(run.to_numpy(dtype=float)).all()
+            if arm in ("offset", "full"):
+                assert (run.offset_rms > 0).any()
+                audits.append(dict(arm=arm, seed=seed, last10_offset_rms=run.offset_rms.iloc[-10:].mean(),
+                                   last10_trend_loss=run.trend_loss.iloc[-10:].mean()))
+    pd.DataFrame(audits).to_csv(OUT/"training_diagnostics.csv", index=False)
     daily, pairs = [], []
     for seed in range(8):
         for world in WORLDS:
