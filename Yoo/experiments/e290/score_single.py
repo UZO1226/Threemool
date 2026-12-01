@@ -7,6 +7,7 @@ import pandas as pd
 
 from stopping import MODES, PROJECT, STAGES, WORLDS, archived_fit
 from profile_results import report
+from verify_wait_targets import verify as verify_wait_targets
 
 
 def decisions(mode, model, data):
@@ -36,6 +37,7 @@ def decisions(mode, model, data):
 
 
 def verify(root, seed):
+    verify_wait_targets(root,seed)
     folder = root/PROJECT/f"s{seed}"
     bounds = pd.read_csv(folder/"bounds.csv").set_index(["stage","world"])
     assert len(bounds) == 8 and bounds.index.is_unique
