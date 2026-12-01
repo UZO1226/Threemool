@@ -149,7 +149,7 @@ def train_agent(arm,seed):
         (dest/'training.json').write_text(json.dumps(log))
     agent.save(dest/'last')
     np.save(dest/'sampled.npy',samples)
-    (dest/'complete.json').write_text(json.dumps(dict(arm=arm,seed=seed,steps=72960,decisions=5376)))
+    (dest/'complete.json').write_text(json.dumps(dict(arm=arm,seed=seed,steps=len(log)*CONFIG.n_env*95,decisions=len(log)*CONFIG.n_env*7)))
     print(arm,seed,'training complete',flush=True)
 
 
