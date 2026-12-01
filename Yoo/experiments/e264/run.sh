@@ -22,3 +22,4 @@ for stage in learn evaluate; do
         nice -n 15 "$4" "$5/head.py" "$stage" "$out" "$seed" >"$out/log/${stage}_s$seed.log" 2>&1
     ' _ "$stage" '{}' "$out" "$py" "$exp"
 done
+"$py" "$exp/report.py" "$out"
