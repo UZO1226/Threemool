@@ -1,5 +1,6 @@
 """Summarize every registered e84 point; resample paired seeds and dates."""
 import argparse
+from datetime import date, timedelta
 import json
 from pathlib import Path
 
@@ -25,6 +26,9 @@ def daily(rows):
     days = sorted({key[0] for key in groups})
     if len(days) != 40 or len(groups) != 1600:
         raise ValueError('expected 40 dates and 1600 unique episodes')
+    parsed = [date.fromisoformat(day) for day in days]
+    if any(b - a != timedelta(days=1) for a, b in zip(parsed, parsed[1:])):
+        raise ValueError('seven-day block bootstrap requires consecutive dates')
     for day in days:
         keys = {(m, n) for d, m, n in groups if d == day}
         if keys != {(m, n) for m in range(5) for n in range(8)}:
@@ -74,16 +78,23 @@ def main():
             data = np.stack(matrices)
             rng = np.random.default_rng(8400 + index)
             boot = np.empty((10000, len(METRICS)))
+            block_boot = np.empty_like(boot)
             for j in range(len(boot)):
                 seed_indices = rng.integers(0, len(SEEDS), len(SEEDS))
                 day_indices = rng.integers(0, len(common_days), len(common_days))
                 boot[j] = data[seed_indices][:, day_indices].mean(axis=(0, 1))
+                # Circular seven-day blocks preserve short-range temporal dependence.
+                starts = rng.integers(0, len(common_days), (len(common_days) + 6) // 7)
+                block_indices = ((starts[:, None] + np.arange(7)) % len(common_days)).ravel()[:len(common_days)]
+                block_boot[j] = data[seed_indices][:, block_indices].mean(axis=(0, 1))
             group['paired_mean_difference'] = dict(zip(METRICS, data.mean(axis=(0, 1)).tolist()))
             group['paired_seed_and_date_bootstrap_95_percent'] = {
                 metric: np.quantile(boot[:, k], [.025, .975]).tolist() for k, metric in enumerate(METRICS)}
+            group['paired_seed_and_seven_day_block_bootstrap_95_percent'] = {
+                metric: np.quantile(block_boot[:, k], [.025, .975]).tolist() for k, metric in enumerate(METRICS)}
         results.append(group)
     output = {'seeds': list(SEEDS), 'results': results, 'bootstrap_draws': 10000,
-              'bootstrap_unit': 'paired policy seeds and shared calendar dates; ensemble members and noise draws averaged within dates',
+              'bootstrap_unit': 'paired policy seeds and shared calendar dates; ensemble members and noise draws averaged within dates; seven-day circular block sensitivity assumes chronological dates and approximate stationarity',
               'scope': 'exploratory; reused validation dates and frozen surrogate; no independent plant or test41 claim'}
     args.out.write_text(json.dumps(output, indent=2, allow_nan=False), encoding='utf-8')
 
