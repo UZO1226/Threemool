@@ -11,6 +11,7 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "e257"))
 from delayed import ROOT, park
+from grid_leaf import GridLeafTable
 
 WORLDS = ("raw", "refit")
 LIMIT = .05
@@ -147,7 +148,7 @@ class HistoricalStudy:
         self.forecast = c.trial.fast.Dynamics(self.prep / "surrogate.pkl")
         for group in self.forecast.models:
             for i, model in enumerate(group):
-                group[i] = park.LeafTable(model)
+                group[i] = GridLeafTable(park.LeafTable(model))
         self.plants = {world: c.trial.fast.FastDynamics(path) for world, path in zip(
             WORLDS, [self.prep / "surrogate.pkl", ROOT / "e198/prefix108/surrogate.pkl"])}
         self.envs = {w: c.trial.fast.BatchEnv(self.days, dyn) for w, dyn in self.plants.items()}
