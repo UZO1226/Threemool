@@ -64,10 +64,10 @@ def train(study, earlier):
                           nh=delta[1], do=delta[2], predicted_nh=predicted[1], predicted_do=predicted[2],
                           feasible_both=eligible[i], selected=i == selected))
     save_complete(pd.DataFrame(facts), study.out / "candidates.csv")
-    base = study.score("check", np.zeros(3))
     applied = np.zeros(3)
     records = []
     if selected:
+        base = study.score("check", np.zeros(3))
         for scale in (1., .5, .25):
             delta = study.score("check", scale * initial) - base
             valid = (delta[:, 0] < 0).all() and delta[:, 1:].max() <= TOL
