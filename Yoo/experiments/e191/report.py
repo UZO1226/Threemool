@@ -48,7 +48,20 @@ def episodes(root):
         assert abs(delta/a.air_m3.mean())<=.01
         rows.append(dict(seed=seed,n=len(nh),delta_air_m3=delta,delta_nh_steps=nh.mean(),
                          delta_do_steps=do.mean(),do_lower=(do<0).sum(),nh_higher=(nh>0).sum(),
-                         both=((do<0)&(nh>0)).sum()))
+                         both=((do<0)&(nh>0)).sum(),
+                         nh_net_when_do_lower=int(nh[do<0].sum()),
+                         nh_net_other=int(nh[do>=0].sum())))
+    return pd.DataFrame(rows)
+
+
+def replay_errors(root):
+    rows=[]
+    for seed in range(10):
+        check=json.loads((root/f"replay_check_{seed}.json").read_text())
+        for name,errors in zip(("actor","selector"),check["errors"]):
+            air,nh,do=errors
+            rows.append(dict(seed=seed,policy=name,max_air_m3=air,max_nh_steps=nh,
+                             max_do_steps=do,seed_validated=check["valid"]))
     return pd.DataFrame(rows)
 
 
@@ -74,7 +87,7 @@ if __name__=="__main__":
     p.add_argument("root",type=Path)
     p.add_argument("out",type=Path)
     a=p.parse_args()
-    for name,f in [("horizons",horizon),("episodes",episodes),("state_direction",states)]:
+    for name,f in [("horizons",horizon),("episodes",episodes),("replay_errors",replay_errors),("state_direction",states)]:
         t=f(a.root)
         if not t.empty:
             t.to_csv(a.out/(name+".csv"),index=False)
