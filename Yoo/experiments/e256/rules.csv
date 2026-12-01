@@ -1,0 +1,16 @@
+seed,method,feature,threshold,left,right
+10,fixed,fixed,0.0,1000,1000
+10,morning,fixed,0.0,1000,1000
+10,shift,fixed,0.0,1000,1000
+11,fixed,fixed,0.0,1000,1000
+11,morning,fixed,0.0,1000,1000
+11,shift,max_do,0.8389968909132238,900,1000
+12,fixed,fixed,0.0,1000,1000
+12,morning,fixed,0.0,1000,1000
+12,shift,max_do,0.8389968909132238,800,1000
+13,fixed,fixed,0.0,900,900
+13,morning,temp,21.07423624271867,900,800
+13,shift,nh4,0.9032780170363518,800,900
+14,fixed,fixed,0.0,1000,1000
+14,morning,fixed,0.0,1000,1000
+14,shift,fixed,0.0,1000,1000
