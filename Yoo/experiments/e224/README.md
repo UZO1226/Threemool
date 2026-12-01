@@ -68,3 +68,7 @@
 DARROW prefix108 학습 기록으로 기존 조건부 하한을 사용했고, 여러 차례 분석한 34개 개발 날짜에서 평가했다. 후보의 튜닝에 이 날짜의 결과를 쓰지 않았다. 새 시드 학습은 0회, 겨울과 시험 사용도 0회다. CPU 및 scikit-learn 1.9.1. CEM 난수는 224+날짜 순번, 날짜 블록 난수는 224. 공기는 95개 15분 구간의 부피이며 절감과 수질은 각 날짜 및 멤버에서 기록 공기 재생과 짝지어 비교했다.
 
 설계 4c6a79c, 공통 일정 실행 a7b0389, 계획기 22bb846, 집계 87e03f4, 검산 acb60f8. 원자료는 `/home/jio/fcsrl_src/results/e224`, 실행 기록은 `/home/jio/fcsrl_src/results/yoo-fcsrl-review-loop/round-0060`에 있다. 회차 폴더에서 bash common.sh, bash planner.sh 실행 뒤 bash evaluate.sh, bash verify.sh로 표와 검산을 재현한다. plot.py에 summary.csv 경로와 PNG 출력 경로를 전달하면 그림을 만든다. [사전 기준](REFERENCES_AND_DESIGN.md) [전체 집계](summary.csv) [탐색 예산과 날짜 대조](budget.csv) [원자료 해시](SHA256SUMS)
+
+## 멤버 공통 사후 일정의 마지막 구간
+
+마지막 평균 배율은 원본 0.776, 재적합 0.757로 가장 낮았다. 이 구간만 1.0으로 복원하고 같은 앞 구간을 재생하면 평균 절감은 8.18% → 5.62%, 11.49% → 8.80%였다. 다섯 멤버 모두에서 당일 수질을 지킨 날은 두 모델 모두 34일에서 29일로 줄었다. 원 일정의 종료 시 NH4가 더 높았지만, 개발 날짜가 연속인 30쌍에서 다음 여섯 시간 평균 NH4가 높아졌다는 증거는 없었다. [e228 종단 대조](../e228/README.md)
