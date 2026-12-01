@@ -1,9 +1,9 @@
 <!-- owner: none -->
 # 제어 방법과 대조군
 
-@fig:loop 은 한 제어 스텝에서 정책이 낸 명령과 최종 실행 유량이 달라지는 경로를 보인다. 위험 선택과 차단은 실험 조건에 따라 각각 생략할 수 있다. 차단은 정책의 기본 관측 11개에 더해 당시 유입 성분 네 개를 사용한다. 이 성분에는 자료에서 공정 입력으로 추정한 값이 포함되며, 현장에서 같은 시점에 모두 확보할 수 있는지는 검증하지 않았다.
+한 제어 스텝에서 정책이 제안한 명령은 위험 선택과 차단을 거쳐 최종 실행 유량으로 바뀐다(@fig:loop). 위험 선택과 차단은 실험 조건에 따라 각각 생략할 수 있다. 차단은 정책의 기본 관측 11개에 더해 당시 유입 성분 네 개를 사용한다. 이 성분에는 자료에서 공정 입력으로 추정한 값이 포함되며, 현장에서 같은 시점에 모두 확보할 수 있는지는 검증하지 않았다.
 
-![Signal flow and model choices for a simulated aeration step | 모의 폭기 제어에서 명령 흐름과 모델 선택](../figures/yoo_shield_loop.png){#fig:loop}
+![Aeration control loop | 모의 폭기 제어의 명령 흐름](../figures/yoo_shield_loop.png){#fig:loop}
 <!-- exp: Park/RESULT.md, Park/code/min_brake.py, Yoo/e155 and Yoo/e156 results.md, commits 2acb791, 7080520 and f3897ed -->
 
 ## 학습 중 정책 출력 보정
