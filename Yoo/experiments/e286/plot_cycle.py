@@ -24,16 +24,16 @@ ROWS = (
 )
 
 
-def plot(root, output):
+def plot(root, output, rows=ROWS):
     data = {project: pd.read_csv(root/project/"metrics.csv").set_index(["method","stage","world","seed"])
-            for project in dict.fromkeys(row[0] for row in ROWS)}
+            for project in dict.fromkeys(row[0] for row in rows)}
     plt.rcParams.update({"font.family":["Noto Sans CJK JP","DejaVu Sans"],"font.size":10,"axes.unicode_minus":False})
     colors = ["#e9e9e7","#eed3a0","#c5deef","#265e55"]
-    fig, axes = plt.subplots(1,2,figsize=(15,6.6),sharey=True)
+    fig, axes = plt.subplots(1,2,figsize=(15,max(6.6,3+.40*len(rows))),sharey=True)
     fig.subplots_adjust(left=.165,right=.98,top=.77,bottom=.23,wspace=.045)
     for ax, stage, title in zip(axes,("early","late"),("9월 11~30일","10월 21일~11월 9일")):
         values, codes = [], []
-        for project, method, _ in ROWS:
+        for project, method, _ in rows:
             records = data[project].loc[[(method,stage,w,s) for w in ("raw","refit") for s in range(10,15)]]
             saving = records.saving_pct.to_numpy()
             water = (records.nh <= 0) & (records["do"] <= 0) & (records.mean_nh4 <= .05)
@@ -49,11 +49,11 @@ def plot(root, output):
                 ax.text(j,i,f"{num:.2f}",ha="center",va="center",fontsize=8.8,color="white" if state==3 else "#182b32")
         ax.set_title(title,pad=14,fontweight="bold")
         ax.set_xticks(range(10),labels=list(range(10,15))*2)
-        ax.set_yticks(range(len(ROWS)),labels=[r[2] for r in ROWS])
+        ax.set_yticks(range(len(rows)),labels=[r[2] for r in rows])
         ax.axvline(4.5,color="white",lw=3)
-        for y in (2.5,4.5):
+        for y in [i-.5 for i in range(1,len(rows)) if rows[i][0] != rows[i-1][0]]:
             ax.axhline(y,color="white",lw=3)
-        for y in np.arange(.5,len(ROWS)-1):
+        for y in np.arange(.5,len(rows)-1):
             ax.axhline(y,color="white",lw=.7)
         for x in np.arange(.5,9):
             ax.axvline(x,color="white",lw=.7)
