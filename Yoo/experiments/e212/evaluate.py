@@ -1,16 +1,17 @@
 """Compare matched-air mixtures of level or trend rules with the original shield."""
 import argparse
+from importlib.util import module_from_spec, spec_from_file_location
 from itertools import product
 from pathlib import Path
-import sys
 
 import numpy as np
 import pandas as pd
 from scipy.optimize import linprog
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "e211"))
-from evaluate import RULES, day_scores
+spec = spec_from_file_location("level_evaluation", HERE.parent / "e211/evaluate.py")
+levels = module_from_spec(spec)
+spec.loader.exec_module(levels)
 
 METRICS = ["air", "nh", "do"]
 TOL = 1e-7
@@ -55,17 +56,17 @@ def run(root):
             cell = Path(world) / f"p{prefix}_s{seed}"
             archive = {"actor": root/"e199"/cell/"actor_1000.npz",
                        "shield": root/"e201"/cell/"shield_actor_1000.npz"}
-            for level in RULES[1:]:
+            for level in levels.RULES[1:]:
                 trend = level.replace("rule", "trend")
                 archive[level] = root/"e211"/cell/(level + ".npz")
                 archive[trend] = root/"e212"/cell/(trend + ".npz")
-            daily = {name: day_scores(path, days) for name, path in archive.items()}
+            daily = {name: levels.day_scores(path, days) for name, path in archive.items()}
             for policy, data in daily.items():
                 frames.append(data.reset_index().assign(policy=policy, prefix=prefix, model=world, seed=seed))
             for subset, keep in [("all", days), ("replay", dates.loc[dates.replay_free, "day"])]:
                 means = {key: data.loc[keep, METRICS].mean().to_numpy() for key, data in daily.items()}
                 for family in ("rule", "trend"):
-                    names = [key.replace("rule", family) for key in RULES]
+                    names = [key.replace("rule", family) for key in levels.RULES]
                     result = compare(np.stack([means[k] for k in names]), means["shield"])
                     rows.append(dict(prefix=prefix, subset=subset, days=len(keep), model=world,
                                      seed=seed, family=family, **result))
