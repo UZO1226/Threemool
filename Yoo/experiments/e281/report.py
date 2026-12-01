@@ -6,7 +6,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-from memory import ARMS, STAGES, TRACE, WORLDS, AIR_MAX, verify_existing
+from memory import ARMS, STAGES, TRACE, WORLDS, AIR_MAX, ROOT, verify_existing
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "e264"))
 from head import save_complete
 
@@ -43,6 +43,17 @@ def audit(folder, seed, stage, world):
         np.testing.assert_array_equal(trace["actor_previous"][:, 1:], (prev / AIR_MAX).astype(np.float32))
         if arm == "baseline":
             np.testing.assert_array_equal(trace["nominal_air"], trace["air"])
+            if not dev:
+                group = "baseline" if stage == "fit" else "isotropic"
+                source = ROOT / f"e278_whole_policy/s{seed}/{group}/{stage}/{world}"
+                zero = "_".join([float(0).hex()] * 3) + ".npz"
+                with np.load(source / zero) as original:
+                    for key in ("day", "member", "nh4"):
+                        np.testing.assert_array_equal(trace[key], original[key])
+                    totals = np.column_stack([np.add.accumulate(.25 * trace["air"], axis=1)[:, -1],
+                                              15 * (trace["nh4"] > 4).sum(axis=1),
+                                              15 * (trace["max_do"] > 2).sum(axis=1)])
+                    np.testing.assert_array_equal(totals, original["outcomes"])
         else:
             for key in ("day", "member"):
                 np.testing.assert_array_equal(trace[key], traces["baseline"][key])
