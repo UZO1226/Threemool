@@ -1,0 +1,11 @@
+prefix,seed,actor,weighted,both
+108,10,False,False,False
+108,11,False,False,False
+108,12,True,False,False
+108,13,False,False,False
+108,14,False,False,False
+148,10,False,False,False
+148,11,False,False,False
+148,12,False,False,False
+148,13,False,True,False
+148,14,False,False,False
