@@ -54,3 +54,5 @@ NH4가 2 이상인 상태에서 25백분위 이하를 명령한 뒤 이 저유�
 ## 재현
 
 DARROW, e139 prefix108 원 데이터/GBM, e198 재적합 GBM, 각 5멤버, e218 Actor+차단 시드 10~14, 조회표 1개, e174 PPO 시드 0~7. CPU, scikit-learn 1.9.1, 새 학습 0스텝. 주 날짜와 방법별 기존 궤적은 e218 및 e219와 같다. 설계와 코드는 bf2c7a45cc, b0f84f9478, 79126bbb56이다. `/home/jio/fcsrl_src/results/yoo-fcsrl-review-loop/round-0057`의 execute.sh, evaluate.sh, verify.sh, slow.sh를 실행한다. 궤적과 일별 표는 `/home/jio/fcsrl_src/results/e221`에 있다. [사전 설계](REFERENCES_AND_DESIGN.md) [개별 시드와 제한 전후 차이](results.csv) [공동 판정](counts.csv) [결과 해시](SHA256SUMS)
+
+34일에서 공기 5% 절감과 기록 재생 대비 평균 NH4 +0.05 mg N/L 이내까지 함께 요구했을 때 통과한 설정은 0/53이었다. [e222 재판정](../e222/README.md)
