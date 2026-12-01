@@ -1,0 +1,16 @@
+seed,mode,mean_pass,schedule_pass,passed
+10,adaptive,False,False,False
+10,frozen20,False,False,False
+10,prior,False,False,False
+11,adaptive,False,False,False
+11,frozen20,False,False,False
+11,prior,False,False,False
+12,adaptive,False,False,False
+12,frozen20,False,False,False
+12,prior,False,False,False
+13,adaptive,False,False,False
+13,frozen20,False,False,False
+13,prior,False,False,False
+14,adaptive,False,False,False
+14,frozen20,False,False,False
+14,prior,False,False,False
