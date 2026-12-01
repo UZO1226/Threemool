@@ -27,3 +27,4 @@ for stage in learn evaluate; do
     done
 done
 "$py" "$exp/poll.py" report "$previous" "$out"
+"$py" "$exp/audit.py" "$out"
