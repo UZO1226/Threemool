@@ -46,6 +46,23 @@ def controller_table(results):
     return pd.DataFrame(counts)
 
 
+def verify_development_records(results):
+    keys = ["seed", "stage", "world", "method"]
+    memory = pd.read_csv(results / "e281_flow_memory/metrics.csv")
+    feedback = pd.read_csv(results / "e283_water_feedback/metrics.csv")
+    combined = pd.concat([memory[memory.method == "nominal"], feedback], ignore_index=True)
+    complete = combined[combined.stage.isin(["early", "late"])].set_index(keys)
+    assert len(complete) == 80 and complete.index.is_unique
+    for source, size in (("september_controls.csv", 40), ("development_failures.csv", 20)):
+        old = pd.read_csv(Path(__file__).with_name(source)).set_index(keys)
+        assert len(old) == size and old.index.is_unique
+        expected = complete.loc[old.index, old.columns]
+        pd.testing.assert_frame_equal(expected, old, rtol=1e-11, atol=1e-11)
+        if source == "development_failures.csv":
+            assert not complete.loc[old.index, "strong"].any()
+            assert len(old.reset_index()[["seed", "method"]].drop_duplicates()) == 20
+
+
 def mapping_table(results):
     source = results/"e282_sensor_mapping"
     metrics = pd.read_csv(source/"metrics.csv")
@@ -80,6 +97,7 @@ def report(results):
     # Finish all cross-checks before publishing either comparison.
     controllers = controller_table(results)
     mappings = mapping_table(results)
+    verify_development_records(results)
     for name, frame in (("controller_comparison",controllers), ("mapping_comparison",mappings)):
         path = results/"e283_water_feedback"/f"{name}.csv"
         tmp = path.with_suffix(".tmp")
