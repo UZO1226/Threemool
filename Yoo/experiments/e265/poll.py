@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "e264"))
-from head import HistoricalStudy, WORLDS, TOL, save_complete
+from head import HistoricalStudy, ROOT, WORLDS, TOL, save_complete
 
 AXES = np.vstack([np.zeros(3), np.eye(3), -np.eye(3)])
 COORDS = ["bias", "pc1", "pc2"]
@@ -46,6 +46,31 @@ def link_completed(source, target, stage):
             link = dest / path.name
             if not link.exists():
                 link.hardlink_to(path)
+
+
+def reuse_original(study, period, world):
+    """Convert a verified unmodified closed-loop recording to the daily outcome cache."""
+    folder = study.out / period / world
+    folder.mkdir(exist_ok=True, parents=True)
+    target = folder / ("_".join(v.hex() for v in np.zeros(3)) + ".npz")
+    if target.exists():
+        return
+    path = (ROOT / "e201" / world / f"p108_s{study.seed}/shield_actor_1000.npz" if period == "early"
+            else ROOT / "e260_cross/c108_p108" / world / f"s{study.seed}_1000.npz")
+    with np.load(path) as record:
+        dates, members = record["day"], record["member"]
+        grid = pd.MultiIndex.from_product([study.dates[period], range(5)])
+        actual = pd.MultiIndex.from_arrays((dates, members))
+        assert actual.equals(grid)
+        air, nh, do = (record[k] for k in ("air", "nh4", "max_do"))
+        assert air.shape == nh.shape == do.shape == (200, 95)
+        outcomes = np.zeros((len(dates), 3))
+        for t in range(95):
+            outcomes += np.column_stack([.25 * air[:, t], 15 * (nh[:, t] > 4), 15 * (do[:, t] > 2)])
+    tmp = target.with_suffix(".tmp")
+    with tmp.open("wb") as stream:
+        np.savez_compressed(stream, theta=np.zeros(3), day=dates, member=members, outcomes=outcomes)
+    tmp.replace(target)
 
 
 def train(study, earlier):
@@ -138,4 +163,6 @@ if __name__ == "__main__":
                 else:
                     for stage in ("early", "late"):
                         link_completed(prev, study.out, stage)
+                        for world in WORLDS:
+                            reuse_original(study, stage, world)
                     study.evaluate()

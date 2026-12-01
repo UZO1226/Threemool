@@ -16,7 +16,7 @@ for stage in learn evaluate; do
     esac
     for seed in 10 11 12 13 14; do
         if test -s "$out/s$seed/$finished"; then continue; fi
-        if ! test -s "$previous/s$seed/$finished"; then
+        if test "$stage" = learn && ! test -s "$previous/s$seed/$finished"; then
             # A live upstream job may be supplied when running the two designs together.
             while test -n "${E264_RUN_PID:-}" && kill -0 "$E264_RUN_PID" 2>/dev/null && ! test -s "$previous/s$seed/$finished"; do
                 sleep 30
@@ -25,6 +25,12 @@ for stage in learn evaluate; do
         fi
         nice -n 19 "$py" "$exp/poll.py" "$stage" "$previous" "$out" "$seed" >"$out/log/${stage}_s$seed.log" 2>&1
     done
+done
+for seed in 10 11 12 13 14; do
+    while test -n "${E264_RUN_PID:-}" && kill -0 "$E264_RUN_PID" 2>/dev/null && ! test -s "$previous/s$seed/metrics.csv"; do
+        sleep 30
+    done
+    test -s "$previous/s$seed/metrics.csv"
 done
 "$py" "$exp/poll.py" report "$previous" "$out"
 "$py" "$exp/audit.py" "$out"
