@@ -52,3 +52,5 @@ diff "$out/decisions.csv" "$exp/decisions.csv"
 ~~~
 
 가중치와 기준 혼합 전체는 서버의 `/home/jio/fcsrl_src/results/e200/witnesses.csv`에 있다(SHA256 20334cd963a8da9fa401bf27427b7c4b452f4eb610b09c365dd9158515a77956). 각 가중치 열은 compare.py의 VALUES 순이다. 독립 검산은 `/home/jio/fcsrl_src/results/yoo-fcsrl-review-loop/round-0036/verify.py`에서 선형계획 없이 기하학적으로 교점을 열거했다. 총 2,000개 기준 혼합, 376개 방향별 예산 비교, 180개 방향별 시드 비교, 12개 두 모델 판정이 일치했다. [사전 설계](REFERENCES_AND_DESIGN.md) [예산별 수질 차이](budgets.csv) [전체 시드와 역방향](seeds.csv) [판정표](decisions.csv)
+
+낮은 공기량에서의 모의 결과에는 NH4 수치 상한의 영향이 포함된다. 앞 기간 비차단 Actor 배율 0.8은 두 모델 평균 전이의 16.64%, 선택기 가격 +0.5는 15.28%에서 상한에 닿았다. 혼합 비교는 이 경로들을 재사용한다. [설정별 상한 빈도](../e206/inventory.csv)
