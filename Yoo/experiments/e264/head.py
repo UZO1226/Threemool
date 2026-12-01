@@ -16,6 +16,12 @@ LIMIT = .05
 TOL = 1e-7
 
 
+def save_complete(table, path):
+    temp = path.with_suffix(".tmp")
+    table.to_csv(temp, index=False)
+    temp.replace(path)
+
+
 def measured_inputs(days, dates):
     batches = []
     for date in dates:
@@ -202,7 +208,7 @@ class HistoricalStudy:
             self.out / "backtracking.csv", index=False)
         np.savez(self.out / "fit.npz", jac=jac, base=original, basis=self.head.basis, center=self.head.center,
                  explained=self.head.explained, fit_days=self.dates["fit"], check_days=self.dates["check"])
-        pd.DataFrame(selected).to_csv(self.out / "weights.csv", index=False)
+        save_complete(pd.DataFrame(selected), self.out / "weights.csv")
 
     def evaluate(self):
         rows = []
@@ -215,7 +221,7 @@ class HistoricalStudy:
                 for w, gain, diff in zip(WORLDS, gains, delta):
                     rows.append(dict(seed=self.seed, period=stage, world=w, method=rule.method, saving_pct=gain,
                                      air=diff[0], nh=diff[1], do=diff[2], passed=gain >= .5 and max(diff[1:]) <= TOL))
-        pd.DataFrame(rows).to_csv(self.out / "metrics.csv", index=False)
+        save_complete(pd.DataFrame(rows), self.out / "metrics.csv")
 
 
 if __name__ == "__main__":
