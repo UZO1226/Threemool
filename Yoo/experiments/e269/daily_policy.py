@@ -19,7 +19,7 @@ def read_paths(folder, stage, world, theta):
     with np.load(folder / stage / world / (key + ".npz")) as f:
         np.testing.assert_array_equal(f["theta"], theta)
         days = np.unique(f["day"])
-        assert len(days) == (12 if stage == "check" else 40)
+        assert len(days) == (12 if stage in ("fit", "check") else 40)
         np.testing.assert_array_equal(f["day"], np.repeat(days, 5))
         np.testing.assert_array_equal(f["member"], np.tile(np.arange(5), len(days)))
         outcomes = f["outcomes"].reshape(len(days), 5, 3)
@@ -106,10 +106,12 @@ class DailySelector:
         self.day += 1
 
 
-def operate(prior, paths, draws, mode):
+def operate(prior, paths, draws, mode, offsets=None):
     days, members, arms, _ = paths.shape
     schedules = draws.shape[1]
     assert draws.shape == (days, schedules, members)
+    if offsets is not None:
+        assert offsets.shape == (days, 3) and np.isfinite(offsets).all()
     member = np.tile(np.arange(members), schedules)
     learner = DailySelector(prior, len(member))
     total = np.zeros((schedules, 3))
@@ -122,7 +124,8 @@ def operate(prior, paths, draws, mode):
         selected = (draws[day].ravel()[:, None] >= np.cumsum(p, axis=1)[:, :-1]).sum(axis=1)
         observed = paths[day, member, selected]
         if mode == "adaptive" or (mode == "frozen20" and day < 20):
-            learner.observe(selected, p[learner.row, selected], observed)
+            learner.observe(selected, p[learner.row, selected],
+                            observed if offsets is None else observed - offsets[day])
         if day >= 20:
             total += observed.reshape(schedules, members, 3).mean(axis=1)
             counts += np.bincount(selected, minlength=arms)
