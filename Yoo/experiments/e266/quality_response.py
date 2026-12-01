@@ -74,7 +74,7 @@ def estimates(model, initial, exo, base_zone, alt_zone, initial_zone, members, f
     return results
 
 
-def run(root, out):
+def run(root, out, probe=False):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "e257"))
     from delayed import park
 
@@ -86,7 +86,7 @@ def run(root, out):
     for period in ("early", "late"):
         dates_source = prep if period == "early" else root / "e139/main/prefix148/prepared"
         split, records = c.folds.load_days(dates_source / "data.pkl")
-        for seed, target in product(range(10, 15), models):
+        for seed, target in product((10,) if probe else range(10, 15), models):
             source = "refit" if target == "raw" else "raw"
             base, alt = [archive(root, period, target, seed, scale) for scale in (1000, 900)]
             for key in ("day", "member"):
@@ -99,6 +99,17 @@ def run(root, out):
             exo = np.stack([s["exo"][:-1] for s in samples])
             frac = np.stack([s["frac"][:-1] for s in samples])
             base_zone, alt_zone = frac * base["air"][:, :, None], frac * alt["air"][:, :, None]
+            if probe:
+                for trace, zones in ((base, base_zone), (alt, alt_zone)):
+                    prefix = {key: trace[key][:, :3] for key in ("nh4", "max_do")}
+                    factual = known_path(models[target], prefix, initial, exo[:, :3], zones[:, :3], initial_zone, members)
+                    source_next = conditional_predictions(models[source], initial, factual, exo[:, :3],
+                                                          zones[:, :3], initial_zone, members)
+                    restored = rollout(models[source], initial, exo[:, :3], zones[:, :3], initial_zone, members,
+                                       reference=(factual, source_next))
+                    np.testing.assert_array_equal(restored, factual)
+                print(period, target, "both command prefixes and factual closure matched", flush=True)
+                continue
             factual = known_path(models[target], base, initial, exo, base_zone, initial_zone, members)
             donor = np.roll(np.arange(len(dates)).reshape(20, 5), 1, axis=0).ravel()
             np.testing.assert_array_equal(members[donor], members)
@@ -115,6 +126,8 @@ def run(root, out):
                     bounds.append(dict(period=period, seed=seed, target=target, source=source, method=method,
                                        n_values=factual.size, base_above=base_outside.sum(), alt_above=alt_outside.sum()))
             print(period, seed, target, "target replays and aligned factual identity verified", flush=True)
+    if probe:
+        return
     out.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(rows).to_csv(out / "daily.csv", index=False)
     pd.DataFrame(bounds).to_csv(out / "range.csv", index=False)
@@ -192,13 +205,13 @@ def toy():
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("stage", choices=("toy", "run", "report"))
+    p.add_argument("stage", choices=("toy", "probe", "run", "report"))
     p.add_argument("root", type=Path)
     p.add_argument("out", type=Path)
     a = p.parse_args()
     if a.stage == "toy":
         toy()
-    elif a.stage == "run":
-        run(a.root, a.out)
+    elif a.stage in ("probe", "run"):
+        run(a.root, a.out, probe=a.stage == "probe")
     else:
         report(a.out)
