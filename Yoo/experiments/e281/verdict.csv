@@ -1,0 +1,11 @@
+seed,method,admitted,basic,strong,admitted_basic,admitted_strong
+10,executed,False,False,False,False,False
+10,nominal,False,False,False,False,False
+11,executed,False,False,False,False,False
+11,nominal,False,False,False,False,False
+12,executed,False,False,False,False,False
+12,nominal,False,False,False,False,False
+13,executed,False,False,False,False,False
+13,nominal,False,False,False,False,False
+14,executed,False,False,False,False,False
+14,nominal,False,False,False,False,False

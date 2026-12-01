@@ -1,0 +1,6 @@
+experiment,method,policy_seeds,historical_admitted,development_strong_cells,development_cells,all_development_basic,all_development_strong,admitted_all_basic,admitted_all_strong
+e281,executed,5,0,0,20,0,0,0,0
+e281,nominal,5,0,5,20,0,0,0,0
+e283,executed,5,0,0,20,0,0,0,0
+e283,cumulative,5,0,5,20,0,0,0,0
+e283,last,5,0,2,20,0,0,0,0
