@@ -13,6 +13,7 @@ EXPERIMENTS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(EXPERIMENTS / "e281"))
 from memory import HistoricalStudy, ROOT, STAGES, WORLDS, park, publish
 from darrow_env import AIR_MAX, Dynamics
+from three_step_recovery import accelerate_recovery
 
 ARMS = ("cumulative", "last")
 OBSERVER_SHA = "64c35517f104a4e91d5dae27709bf3ff7e81b30d61ab993d95c2697af2d0c28c"
@@ -66,13 +67,17 @@ def observer(results):
     return park.choices.trial.fast.FastDynamics(path)
 
 
+def recovery_brake(model):
+    return accelerate_recovery(park.brake(model), AIR_MAX)
+
+
 @torch.no_grad()
-def simulate(study, env, episodes, dynamics, method, scale=900, limit=None):
+def simulate(study, env, episodes, dynamics, method, scale=900, limit=None, guard_factory=recovery_brake):
     obs = env.reset(episodes)
     estimated = obs[:, :5].copy()
     ref_air, ref_zone = env.prev_air.copy(), env.prev_zone.copy()
     budget = WaterBudget(len(obs), method)
-    guard, reference_guard = (park.brake(study.forecast) for _ in range(2))
+    guard, reference_guard = (guard_factory(study.forecast) for _ in range(2))
     rows = {k: [] for k in ("air", "nh4", "max_do", "estimated_nh4", "estimated_do",
                             "allowed", "reference_air")}
     for t in range(limit if limit is not None else env.T):
