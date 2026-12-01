@@ -1,0 +1,15 @@
+{
+  "selected": null,
+  "candidates": {
+    "800": {
+      "quality_cells": 0,
+      "mean_air": 46569.14255025558,
+      "joint_seeds": 0
+    },
+    "900": {
+      "quality_cells": 5,
+      "mean_air": 46868.20360150554,
+      "joint_seeds": 1
+    }
+  }
+}
