@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from search import HistoricalStudy, METHODS, WORLDS
+from search import HistoricalStudy, WORLDS
 from darrow_env import BatchEnv, Dynamics
 from score_samples import park
 
@@ -16,6 +16,7 @@ def replay_candidate(source, output, seed, candidate, world):
     study = HistoricalStudy(seed, output)
     with np.load(candidate / "proposal.npz") as proposal, np.load(source / f"s{seed}/basis.npz") as features:
         coefficient = proposal["coefficient"]
+        size = 0. if "duplicate" in proposal and int(proposal["duplicate"]) == 0 else 1.
         shift = coefficient[1:] @ features["basis"]
         offset = coefficient[0] - shift @ features["center"]
     policy = study.agent
@@ -45,9 +46,9 @@ def replay_candidate(source, output, seed, candidate, world):
     totals = np.column_stack([np.add.accumulate(.25 * flow, axis=1)[:, -1],
                               15 * (nh4 > 4).sum(axis=1), 15 * (max_do > 2).sum(axis=1)])
     study.out = candidate
-    with np.load(study.run_path("fit", [1., 0., 0.], world)) as measured:
+    with np.load(study.run_path("fit", [size, 0., 0.], world)) as measured:
         assert list(zip(measured["day"], measured["member"])) == list(episodes)
-        np.testing.assert_array_equal(measured["theta"], [1., 0., 0.])
+        np.testing.assert_array_equal(measured["theta"], [size, 0., 0.])
         np.testing.assert_array_equal(measured["nh4"], nh4)
         np.testing.assert_array_equal(measured["outcomes"], totals)
     with np.load(source / f"s{seed}/{world}_baseline.npz") as baseline:
@@ -64,9 +65,10 @@ if __name__ == "__main__":
     for arg in ("source", "output"):
         parser.add_argument(arg, type=Path)
     parser.add_argument("seed", type=int, choices=range(10,15))
-    parser.add_argument("method", choices=METHODS)
-    parser.add_argument("index", type=int, choices=range(8))
+    parser.add_argument("method", help="Method directory containing a stored proposal")
+    parser.add_argument("index", choices=[*map(str, range(8)), "extra"])
     parser.add_argument("world", choices=WORLDS)
     args = parser.parse_args()
-    candidate = args.output / f"s{args.seed}" / args.method / f"candidate{args.index}"
+    name = "extra" if args.index == "extra" else f"candidate{args.index}"
+    candidate = args.output / f"s{args.seed}" / args.method / name
     replay_candidate(args.source, args.output, args.seed, candidate, args.world)
