@@ -12,9 +12,8 @@ from score_samples import park
 
 
 @torch.no_grad()
-def replay(source, output, seed, method, index, world):
+def replay_candidate(source, output, seed, candidate, world):
     study = HistoricalStudy(seed, output)
-    candidate = output / f"s{seed}" / method / f"candidate{index}"
     with np.load(candidate / "proposal.npz") as proposal, np.load(source / f"s{seed}/basis.npz") as features:
         coefficient = proposal["coefficient"]
         shift = coefficient[1:] @ features["basis"]
@@ -54,7 +53,7 @@ def replay(source, output, seed, method, index, world):
     with np.load(source / f"s{seed}/{world}_baseline.npz") as baseline:
         assert list(zip(baseline["day"], baseline["member"])) == list(episodes)
         changed_flows = np.count_nonzero(flow != baseline["air"])
-    print(f"seed={seed} method={method} candidate={index} world={world} "
+    print(f"seed={seed} candidate={candidate.relative_to(output)} world={world} "
           f"matched_nh4={nh4.size} matched_daily_costs={totals.size} "
           f"different_proposals_same_state={changed_commands} "
           f"different_supplied_flows_paired_trajectories={changed_flows}", flush=True)
@@ -69,4 +68,5 @@ if __name__ == "__main__":
     parser.add_argument("index", type=int, choices=range(8))
     parser.add_argument("world", choices=WORLDS)
     args = parser.parse_args()
-    replay(args.source, args.output, args.seed, args.method, args.index, args.world)
+    candidate = args.output / f"s{args.seed}" / args.method / f"candidate{args.index}"
+    replay_candidate(args.source, args.output, args.seed, candidate, args.world)
