@@ -24,3 +24,5 @@ Uster 6개 반응조의 2018년 4월부터 11월까지 운전에서 유입과 �
 /home/jio/fcsrl_src/.venv-skl191/bin/python Yoo/experiments/e180/cycles.py
 PYTHONPATH=/home/jio/fcsrl_src/FCSRL /home/jio/fcsrl_src/.venv-skl191/bin/python Yoo/experiments/e180/phase_audit.py
 ```
+
+심사 검산에서 끝 NH4 중앙값 0, 99분위 3.064였고 공기량이 달랐던 짝의 20분 뒤 평균 DO는 두 군 모두 약 2.48 mg/L였다. 큰 쪽에 4번 조가 집중됐다. [짝의 균형과 주기 한계](../e181/README.md).
