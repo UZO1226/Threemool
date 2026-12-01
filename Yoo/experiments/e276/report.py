@@ -81,25 +81,46 @@ def concentrations(results,seed,root,period,world,scale):
     return rows
 
 
-def report(source,out):
-    metrics,rules,diagnostics,daily,checks=[],[],[],[],[]
-    for seed in range(10,15):
+def report(source,out,seed_only=None):
+    metrics,rules,diagnostics,daily,checks,signal=[],[],[],[],[],[]
+    seeds=range(10,15) if seed_only is None else (seed_only,)
+    for seed in seeds:
         roots,sel,scores=load_comparison(seed,source,out,ARMS)
         folder=out/f"s{seed}"
         checks.append(checked_attempts(folder))
-        diagnostics.append(pd.read_csv(folder/"diagnostics.csv"))
+        counts=pd.read_csv(folder/"diagnostics.csv")
+        diagnostics.append(counts)
         with np.load(folder/"fit.npz") as f:
             slopes,air=f["slopes"],f["air"]
             np.testing.assert_array_equal(f["methods"],ARMS)
         for j,name in enumerate(ARMS):
             root=roots[name]
             mean=slopes[:,:,j].sum(axis=1)
+            for wi,world in enumerate(("raw","refit")):
+                by_time=counts[(counts.world==world)&(counts.method==name)].sort_values("stratum")
+                np.testing.assert_array_equal(by_time.stratum,range(4))
+                for cost,col in ((1,"different_nh"),(2,"different_do")):
+                    zero=by_time[col].to_numpy()==0
+                    assert not slopes[wi,zero,j,cost].any()
+                signal.append(dict(seed=seed,method=name,world=world,pairs=by_time.branches.sum(),
+                                   nh_pairs=by_time.different_nh.sum(),do_pairs=by_time.different_do.sum(),
+                                   nh_gradient_present=bool(mean[wi,1].any()),do_gradient_present=bool(mean[wi,2].any())))
             with np.load(root/"direction.npz") as f:
                 coef=f["coefficient"]
                 gain=-100*(mean[:,0] @ coef)/air
                 np.testing.assert_allclose(gain,f["predicted_gain"],atol=1e-7)
                 np.testing.assert_allclose(mean[:,1:].reshape(4,-1) @ coef,f["predicted_water"],atol=1e-7)
                 np.testing.assert_allclose(gain.min(),f["dual_bound"],atol=1e-7)
+                if not mean[:,1:].any():
+                    # With all four threshold gradients zero, the closest point on the line
+                    # between the two air gradients gives the exact air-only solution.
+                    g=-100*mean[:,0]/air[:,None]
+                    line=g[0]-g[1]
+                    mix=np.clip(-(g[1]@line)/(line@line),0,1) if line.any() else 0.
+                    closest=g[1]+mix*line
+                    norm=np.linalg.norm(closest)
+                    expected=.05*closest/norm if .05*norm>1e-8 else np.zeros_like(closest)
+                    np.testing.assert_allclose(coef,expected,rtol=1e-7,atol=1e-9)
             scale=sel.set_index("method").loc[name,"scale"]
             for period in ("early","late"):
                 for world in ("raw","refit"):
@@ -113,13 +134,14 @@ def report(source,out):
         v[f"only_vs_{control}"]=v.remaining & ~v[control]
         v[f"{control}_only"]=v[control] & ~v.remaining
     days=pd.DataFrame(daily)
-    assert len(days)==5*3*4*20
+    assert len(days)==len(seeds)*3*4*20
     summary=days.groupby(["seed","method","period","world"])[["base","policy","change"]].mean().reset_index()
     summary["within_005"]=summary.change<=.05
-    for name,table in (("metrics",m),("selection",pd.concat(rules)),("diagnostics",pd.concat(diagnostics)),
-                       ("daily_nh4",days),("mean_nh4",summary),("backtracking",pd.concat(checks)),
-                       ("verdict",v.reset_index())):
-        table.to_csv(out/f"{name}.csv",index=False)
+    if seed_only is None:
+        for name,table in (("metrics",m),("selection",pd.concat(rules)),("diagnostics",pd.concat(diagnostics)),
+                           ("daily_nh4",days),("mean_nh4",summary),("backtracking",pd.concat(checks)),
+                           ("threshold_signal",pd.DataFrame(signal)),("verdict",v.reset_index())):
+            table.to_csv(out/f"{name}.csv",index=False)
     print(v)
 
 
@@ -127,5 +149,6 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("source",type=Path)
     p.add_argument("out",type=Path)
+    p.add_argument("--seed",type=int,choices=range(10,15),help="Verify one completed seed without publishing aggregate tables")
     a=p.parse_args()
-    report(a.source,a.out)
+    report(a.source,a.out,a.seed)
