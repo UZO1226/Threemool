@@ -1,0 +1,17 @@
+model,period,metric,baseline,observed,simulated,mae,base_mae,delta,lower,upper,bias,passed,loss
+raw,early,nh,previous_day,46.5,72.825,63.525,90.0,-26.475,-74.10187499999999,8.325,26.325,False,False
+raw,early,nh,training_median,46.5,72.825,63.525,69.375,-5.85,-34.35,30.376874999999973,26.325,False,False
+raw,early,do,previous_day,36.0,66.075,44.325,38.625,5.7,-15.975,27.6,30.075,False,False
+raw,early,do,training_median,36.0,66.075,44.325,47.25,-2.925,-23.625,18.825,30.075,False,False
+raw,late,nh,previous_day,95.25,444.3,364.65,140.25,224.4,59.623125,387.1556249999999,349.05,False,True
+raw,late,nh,training_median,95.25,444.3,364.65,105.75,258.9,111.975,415.051875,349.05,False,True
+raw,late,do,previous_day,127.875,32.025,128.55,103.5,25.05,-33.45,109.65187499999998,-95.85,False,False
+raw,late,do,training_median,127.875,32.025,128.55,148.125,-19.575,-38.101875,1.0518749999999728,-95.85,False,False
+refit,early,nh,previous_day,46.5,70.5,64.05,90.0,-25.95,-73.5,9.751874999999973,24.0,False,False
+refit,early,nh,training_median,46.5,70.5,64.05,69.375,-5.325,-34.576875,30.151874999999972,24.0,False,False
+refit,early,do,previous_day,36.0,87.9,66.75,38.625,28.125,-1.5037499999999966,58.8,51.9,False,False
+refit,early,do,training_median,36.0,87.9,66.75,47.25,19.5,-1.875,43.8,51.9,False,False
+refit,late,nh,previous_day,95.25,420.15,339.0,140.25,198.75,35.548125,354.0074999999999,324.9,False,True
+refit,late,nh,training_median,95.25,420.15,339.0,105.75,233.25,88.49062500000001,380.926875,324.9,False,True
+refit,late,do,previous_day,127.875,43.725,131.4,103.5,27.9,-27.826874999999998,107.475,-84.15,False,False
+refit,late,do,training_median,127.875,43.725,131.4,148.125,-16.725,-33.601875,0.6,-84.15,False,False

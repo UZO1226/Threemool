@@ -1,6 +1,7 @@
 """Evaluate factual daily water forecasts and paired early-period control outcomes."""
 import argparse
 from pathlib import Path
+import pickle
 import sys
 
 import numpy as np
@@ -80,7 +81,6 @@ def compare(root,table):
     archives=[]
     for model in ('raw','refit'):
         folder=root/('e139/main/prefix108/prepared' if model=='raw' else 'e198/prefix108')
-        import pickle
         with (folder/'surrogate.pkl').open('rb') as f: cap=pickle.load(f)['hi'][0]
         for seed in range(10,15):
             keys=None
@@ -123,7 +123,7 @@ def run(root,out):
     for name,frame in [('replay',t),('skill',vals),('forecasts',pred),('effects',effects),('dates',masks)]:
         frame.to_csv(out/f'{name}.csv',index=False)
     print(vals.groupby('period')[['passed','loss']].sum().to_string())
-    print(effects.groupby(['group','seed']).win.all().groupby('group').sum().to_string())
+    print(effects.win.eq(True).groupby([effects.group,effects.seed]).all().groupby('group').sum().to_string())
     print(masks.iloc[:,1:].sum().to_string())
 
 
