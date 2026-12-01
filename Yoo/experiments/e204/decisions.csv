@@ -1,0 +1,9 @@
+candidate,references,eligible,wins,unavailable
+learned_two_stage,raw_obs_two_stage+random_two_stage,4,0,1
+learned_two_stage,raw_obs_two_stage,5,0,0
+learned_two_stage,random_two_stage,4,0,1
+learned_two_stage,shield,5,0,0
+learned_two_stage,native,5,0,0
+raw_obs_two_stage,raw_obs_direct,4,0,1
+learned_two_stage,learned_direct,4,0,1
+random_two_stage,random_direct,4,0,1
