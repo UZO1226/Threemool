@@ -1,0 +1,9 @@
+prefix,subset,days,both_match,selector_wins,rule_counters,quality_match,air_saved
+108,all_dates,40,5,1,1,2,0
+108,both,32,4,1,0,0,0
+108,low_inflow,35,4,1,0,0,0
+108,replay,34,4,1,0,0,0
+148,all_dates,40,4,1,0,0,0
+148,both,3,4,3,0,1,0
+148,low_inflow,22,3,0,1,1,0
+148,replay,5,4,3,0,0,0
