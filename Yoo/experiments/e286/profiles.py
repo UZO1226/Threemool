@@ -164,14 +164,16 @@ def learn(results, study):
 
 
 @torch.no_grad()
-def evaluate(study, env, episodes, method, head, limit=None):
+def evaluate(study, env, episodes, method, head, limit=None, select_profile=None):
     env.reset(episodes)
     guard = recovery_brake(study.forecast)
     decisions, trace, factors = [], [], []
     for t in range(env.T if limit is None else limit):
         if t in STARTS:
             obs = env.obs()
-            if method == "neutral":
+            if select_profile is not None:
+                ids = select_profile(obs, t)
+            elif method == "neutral":
                 ids = np.zeros(len(obs), dtype=int)
             else:
                 data = {"obs": obs}

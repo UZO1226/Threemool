@@ -1,0 +1,6 @@
+seed,prefix,world,states,nonneutral_candidate_pairs,short_eligible_pairs,day_eligible_pairs,lost_eligible_pairs,gained_eligible_pairs,best_profile_changes,short_best_nonneutral,short_best_fails_day,short_best_loses_air,short_best_worse_nh_time,short_best_worse_do_time,short_best_worse_mean_nh
+10,neutral,raw,420,1260,583,561,167,145,167,317,83,72,2,0,22
+11,neutral,raw,420,1260,595,551,175,131,162,312,79,66,3,0,21
+12,neutral,raw,420,1260,559,489,194,124,178,307,106,78,1,1,41
+13,neutral,raw,420,1260,521,507,161,147,173,297,91,75,4,0,25
+14,neutral,raw,420,1260,582,529,205,152,173,317,96,73,4,0,23
