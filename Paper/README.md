@@ -1,5 +1,7 @@
 # Paper
 
+**논문 초안 전체본**을 [GitHub에서 읽기](drafts/paper.md) 또는 [한글 파일로 내려받기](drafts/paper.hwpx?raw=true). 개정 원고 `9b3cdfd` 기준이다.
+
 규칙 전체는 `RULES/PAPER_RULES.md` 에 있다.
 
 | 위치 | 내용 | 수정 |
