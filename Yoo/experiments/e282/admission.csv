@@ -1,0 +1,5 @@
+seed,mapping,fit_both,scales_passing_check,fit_and_any_check,development_strong_cells,development_cells
+10,corrected,False,0.25,False,1,4
+10,legacy,True,,False,0,4
+13,corrected,False,1,False,0,4
+13,legacy,False,,False,1,4
