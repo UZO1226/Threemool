@@ -1,5 +1,6 @@
 """Cross-fit per-state residual return baselines on independent antithetic noise pairs."""
 import argparse
+import fcntl
 from pathlib import Path
 import sys
 
@@ -87,6 +88,12 @@ def per_world(study, source, center, basis, world):
 def prepare(seed, sample_out, out):
     folder = out/f"s{seed}"
     folder.mkdir(parents=True, exist_ok=True)
+    with (folder/".prepare.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        return prepare_locked(seed, sample_out, out, folder)
+
+
+def prepare_locked(seed, sample_out, out, folder):
     source = sample_out/f"s{seed}"
     file = folder/"fit.npz"
     if not file.exists():

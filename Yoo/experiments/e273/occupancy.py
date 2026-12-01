@@ -1,5 +1,6 @@
 """Limit FCSRL mean-action changes on each simulated plant's training occupancy."""
 import argparse
+import fcntl
 from pathlib import Path
 import sys
 
@@ -111,6 +112,12 @@ def toy():
 def prepare(seed, sample_out, out):
     folder = out/f"s{seed}"
     folder.mkdir(parents=True, exist_ok=True)
+    with (folder/".prepare.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        return prepare_locked(seed, sample_out, out, folder)
+
+
+def prepare_locked(seed, sample_out, out, folder):
     source = sample_out/f"s{seed}"
     raw = visit_matrices(seed, source, folder)
     identity = np.eye(raw.shape[-1])
