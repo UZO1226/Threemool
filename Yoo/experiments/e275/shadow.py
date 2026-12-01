@@ -12,6 +12,26 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"e272"))
 from score_samples import HistoricalStudy, PAIRS, SIGMA, WORLDS, park, publish
 
 
+class PairedBrake:
+    """Share only the state-dependent minimum demand when querying the two proposals."""
+    def __init__(self, forecast):
+        self.guard = park.brake(forecast)
+        assert self.guard.bias is self.guard.do_bias is self.guard.extra is None
+        self.calculate = self.guard.required_air
+        self.guard.required_air = self.same_demand
+
+    def same_demand(self, obs, env):
+        assert obs is self.obs and env is self.env and env.t == self.time
+        return self.demand
+
+    def __call__(self, obs, env, first, second):
+        self.obs, self.env, self.time = obs, env, env.t
+        self.demand = self.calculate(obs, env)
+        applied_first, _ = self.guard(obs, first, env)
+        applied_second, _ = self.guard(obs, second, env)
+        return applied_first, applied_second
+
+
 @torch.no_grad()
 def query(study, world, archived, target, stop_at):
     digest = sha256(archived.read_bytes()).hexdigest()
@@ -28,9 +48,7 @@ def query(study, world, archived, target, stop_at):
     np.testing.assert_array_equal(obs[:n//2,0], obs[n//2:,0])
     env = study.envs[world]
     np.testing.assert_array_equal(env.reset(list(zip(days,members))),obs[:,0])
-    positive, negative = park.brake(study.forecast), park.brake(study.forecast)
-    for guard in (positive,negative):
-        assert guard.bias is guard.do_bias is guard.extra is None
+    paired = PairedBrake(study.forecast)
     means = np.empty((n,steps),dtype=np.float32)
     reflected_proposals, reflected_air = np.empty_like(proposal),np.empty_like(air)
     partial = target.with_suffix(".partial.npz")
@@ -54,8 +72,7 @@ def query(study, world, archived, target, stop_at):
         factual = np.clip(mu+SIGMA*noise[:,t],-1,1)
         mirrored = np.clip(mu-SIGMA*noise[:,t],-1,1)
         np.testing.assert_array_equal(factual, proposal[:,t])
-        first,_ = positive(current,factual,env)
-        second,_ = negative(current,mirrored,env)
+        first, second = paired(current,env,factual,mirrored)
         np.testing.assert_array_equal(park.action_to_air(first),air[:,t])
         reflected_proposals[:,t] = mirrored
         reflected_air[:,t] = park.action_to_air(second)
