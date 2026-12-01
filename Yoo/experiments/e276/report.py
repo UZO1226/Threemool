@@ -8,8 +8,43 @@ import pandas as pd
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from e273.report import load_comparison
+from e272.report import read_scores
 
 ARMS = ("immediate","hour","remaining")
+
+
+def checked_attempts(folder, mean_gradients=None):
+    """Compare the frozen fit prediction with the measured change on the separate check dates."""
+    attempts = pd.read_csv(folder/"backtracking.csv")
+    rows = []
+    for attempt in attempts.itertuples(index=False):
+        root = folder/attempt.method
+        idx = ("raw","refit").index(attempt.world)
+        with np.load(root/"direction.npz") as f:
+            saving = attempt.scale*f["predicted_gain"][idx]
+            nh, do = attempt.scale*f["predicted_water"][2*idx:2*idx+2]
+            if mean_gradients is not None:
+                concentration = attempt.scale*(mean_gradients[idx] @ f["coefficient"])
+        base = read_scores(root,"check",attempt.world,[0.,0.,0.])
+        changed = read_scores(root,"check",attempt.world,[attempt.scale,0.,0.])
+        delta = (changed-base).mean()
+        np.testing.assert_allclose(delta, [attempt.air,attempt.nh,attempt.do], rtol=0, atol=1e-7)
+        result = attempt._asdict()
+        result.update(predicted_saving_pct=saving, observed_saving_pct=-100*delta.air/base.air.mean(),
+                      predicted_nh_minutes=nh, predicted_do_minutes=do)
+        if mean_gradients is not None:
+            result["predicted_mean_nh4_change"] = concentration
+        rows.append(result)
+    if not rows:
+        return attempts
+    table = pd.DataFrame(rows)
+    for _, pair in table.groupby(["seed","method","scale"]):
+        assert len(pair)==2 and set(pair.world)=={"raw","refit"}
+        accepted = (pair.air<0).all() and (pair[["nh","do"]].to_numpy()<=1e-7).all()
+        if mean_gradients is not None:
+            accepted = accepted and (pair.mean_nh4_change<=.05).all()
+        assert (pair.accepted == accepted).all()
+    return table
 
 
 def read_run(root,period,world,scale):
@@ -47,10 +82,11 @@ def concentrations(results,seed,root,period,world,scale):
 
 
 def report(source,out):
-    metrics,rules,diagnostics,daily=[],[],[],[]
+    metrics,rules,diagnostics,daily,checks=[],[],[],[],[]
     for seed in range(10,15):
         roots,sel,scores=load_comparison(seed,source,out,ARMS)
         folder=out/f"s{seed}"
+        checks.append(checked_attempts(folder))
         diagnostics.append(pd.read_csv(folder/"diagnostics.csv"))
         with np.load(folder/"fit.npz") as f:
             slopes,air=f["slopes"],f["air"]
@@ -81,7 +117,8 @@ def report(source,out):
     summary=days.groupby(["seed","method","period","world"])[["base","policy","change"]].mean().reset_index()
     summary["within_005"]=summary.change<=.05
     for name,table in (("metrics",m),("selection",pd.concat(rules)),("diagnostics",pd.concat(diagnostics)),
-                       ("daily_nh4",days),("mean_nh4",summary),("verdict",v.reset_index())):
+                       ("daily_nh4",days),("mean_nh4",summary),("backtracking",pd.concat(checks)),
+                       ("verdict",v.reset_index())):
         table.to_csv(out/f"{name}.csv",index=False)
     print(v)
 

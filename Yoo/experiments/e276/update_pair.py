@@ -102,4 +102,4 @@ if __name__=="__main__":
     if a.stage!="toy":
         dirs,slopes=prepare(a.seed,a.source,a.out)
         if a.stage!="fit":
-            apply(a.seed,a.out,a.stage,a.source,dirs,slopes,record_nh4=True)
+            apply(a.seed,a.out,a.stage,a.source,dirs,slopes,record_nh4=True,retain_check_nh4=("remaining",))

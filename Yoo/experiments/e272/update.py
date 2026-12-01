@@ -71,7 +71,7 @@ class Direction:
         h.layer.bias.copy_(h.bias + float(alpha*self.delta_b))
 
 
-def shared_originals(seed, folder):
+def shared_originals(seed, folder, check_sources=()):
     source = ROOT/f"e264_head/s{seed}"
     name = "_".join(float(0).hex() for _ in range(3))+".npz"
     for period in ("check","early","late"):
@@ -79,7 +79,24 @@ def shared_originals(seed, folder):
             dest = folder/period/world/name
             dest.parent.mkdir(exist_ok=True, parents=True)
             if not dest.exists():
-                dest.hardlink_to(source/period/world/name)
+                original = source/period/world/name
+                if period == "check":
+                    for prior in check_sources:
+                        candidate = prior/period/world/name
+                        if not candidate.exists():
+                            continue
+                        with np.load(candidate) as archive:
+                            if "nh4" not in archive:
+                                continue
+                            with np.load(original) as reference:
+                                for key in ("theta","member","day","outcomes"):
+                                    np.testing.assert_array_equal(archive[key],reference[key])
+                            levels = archive["nh4"]
+                            assert levels.shape == (60,95) and np.isfinite(levels).all()
+                            np.testing.assert_array_equal(15*(levels>4).sum(axis=1),archive["outcomes"][:,1])
+                        original = candidate
+                        break
+                dest.hardlink_to(original)
 
 
 def actor_directions(gains, water):
@@ -108,7 +125,7 @@ def reuse_rollouts(where, sources, coef):
 
 
 def apply(seed, out, stage, sample_out=None, directions=None, method_gradients=None, record_nh4=False,
-          check_nh4_limit=None, additional_sources=()):
+          check_nh4_limit=None, additional_sources=(), retain_check_nh4=()):
     sample_folder = (sample_out or out)/f"s{seed}"
     folder = out/f"s{seed}"
     folder.mkdir(parents=True, exist_ok=True)
@@ -130,10 +147,11 @@ def apply(seed, out, stage, sample_out=None, directions=None, method_gradients=N
         sources = [sample_folder/"full"] if sample_out else []
         sources.extend(additional_sources)
         for method, (coef, upper) in methods.items():
+            study.record_check_nh4 = check_nh4_limit is not None or method in retain_check_nh4
             if method_gradients is not None:
                 gains, water = method_gradients[method]
             where = folder/method
-            shared_originals(seed, where)
+            shared_originals(seed, where, sources if study.record_check_nh4 else ())
             study.out = where
             if stage == "evaluate" or (where/"direction.npz").exists():
                 # The selected line is fixed by training even if a solver's last bit differs on replay.

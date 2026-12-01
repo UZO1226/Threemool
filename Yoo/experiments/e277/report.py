@@ -8,7 +8,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from e272.report import read_scores, verify
-from e276.report import concentrations, read_run
+from e276.report import checked_attempts, concentrations, read_run
 
 
 def check_concentration(root, world, scale):
@@ -40,7 +40,6 @@ def report(source, paired, out):
             return change <= .05
 
         verify(rules, scores, roots, check_extra=check_step)
-        all_checks.append(backtracks.reset_index())
         old_rule = pd.read_csv(train/"selection.csv").query('method=="remaining"')
         old_scores = pd.read_csv(train/"metrics.csv").query('method=="remaining"')
         roots["remaining"] = train/"remaining"
@@ -48,6 +47,7 @@ def report(source, paired, out):
         rules = pd.concat([rules,old_rule]).set_index("method")
         merged = pd.concat([scores,old_scores])
         with np.load(folder/"fit.npz") as f:
+            all_checks.append(checked_attempts(folder, f["mean"]))
             changed = not np.array_equal(f["joint"],f["screen"])
             for method in roots:
                 w = f["screen" if method=="remaining" else method]
