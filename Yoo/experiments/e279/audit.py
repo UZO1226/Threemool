@@ -95,7 +95,7 @@ def report(pool, out, seeds, aggregate, arms=ARMS, fit_checker=audit_fit):
         assert len(rules) == 2 and set(rules.method) == set(arms)
         assert len(scores) == 8 and not scores.duplicated(["method", "period", "world"]).any()
         fit_checker(folder, pool / f"s{seed}", seed, rules)
-        matched, daily = audit_outcomes(out.parent, seed, rules, scores, {arm: folder / arm for arm in arms})
+        matched, daily = audit_outcomes(out.parent, seed, folder, rules, scores)
         metrics.extend(matched)
         days.extend(daily)
     metrics = pd.DataFrame(metrics)

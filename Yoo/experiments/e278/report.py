@@ -60,8 +60,46 @@ def verify_ranking(folder, prior, seed, rule):
         np.testing.assert_array_equal(head["coordinates"], rule.scale * coef)
 
 
-def audit_outcomes(results_root, seed, rules, scores, roots):
+def verify_backtracking(folder, seed, rules):
+    """Check every archived trial, including reductions rejected before fallback."""
+    attempts = pd.read_csv(folder / "backtracking.csv")
+    assert set(attempts.method) <= set(rules.method) and (attempts.seed == seed).all()
+    assert not attempts.duplicated(["method", "world", "scale"]).any()
+    columns = ["air", "nh", "do", "mean_nh4_change"]
+    for rule in rules.itertuples(index=False):
+        root = folder / rule.method
+        expected = []
+        accepted_scale = 0.
+        for size in ((1., .5, .25) if rule.candidate >= 0 else ()):
+            pair = []
+            for world in WORLDS:
+                base = read_scores(root, "check", world, [0., 0., 0.])
+                changed = read_scores(root, "check", world, [size, 0., 0.])
+                assert base.index.equals(changed.index) and len(base) == 12
+                diff = (changed - base).mean()
+                level = check_concentration(root, world, size)
+                pair.append([diff.air, diff.nh, diff["do"], level])
+            delta = np.asarray(pair)
+            ok = bool((delta[:, 0] < 0).all() and (delta[:, 1:3] <= 1e-7).all()
+                      and (delta[:, 3] <= .05).all())
+            for world, values in zip(WORLDS, pair):
+                expected.append((size, world))
+                trial = attempts[(attempts.method == rule.method) & (attempts.scale == size)
+                                 & (attempts.world == world)]
+                assert len(trial) == 1 and trial.accepted.item() == ok
+                np.testing.assert_allclose(trial[columns].to_numpy().ravel(), values, rtol=0, atol=1e-8)
+            if ok:
+                accepted_scale = size
+                break
+        recorded = attempts.loc[attempts.method == rule.method, ["scale", "world"]]
+        assert list(recorded.itertuples(index=False, name=None)) == expected
+        assert rule.scale == accepted_scale
+
+
+def audit_outcomes(results_root, seed, folder, rules, scores):
+    roots = {method: folder / method for method in rules.method}
     results, days = [], []
+    verify_backtracking(folder, seed, rules)
     verify(rules, scores, roots, check_extra=lambda rule, root, world, size: check_concentration(root,world,size) <= .05)
     rules = rules.set_index("method")
     for row in scores.itertuples(index=False):
@@ -85,10 +123,9 @@ def report(prior, out, seeds, aggregate):
         scores = pd.read_csv(folder / "metrics.csv")
         assert set(rules.method) == set(METHODS) and len(rules) == 2
         assert len(scores) == 8 and not scores.duplicated(["method","period","world"]).any()
-        roots = {m: folder / m for m in METHODS}
         for rule in rules.itertuples():
             verify_ranking(folder, prior / f"s{seed}", seed, rule)
-        records, paired_days = audit_outcomes(out.parent, seed, rules, scores, roots)
+        records, paired_days = audit_outcomes(out.parent, seed, folder, rules, scores)
         results.extend(records)
         days.extend(paired_days)
     scores = pd.DataFrame(results)
