@@ -60,6 +60,23 @@ def verify_ranking(folder, prior, seed, rule):
         np.testing.assert_array_equal(head["coordinates"], rule.scale * coef)
 
 
+def audit_outcomes(results_root, seed, rules, scores, roots):
+    results, days = [], []
+    verify(rules, scores, roots, check_extra=lambda rule, root, world, size: check_concentration(root,world,size) <= .05)
+    rules = rules.set_index("method")
+    for row in scores.itertuples(index=False):
+        root, scale = roots[row.method], rules.loc[row.method,"scale"]
+        conc = pd.DataFrame(concentrations(results_root, seed, root, row.period, row.world, scale)).set_index("day")
+        base = read_scores(root, row.period, row.world, [0., 0., 0.])
+        after = read_scores(root, row.period, row.world, [scale, 0., 0.])
+        assert base.index.equals(conc.index) and after.index.equals(base.index)
+        daily = conc.join((after - base).add_prefix("delta_")).assign(base_air=base.air)
+        days.append(daily.assign(seed=seed, method=row.method, period=row.period, world=row.world).reset_index())
+        results.append(dict(**row._asdict(), mean_nh4_change=conc.change.mean(),
+                            strong_pass=row.passed and conc.change.mean() <= .05))
+    return results, days
+
+
 def report(prior, out, seeds, aggregate):
     results, days = [], []
     for seed in seeds:
@@ -71,18 +88,9 @@ def report(prior, out, seeds, aggregate):
         roots = {m: folder / m for m in METHODS}
         for rule in rules.itertuples():
             verify_ranking(folder, prior / f"s{seed}", seed, rule)
-        verify(rules, scores, roots, check_extra=lambda rule, root, world, size: check_concentration(root,world,size) <= .05)
-        rules = rules.set_index("method")
-        for row in scores.itertuples(index=False):
-            root, scale = roots[row.method], rules.loc[row.method,"scale"]
-            conc = pd.DataFrame(concentrations(out.parent, seed, root, row.period, row.world, scale)).set_index("day")
-            base = read_scores(root, row.period, row.world, [0., 0., 0.])
-            after = read_scores(root, row.period, row.world, [scale, 0., 0.])
-            assert base.index.equals(conc.index) and after.index.equals(base.index)
-            daily = conc.join((after - base).add_prefix("delta_")).assign(base_air=base.air)
-            days.append(daily.assign(seed=seed, method=row.method, period=row.period, world=row.world).reset_index())
-            results.append(dict(**row._asdict(), mean_nh4_change=conc.change.mean(),
-                                strong_pass=row.passed and conc.change.mean() <= .05))
+        records, paired_days = audit_outcomes(out.parent, seed, rules, scores, roots)
+        results.extend(records)
+        days.extend(paired_days)
     scores = pd.DataFrame(results)
     verdict = scores.groupby(["seed", "method"])[["passed","strong_pass"]].all().reset_index()
     comparison = verdict.pivot(index="seed", columns="method", values="strong_pass")

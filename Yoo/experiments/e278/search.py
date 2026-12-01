@@ -81,6 +81,22 @@ def set_direction(study, original, coefficient, basis, center):
     study.head = Direction(original, weights, coefficient[0] - weights @ center)
 
 
+def check_direction(study, seed, method, has_candidate):
+    attempts = []
+    base_check = measure(study, "check", 0.)
+    scale = 0.
+    for size in ((1., .5, .25) if has_candidate else ()):
+        after = measure(study, "check", size)
+        passed = choose(base_check, after[None])[0] == 0
+        for world, diff in zip(WORLDS, after - base_check):
+            attempts.append(dict(seed=seed, method=method, scale=size, world=world, air=diff[0],
+                                 nh=diff[1], do=diff[2], mean_nh4_change=diff[3], accepted=passed))
+        if passed:
+            scale = size
+            break
+    return scale, attempts
+
+
 def train(study, folder, seed, source, prior, draws, basis, center, original):
     study.out = folder / "baseline"
     study.head = original
@@ -127,17 +143,8 @@ def train(study, folder, seed, source, prior, draws, basis, center, original):
         shared_originals(seed, study.out, [prior / "joint"])
         set_direction(study, original, coefficient, basis, center)
         publish(study.out / "direction.npz", coefficient=coefficient, proposals=coefficients, winner=winner)
-        base_check = measure(study, "check", 0.)
-        scale = 0.
-        for size in ((1., .5, .25) if winner >= 0 else ()):
-            after = measure(study, "check", size)
-            passed = choose(base_check, after[None])[0] == 0
-            for world, diff in zip(WORLDS, after - base_check):
-                attempts.append(dict(seed=seed, method=method, scale=size, world=world, air=diff[0],
-                                     nh=diff[1], do=diff[2], mean_nh4_change=diff[3], accepted=passed))
-            if passed:
-                scale = size
-                break
+        scale, checked = check_direction(study, seed, method, winner >= 0)
+        attempts.extend(checked)
         choices.append(dict(seed=seed, method=method, candidate=winner, scale=scale))
     save_complete(pd.DataFrame(candidates), folder / "candidates.csv")
     columns = ["seed","method","scale","world","air","nh","do","mean_nh4_change","accepted"]
