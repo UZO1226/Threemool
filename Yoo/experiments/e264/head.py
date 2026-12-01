@@ -122,7 +122,8 @@ def direction(gain, costs, constrained):
 
 
 class HistoricalStudy:
-    def __init__(self, seed, out, head_type=ActionHead):
+    def __init__(self, seed, out, head_type=ActionHead, record_nh4=False):
+        self.record_nh4 = record_nh4
         torch.set_num_threads(1)
         c = park.choices
         c.base.DeviceConfig().select_device(-1)
@@ -163,15 +164,20 @@ class HistoricalStudy:
         target = folder / ("_".join(float(x).hex() for x in vector) + ".npz")
         env = self.envs[world]
         episodes = park.choices.old.all_episodes(self.dates[stage], 5)
+        capture = self.record_nh4 and stage in ("early","late") and vector.any() and not probe
+        cached_outcomes = None
         if target.exists() and not probe:
             with np.load(target) as f:
                 np.testing.assert_array_equal(f["theta"], vector)
                 assert list(zip(f["day"], f["member"])) == list(episodes)
-                return f["outcomes"]
+                if not capture or "nh4" in f:
+                    return f["outcomes"]
+                cached_outcomes = f["outcomes"]
         self.head.set(vector)
         guard = park.brake(self.forecast)
         obs = env.reset(episodes)
         outcomes = np.zeros((len(obs), 3))
+        extra = {"nh4": np.empty((len(obs),env.T))} if capture else {}
         validate = stage in ("early", "late") and not vector.any()
         if validate:
             ref = (ROOT / "e201" / world / f"p108_s{self.seed}/shield_actor_1000.npz" if stage == "early"
@@ -183,6 +189,8 @@ class HistoricalStudy:
             actor = self.agent.act_det(obs)[:, 0]
             action, _ = guard(obs, actor, env)
             obs, _, _, _, info = env.step(action)
+            if capture:
+                extra["nh4"][:,t] = env.state[:,0]
             if validate:
                 for key, values in (("proposed_air", park.action_to_air(actor)), ("air", info["air"]),
                                     ("nh4", env.state[:, 0]), ("max_do", env.state[:, 2:].max(1))):
@@ -190,11 +198,15 @@ class HistoricalStudy:
             outcomes += np.column_stack([.25 * info["air"], 15 * (env.state[:, 0] > 4),
                                          15 * (env.state[:, 2:].max(1) > 2)])
         assert np.isfinite(outcomes).all()
+        if capture:
+            np.testing.assert_array_equal(15*(extra["nh4"]>4).sum(axis=1),outcomes[:,1])
+        if cached_outcomes is not None:
+            np.testing.assert_array_equal(cached_outcomes,outcomes)
         if not probe:
             tmp = target.with_suffix(".tmp")
             with tmp.open("wb") as f:
                 np.savez_compressed(f, theta=vector, day=np.array([d for d, _ in episodes]),
-                                    member=env.member, outcomes=outcomes)
+                                    member=env.member, outcomes=outcomes, **extra)
             tmp.replace(target)
             print(stage, self.seed, world, vector.round(4), flush=True)
         return outcomes

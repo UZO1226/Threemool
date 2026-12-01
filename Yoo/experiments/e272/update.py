@@ -107,7 +107,7 @@ def reuse_rollouts(where, sources, coef):
                         dest.hardlink_to(path)
 
 
-def apply(seed, out, stage, sample_out=None, directions=None, method_gradients=None):
+def apply(seed, out, stage, sample_out=None, directions=None, method_gradients=None, record_nh4=False):
     sample_folder = (sample_out or out)/f"s{seed}"
     folder = out/f"s{seed}"
     folder.mkdir(parents=True, exist_ok=True)
@@ -116,7 +116,7 @@ def apply(seed, out, stage, sample_out=None, directions=None, method_gradients=N
         finished = folder/("selection.csv" if stage == "learn" else "metrics.csv")
         if finished.exists():
             return
-        study = HistoricalStudy(seed, out)
+        study = HistoricalStudy(seed, out, record_nh4=record_nh4)
         original = study.head
         gains, water = gradients(sample_folder)
         with np.load(sample_folder/"basis.npz") as f:
