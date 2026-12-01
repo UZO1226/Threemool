@@ -184,7 +184,7 @@ def probe(study, dyn):
     print("all first 8 decisions and outcomes invariant to replacing later inputs", flush=True)
 
 
-def run(results, seed, testing, observer_only=False):
+def run(results, seed, testing, observer_only=False, stages=STAGES):
     toy()
     out = results / "e283_water_feedback"
     study = HistoricalStudy(seed, out)
@@ -198,7 +198,7 @@ def run(results, seed, testing, observer_only=False):
         return
     with (study.out / ".run.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        for stage in STAGES:
+        for stage in stages:
             episodes = park.choices.old.all_episodes(study.dates[stage], 5)
             for world in WORLDS:
                 folder = study.out / stage / world
@@ -217,5 +217,6 @@ if __name__ == "__main__":
     parser.add_argument("seed", type=int, choices=range(10, 15))
     parser.add_argument("--probe", action="store_true")
     parser.add_argument("--verify-observer", action="store_true")
+    parser.add_argument("--stages", choices=STAGES, nargs="+", default=STAGES)
     args = parser.parse_args()
-    run(args.results, args.seed, args.probe, args.verify_observer)
+    run(args.results, args.seed, args.probe, args.verify_observer, args.stages)
