@@ -1,5 +1,6 @@
 """Verify the substituted signals and compare each closed-loop path with the same no-cut policy."""
 import argparse
+import fcntl
 import hashlib
 from pathlib import Path
 
@@ -71,8 +72,10 @@ def report(results, seeds, stages, worlds):
     if len(seeds) == 1:
         out = out / f"s{seeds[0]}"
     decision = verdict(frame)
-    for name, table in (("metrics", frame), ("daily", pd.concat(days)), ("verdict", decision)):
-        save_complete(table, out / f"{name}.csv")
+    with (out / ".report.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        for name, table in (("metrics", frame), ("daily", pd.concat(days)), ("verdict", decision)):
+            save_complete(table, out / f"{name}.csv")
     print(decision.to_string(index=False))
 
 
