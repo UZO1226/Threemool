@@ -12,7 +12,7 @@ import torch
 EXPERIMENTS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(EXPERIMENTS / "e281"))
 from memory import HistoricalStudy, ROOT, STAGES, WORLDS, park, publish
-from darrow_env import AIR_MAX
+from darrow_env import AIR_MAX, Dynamics
 
 ARMS = ("cumulative", "last")
 OBSERVER_SHA = "64c35517f104a4e91d5dae27709bf3ff7e81b30d61ab993d95c2697af2d0c28c"
@@ -135,6 +135,31 @@ def toy():
         np.testing.assert_array_equal(ref, est)
 
 
+def verify_observer(study, dyn, results):
+    """Cross-check the mean predictor against the original sklearn models at unequal flows."""
+    source = Dynamics(results / "e282_sensor_mapping/raw/corrected.pkl")
+    samples = [study.days[d] for d in study.dates["fit"][::3]]
+    periods = [0, 31, 68]
+    def rows(name, lag=0):
+        return np.vstack([day[name][max(0, t-lag)] for day in samples for t in periods])
+
+    water, exo = rows("state").astype(np.float32), rows("exo")
+    zones, prev = rows("zone"), rows("zone", 1)
+    predictions = []
+    for scale in (.9, 1.):
+        x = np.column_stack([water.astype(float), exo, scale*zones/1000., prev/1000.])
+        independent = []
+        for models in source.models:
+            change = np.column_stack([component.predict(x) for component in models])
+            independent.append(np.clip(water.astype(float) + change, 0., source.hi))
+        expected = np.mean(independent, axis=0)
+        result = forecast(dyn, water, exo, scale*zones, prev)
+        np.testing.assert_array_equal(result, expected)
+        predictions.append(expected)
+    assert np.any(predictions[0] != predictions[1])
+    print("independent sklearn member average verified at 12 states, two flows, five water variables", flush=True)
+
+
 def probe(study, dyn):
     from memory import trajectory
     episodes = park.choices.old.all_episodes(study.dates["fit"][:1], 5)
@@ -159,11 +184,15 @@ def probe(study, dyn):
     print("all first 8 decisions and outcomes invariant to replacing later inputs", flush=True)
 
 
-def run(results, seed, testing):
+def run(results, seed, testing, observer_only=False):
     toy()
     out = results / "e283_water_feedback"
     study = HistoricalStudy(seed, out)
     dyn = observer(results)
+    if testing or observer_only:
+        verify_observer(study, dyn, results)
+    if observer_only:
+        return
     if testing:
         probe(study, dyn)
         return
@@ -187,5 +216,6 @@ if __name__ == "__main__":
     parser.add_argument("results", type=Path)
     parser.add_argument("seed", type=int, choices=range(10, 15))
     parser.add_argument("--probe", action="store_true")
+    parser.add_argument("--verify-observer", action="store_true")
     args = parser.parse_args()
-    run(args.results, args.seed, args.probe)
+    run(args.results, args.seed, args.probe, args.verify_observer)
