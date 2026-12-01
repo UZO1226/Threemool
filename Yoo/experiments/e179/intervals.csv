@@ -1,0 +1,11 @@
+baseline,metric,delta,low,high
+trend,tp,519,382.975,676.0
+trend,fp,77,-58.0,246.02499999999986
+mlp,tp,49,-18.025,125.0
+mlp,fp,65,-23.0,187.0
+supervised_encoder,tp,4,-29.025,36.0
+supervised_encoder,fp,2,-23.0,28.0
+random,tp,77,-144.0,312.0499999999997
+random,fp,196,32.975,405.0499999999997
+level,tp,658,502.975,833.0
+level,fp,-141,-322.0,75.07499999999959
