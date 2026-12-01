@@ -1,0 +1,14 @@
+{
+  "off": {
+    "wins": 0,
+    "possible": 6,
+    "fully_eligible": 1,
+    "status": "fail"
+  },
+  "on": {
+    "wins": 0,
+    "possible": 3,
+    "fully_eligible": 3,
+    "status": "fail"
+  }
+}
