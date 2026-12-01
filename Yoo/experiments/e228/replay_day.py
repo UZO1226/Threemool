@@ -76,7 +76,7 @@ def bank(root, w, shard, smoke=False):
 
 
 def carry(env, state, prev, eps, data, keep, following):
-    """Bridge from 23:45 to 00:00 and retain the next 24 post-command measurements."""
+    """Bridge from 23:57 to 00:12 and retain the next 24 post-command measurements."""
     state, prev = state[keep,0].copy(), prev[keep,0].copy()
     next_data = [data[following[d]] for d,_ in np.array(eps,dtype=object)[keep]]
     x = {k:np.stack([r[k] for r in next_data]) for k in ("exo","air","frac")}
@@ -103,8 +103,15 @@ def history(root,w):
     keep = np.array([following[d] in dates for d,_ in eps])
     assert keep.any()
     # Check the persisted time coordinate on both sides of each bridge.
-    clock = np.arange(96)*2*np.pi/96
+    times = pd.read_pickle(root/"e139/main/prefix108/prepared/data.pkl")["data"].index
+    quarter = pd.Timedelta(minutes=15)
     for d in dates:
+        stamps = times[times.normalize() == pd.Timestamp(d)]
+        assert len(stamps) == 96 and ((stamps[1:] - stamps[:-1]) == quarter).all()
+        if following[d] in dates:
+            next_start = times[times.normalize() == pd.Timestamp(following[d])][0]
+            assert next_start - stamps[-1] == quarter
+        clock = (stamps.hour*60 + stamps.minute)*2*np.pi/1440
         np.testing.assert_allclose(data[d]["exo"][:,2:4],np.c_[np.sin(clock),np.cos(clock)],atol=1e-7)
     member_plans, common_plans = {}, {}
     old_a, old_b = {}, {}
