@@ -53,7 +53,7 @@ def chosen(z, baseline):
     return pd.DataFrame(rows, columns=["episode","arm","route","leaves","air","nh","nhmin","domin"])
 
 
-def native(root, dates, env, floor, df, z):
+def native(root, env, floor, df, z):
     """Replay selected full days with the nonaccelerated sklearn model."""
     model = joblib.load(root/"e225/feedback.joblib")
     keys = list(zip(df.day,df.member))
@@ -65,7 +65,7 @@ def native(root, dates, env, floor, df, z):
         if t in (0,36):
             k = t//12
             # Independent branch calculation from a replayed state, literal loop over actions.
-            i = 2
+            i = int((ab[:,:k+1] < 1).sum(axis=1).argmax())
             e = int(df.episode.iloc[i])
             prefix = route[i]//(4**(6-k))
             hit = np.flatnonzero((z[f"episode{k}"] == e) & (z[f"code{k}"] == prefix)).item()
@@ -106,7 +106,7 @@ def score(root, world):
             expected = [(d,m) for d in dates[shard::2] for m in range(5)]
             assert expected == list(zip(z["day"],z["member"]))
             df["day"], df["member"] = z["day"][df.episode], z["member"][df.episode]
-            native(root, dates, env, floor, df, z)
+            native(root, env, floor, df, z)
             cols = ["air","nh","nhmin","domin"]
             np.testing.assert_allclose(df[df.arm=="neutral"][cols],old,rtol=0,atol=1e-7)
             for arm in ("fixed95","fixed90","pair"):
