@@ -1,0 +1,6 @@
+seed,air_only_pls,separate_pls,air_only_increases_violation_pls,additional_evidence_pls,air_only_pca,separate_pca,air_only_increases_violation_pca,additional_evidence_pca,gained_with_pls,lost_with_pls
+10,False,False,True,False,False,False,True,False,False,False
+11,False,False,True,False,False,False,True,False,False,False
+12,False,False,True,False,False,False,True,False,False,False
+13,False,False,True,False,False,False,True,False,False,False
+14,False,False,True,False,False,False,True,False,False,False
