@@ -1,0 +1,16 @@
+seed,method,feature,threshold,left,right,train_gain
+10,constant,constant,0.0,0.0,0.0,-0.0
+10,deterministic,constant,0.0,0.0,0.0,-0.0
+10,conditional,constant,0.0,0.0,0.0,-0.0
+11,constant,constant,0.0,0.0,0.0,-0.0
+11,deterministic,constant,0.0,0.0,0.0,-0.0
+11,conditional,constant,0.0,0.0,0.0,-0.0
+12,constant,constant,0.0,0.0,0.0,-0.0
+12,deterministic,constant,0.0,0.0,0.0,-0.0
+12,conditional,constant,0.0,0.0,0.0,-0.0
+13,constant,constant,0.0,1.0,1.0,3.8974021440927356
+13,deterministic,constant,0.0,1.0,1.0,3.8974021440927356
+13,conditional,constant,0.0,1.0,1.0,3.8974021440927356
+14,constant,constant,0.0,0.0,0.0,-0.0
+14,deterministic,constant,0.0,0.0,0.0,-0.0
+14,conditional,constant,0.0,0.0,0.0,-0.0
