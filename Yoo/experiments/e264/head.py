@@ -122,7 +122,7 @@ def direction(gain, costs, constrained):
 
 
 class HistoricalStudy:
-    def __init__(self, seed, out):
+    def __init__(self, seed, out, head_type=ActionHead):
         torch.set_num_threads(1)
         c = park.choices
         c.base.DeviceConfig().select_device(-1)
@@ -143,7 +143,7 @@ class HistoricalStudy:
         self.checkpoint = folder / f"prefix108/fcsrl/seed_{seed}/model_final"
         self.agent.load(self.checkpoint)
         obs = measured_inputs(first, train[:84])
-        self.head = ActionHead(self.agent, obs)
+        self.head = head_type(self.agent, obs)
         self.check_observations = obs[::97]
         self.head.verify(self.check_observations)
         self.forecast = c.trial.fast.Dynamics(self.prep / "surrogate.pkl")
