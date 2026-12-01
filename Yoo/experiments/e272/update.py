@@ -82,8 +82,35 @@ def shared_originals(seed, folder):
                 dest.hardlink_to(source/period/world/name)
 
 
-def apply(seed, out, stage):
+def actor_directions(gains, water):
+    result = {}
+    for method in METHODS:
+        size = 3 if method == "three" else gains.shape[1]
+        c = water[:, :size] if method != "air_only" else np.empty((0, size))
+        step, upper = best_step(gains[:, :size], c)
+        result[method] = np.pad(step, (0, gains.shape[1] - size)), upper
+    return result
+
+
+def reuse_rollouts(where, sources, coef):
+    for source in sources:
+        if not (source/"direction.npz").exists():
+            continue
+        with np.load(source/"direction.npz") as original:
+            if not np.array_equal(coef, original["coefficient"]):
+                continue
+        for period in ("check", "early", "late"):
+            for world in WORLDS:
+                for path in (source/period/world).glob("*.npz"):
+                    dest = where/period/world/path.name
+                    if not dest.exists():
+                        dest.hardlink_to(path)
+
+
+def apply(seed, out, stage, sample_out=None, directions=None):
+    sample_folder = (sample_out or out)/f"s{seed}"
     folder = out/f"s{seed}"
+    folder.mkdir(parents=True, exist_ok=True)
     with (folder/".update.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         finished = folder/("selection.csv" if stage == "learn" else "metrics.csv")
@@ -91,26 +118,27 @@ def apply(seed, out, stage):
             return
         study = HistoricalStudy(seed, out)
         original = study.head
-        gains, water = gradients(folder)
-        with np.load(folder/"basis.npz") as f:
+        gains, water = gradients(sample_folder)
+        with np.load(sample_folder/"basis.npz") as f:
             center, basis, sd = f["center"], f["basis"], f["sd"]
         assert gains.shape[1] == 1 + len(basis)
         result, attempts = [], []
         if stage == "evaluate":
             selection = pd.read_csv(folder/"selection.csv", float_precision="round_trip").set_index("method")
-        for method in METHODS:
+        methods = directions if directions is not None else actor_directions(gains, water)
+        sources = [sample_folder/"full"] if sample_out else []
+        for method, (coef, upper) in methods.items():
             where = folder/method
             shared_originals(seed, where)
             study.out = where
-            size = 3 if method == "three" else gains.shape[1]
-            c = water[:, :size] if method != "air_only" else np.empty((0, size))
-            step, upper = best_step(gains[:, :size], c)
-            coef = np.pad(step, (0, gains.shape[1] - size))
             if stage == "evaluate" or (where/"direction.npz").exists():
                 # The selected line is fixed by training even if a solver's last bit differs on replay.
                 with np.load(where/"direction.npz") as f:
                     np.testing.assert_allclose(coef, f["coefficient"], atol=1e-8, rtol=1e-7)
                     coef = f["coefficient"]
+            if sample_out:
+                reuse_rollouts(where, sources, coef)
+                sources.append(where)
             relative_sd = sd / np.maximum(sd, .01*sd.max())
             rms = np.sqrt(coef[0]**2 + (7979/7980)*np.sum((coef[1:]*relative_sd)**2))
             assert rms <= SIGMA + 1e-9
