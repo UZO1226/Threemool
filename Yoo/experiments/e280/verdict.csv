@@ -1,0 +1,11 @@
+seed,method,passed,strong_pass
+10,chord,False,False
+10,quadratic,False,False
+11,chord,False,False
+11,quadratic,False,False
+12,chord,False,False
+12,quadratic,False,False
+13,chord,False,False
+13,quadratic,False,False
+14,chord,False,False
+14,quadratic,False,False
