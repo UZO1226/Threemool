@@ -1,0 +1,5 @@
+prefix,subset,days,water_near,kept,original_leads,original_eligible,original_near,original_strict,original_limited_leads,trend_eligible,trend_near,trend_strict,trend_limited_leads
+108,all,40,0,0,0,2,2,2,0,4,0,0,2
+108,replay,34,0,0,0,2,2,2,0,5,1,0,4
+148,all,40,0,0,5,5,4,4,0,0,0,0,0
+148,replay,5,0,0,2,5,5,1,0,1,0,0,0
