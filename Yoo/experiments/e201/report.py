@@ -32,6 +32,7 @@ def minimum_air(points, caps):
 
 def summarize(root, out):
     operating, budget_rows, witness_rows, minima, contrasts = [], [], [], [], []
+    state_matches = []
     for world in ("raw", "refit"):
         for prefix in (108, 148):
             for seed in range(10, 15):
@@ -59,6 +60,12 @@ def summarize(root, out):
                                                   proposal_air=prop.sum(1).mean()/4, intervention=flags.mean()))
                             pts.append(point)
                     sets[name] = np.array(pts)
+                with (np.load(root/world/folder/"shield_actor_1000.npz") as a,
+                      np.load(root/world/folder/"shield_selector_0.npz") as b):
+                    diff = np.abs(a["proposed_air"][:,0] - b["proposed_air"][:,0]) > 1e-6
+                    equal = np.abs(a["air"][:,0] - b["air"][:,0]) <= 1e-6
+                    state_matches.append(dict(**keys, resets=len(diff), different=int(diff.sum()),
+                                              equal_after=int((diff & equal).sum())))
                 caps = sets["actor"][2, 1:]
                 air_best = {}
                 for arm, pts in sets.items():
@@ -107,7 +114,7 @@ def summarize(root, out):
             label = "support" if yes>=4 else "reject" if upper<=2 else "below" if upper==3 else "insufficient"
             decisions.append(dict(candidate=c, reference=r, prefix=p, test=name,
                                   comparable=complete, win=yes, possible_max=upper, verdict=label))
-    for file, rows in (("points",operating), ("minima",minima), ("budgets",budget_rows),
+    for file, rows in (("points",operating), ("initial_matches",state_matches), ("minima",minima), ("budgets",budget_rows),
                        ("witnesses",witness_rows), ("contrasts",contrasts), ("decisions",decisions)):
         pd.DataFrame(rows).to_csv(out / f"{file}.csv", index=False)
 
