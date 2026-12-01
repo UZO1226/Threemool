@@ -25,3 +25,5 @@
 /home/jio/fcsrl_src/.venv-skl191/bin/python Yoo/experiments/e181/scan.py
 /home/jio/fcsrl_src/.venv-skl191/bin/python Yoo/experiments/e181/check_e180.py
 ```
+
+후속 심사 검산에서 홀수 조의 10/15 후보(제곱합 감소 0.06745)는 9/13(0.06908)과 가까웠다. 10/15 홀수 조는 계수 −0.330 mg/L로 게이트를 통과했지만 짝수 조는 +0.024로 방향이 달랐다. 풍량 50 m³/h를 넘는 시각만 포함한 DO 분위수는 폭기 강도와 지속시간이 바뀌면 표본 구성도 달라진다. [폭기 변수 직접 비교](../e182/README.md).
