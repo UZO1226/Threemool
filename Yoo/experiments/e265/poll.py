@@ -18,10 +18,8 @@ def choose(measured):
     delta = measured - measured[0]
     gain = -100 * delta[:, :, 0] / measured[0, :, 0]
     feasible = delta[:, :, 1:].max(axis=(1, 2)) <= TOL
-    best = 0
-    for i in range(1, len(measured)):
-        if feasible[i] and gain[i].min() > gain[best].min() + 1e-8:
-            best = i
+    robust = gain.min(axis=1)
+    best = np.flatnonzero(feasible & (robust >= robust[feasible].max() - 1e-8))[0]
     return best, gain, feasible
 
 
