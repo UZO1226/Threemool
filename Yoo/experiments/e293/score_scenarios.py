@@ -10,6 +10,7 @@ from profile_results import report, save_complete
 from run_common import read_tables
 from run_stopping import baseline, check_path, options
 from verify_common import choose
+from verify_physical import verify as verify_physical
 
 
 def audit_plan(folder, stage, model, plan):
@@ -110,3 +111,4 @@ if __name__ == "__main__":
             combined = pd.concat([pd.read_csv(args.root/PROJECT/f"s{s}"/f"{name}.csv") for s in seeds])
             save_complete(combined, args.root/PROJECT/f"{name}.csv")
         report(args.root, seeds, STAGES, WORLDS, PROJECT, dict.fromkeys(METHODS, PROJECT))
+        verify_physical(args.root, seeds, ("e293",))
