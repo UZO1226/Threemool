@@ -30,6 +30,7 @@ def verify():
     subset = np.array([0, 37, 178, 431])
     reference = json.loads((OUT / "preflight.json").read_text())
     rows, history = [], []
+    native_schedules, native_traces = [], []
     for arm, root in (("binary", CONTROL / "narrow"), ("signed", OUT)):
         for seed in range(4):
             folder = root / f"ppo/seed{seed}"
@@ -58,9 +59,8 @@ def verify():
                     if noise is not None:
                         mult = np.clip(mult + noise[subset], .7, 1.3)
                     schedule[:, 0, :7] = mult
-                    native.reset([pairs[i] for i in subset])
-                    repeated = base.simulate(native, floor, model, schedule)[0][:, 0]
-                    np.testing.assert_allclose(trace[subset], repeated, rtol=0, atol=1e-8)
+                    native_schedules.append(schedule)
+                    native_traces.append(trace[subset])
                 values = physical(trace)
                 gaps = values[:, 1:] - neutral[:, 1:]
                 nh, nh_minutes, do_minutes = gaps.mean(0)
@@ -73,6 +73,9 @@ def verify():
                                  original_daily_failure=(gaps > base.ALLOW).any(1).mean(),
                                  water=water, physical=bool(water and air >= 1),
                                  passed=bool(converged and water and air >= 1)))
+    native.reset([pairs[i] for _ in native_schedules for i in subset])
+    repeated = base.simulate(native, floor, model, np.concatenate(native_schedules))[0][:, 0]
+    np.testing.assert_allclose(np.concatenate(native_traces), repeated, rtol=0, atol=1e-8)
     rows = pd.DataFrame(rows)
     days = rows[rows.draw == -1]
     draws = rows[rows.draw >= 0].groupby(["arm", "seed"])
