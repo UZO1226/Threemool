@@ -1,0 +1,3 @@
+seed,stage,world,pathwise_pct,aggregate_upper_pct,air_only_upper_pct,fractional_paths,paths,dual_gap_m3
+10,check,raw,9.092746112831229,9.229636598730208,9.281773984647,0,60,0.0
+10,check,refit,9.915457351900903,10.004280821562128,10.05772935818468,1,60,0.0
