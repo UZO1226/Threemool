@@ -1,0 +1,7 @@
+seed,input,subset,rows,groups,repeated_rows,conflicting_groups,conflicting_rows,min_best_label_errors,fitted_best_label_errors,opportunity_rows,common_opportunity_rows,opportunity_without_common,fitted_ineligible
+10,obs,all,840,732,120,12,120,58,551,584,500,84,201
+10,obs,opening,120,12,120,12,120,58,65,84,0,84,28
+10,obs,later,720,720,0,0,0,0,486,500,500,0,173
+10,hidden,all,840,736,120,16,120,56,470,584,514,70,180
+10,hidden,opening,120,16,120,16,120,56,60,84,14,70,23
+10,hidden,later,720,720,0,0,0,0,410,500,500,0,157
