@@ -92,14 +92,28 @@ def toy():
 
 
 def compare(folder, previous):
-    report(folder)
     cols = ["seed", "period", "world", "method"]
     pls, pca = [pd.read_csv(directory / "metrics.csv").set_index(cols).sort_index()
                 for directory in (folder, previous)]
     pd.testing.assert_index_equal(pls.index, pca.index)
     table = pls.join(pca, lsuffix="_pls", rsuffix="_pca")
     table.to_csv(folder / "comparison.csv")
-    weights = pd.read_csv(folder / "weights.csv", float_precision="round_trip")
+    verdicts = [pd.read_csv(directory / "verdict.csv").set_index("seed") for directory in (folder, previous)]
+    joint = verdicts[0].join(verdicts[1], lsuffix="_pls", rsuffix="_pca", validate="one_to_one")
+    joint["gained_with_pls"] = joint.separate_pls & ~joint.separate_pca
+    joint["lost_with_pls"] = ~joint.separate_pls & joint.separate_pca
+    joint.to_csv(folder / "basis_verdict.csv")
+    weights, old_weights = [pd.read_csv(directory / "weights.csv", float_precision="round_trip")
+                            for directory in (folder, previous)]
+    coordinates = ["bias", "pc1", "pc2"]
+    old_weights = old_weights.set_index(["seed", "method"])
+    for row in weights.itertuples():
+        theta = np.array([getattr(row, name) for name in coordinates])
+        old = old_weights.loc[(row.seed, row.method), coordinates].to_numpy()
+        if not theta[1:].any() and np.array_equal(theta, old):
+            pairs = table.xs((row.seed, row.method), level=("seed", "method"))
+            for metric in ("saving_pct", "air", "nh", "do", "passed"):
+                np.testing.assert_array_equal(pairs[metric + "_pls"], pairs[metric + "_pca"])
     weights.rename(columns={"pc1": "pls1", "pc2": "pls2", "initial_pc1": "initial_pls1",
                             "initial_pc2": "initial_pls2"}).to_csv(folder / "pls_weights.csv", index=False)
 
@@ -113,6 +127,7 @@ if __name__ == "__main__":
     args = p.parse_args()
     folder = args.out / "quality_pls"
     if args.task == "report":
+        report(folder)
         compare(folder, args.previous)
     else:
         if args.seed is None:
