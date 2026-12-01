@@ -107,7 +107,7 @@ def reuse_rollouts(where, sources, coef):
                         dest.hardlink_to(path)
 
 
-def apply(seed, out, stage, sample_out=None, directions=None):
+def apply(seed, out, stage, sample_out=None, directions=None, method_gradients=None):
     sample_folder = (sample_out or out)/f"s{seed}"
     folder = out/f"s{seed}"
     folder.mkdir(parents=True, exist_ok=True)
@@ -128,6 +128,8 @@ def apply(seed, out, stage, sample_out=None, directions=None):
         methods = directions if directions is not None else actor_directions(gains, water)
         sources = [sample_folder/"full"] if sample_out else []
         for method, (coef, upper) in methods.items():
+            if method_gradients is not None:
+                gains, water = method_gradients[method]
             where = folder/method
             shared_originals(seed, where)
             study.out = where
@@ -136,9 +138,8 @@ def apply(seed, out, stage, sample_out=None, directions=None):
                 with np.load(where/"direction.npz") as f:
                     np.testing.assert_allclose(coef, f["coefficient"], atol=1e-8, rtol=1e-7)
                     coef = f["coefficient"]
-            if sample_out:
-                reuse_rollouts(where, sources, coef)
-                sources.append(where)
+            reuse_rollouts(where, sources, coef)
+            sources.append(where)
             relative_sd = sd / np.maximum(sd, .01*sd.max())
             rms = np.sqrt(coef[0]**2 + (7979/7980)*np.sum((coef[1:]*relative_sd)**2))
             assert rms <= SIGMA + 1e-9

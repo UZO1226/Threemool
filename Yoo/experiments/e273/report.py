@@ -10,22 +10,28 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from e272.report import verify
 
 
+def load_comparison(seed, source, out, arms):
+    old, new = source/f"s{seed}", out/f"s{seed}"
+    roots = {"reference": old/"full", **{name: new/name for name in arms}}
+    merged = []
+    for table in ("selection", "metrics"):
+        ref = pd.read_csv(old/f"{table}.csv").query('method=="full"').assign(method="reference")
+        local = pd.read_csv(new/f"{table}.csv")
+        merged.append(pd.concat([ref, local], ignore_index=True))
+    sel, metrics = merged
+    assert set(sel.method) == set(roots) and len(sel) == 3
+    assert len(metrics)==12 and set(metrics.method) == set(roots)
+    for _, group in metrics.groupby("method"):
+        assert set(zip(group.period,group.world)) == {(p,w) for p in ("early","late") for w in ("raw","refit")}
+    verify(sel, metrics, roots)
+    return roots, sel, metrics
+
+
 def report(source, out):
     scores, rules, geometry = [], [], []
     for seed in range(10,15):
-        old, new = source/f"s{seed}", out/f"s{seed}"
-        roots = dict(reference=old/"full", rescaled=new/"rescaled", reoptimized=new/"reoptimized")
-        merged = []
-        for table in ("selection", "metrics"):
-            ref = pd.read_csv(old/f"{table}.csv").query('method=="full"').assign(method="reference")
-            local = pd.read_csv(new/f"{table}.csv")
-            merged.append(pd.concat([ref, local], ignore_index=True))
-        sel, metrics = merged
-        assert set(sel.method) == set(roots) and len(sel) == 3
-        assert len(metrics)==12 and set(metrics.method) == set(roots)
-        for _, group in metrics.groupby("method"):
-            assert set(zip(group.period,group.world)) == {(p,w) for p in ("early","late") for w in ("raw","refit")}
-        verify(sel, metrics, roots)
+        roots, sel, metrics = load_comparison(seed,source,out,("rescaled","reoptimized"))
+        new = out/f"s{seed}"
         geom = pd.read_csv(new/"geometry.csv").set_index("method")
         with np.load(new/"occupancy.npz") as f:
             matrices = f["matrices"]
