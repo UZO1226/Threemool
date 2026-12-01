@@ -1,8 +1,5 @@
 """Verify paired training and physical trajectories and calculate the frozen gates."""
 import json
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from signed import OUT, CONTROL, HERE, base, inputs, noise_for
@@ -89,20 +86,7 @@ def verify():
     rows.to_csv(OUT / "evaluations.csv", index=False)
     print(days.to_string(index=False), ranges.to_string(), sep="\n")
     print("Verified 72 full evaluations, 6080 independent native transitions and 4 paired sampling streams.")
-    frame = pd.concat(history)
-    fig, axes = plt.subplots(2, 2, figsize=(9, 6), sharex=True)
-    for ax, (arm, label, threshold) in zip(axes, [("binary", "Binary", .15), ("signed", "Signed", .05)]):
-        for seed, grp in frame[frame.arm == arm].groupby("seed"):
-            ax[0].plot(grp["update"], grp.cost.rolling(10).mean(), label=str(seed))
-            ax[1].plot(grp["update"], grp.lag)
-        ax[0].axhline(threshold, color="grey", linestyle="--")
-        ax[0].set_ylabel(label + (" failure fraction" if arm == "binary" else " NH4 gap (mg N/L)"))
-        ax[1].set_ylabel("PID multiplier")
-    axes[0, 0].legend(title="Seed", ncol=2)
-    for ax in axes[-1]:
-        ax.set_xlabel("PPO update")
-    fig.tight_layout()
-    fig.savefig(HERE / "learning.png", dpi=150)
+    pd.concat(history).to_csv(OUT / "learning.csv", index=False)
 
 
 if __name__ == "__main__":
