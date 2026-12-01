@@ -1,0 +1,16 @@
+seed,method,admitted,basic,strong,admitted_basic,admitted_strong
+10,all_84,True,False,False,False,False
+10,rotated_0,False,False,False,False,False
+10,weekday_0,False,False,False,False,False
+11,all_84,True,False,False,False,False
+11,rotated_0,False,False,False,False,False
+11,weekday_0,False,False,False,False,False
+12,all_84,False,False,False,False,False
+12,rotated_0,False,False,False,False,False
+12,weekday_0,True,False,False,False,False
+13,all_84,False,False,False,False,False
+13,rotated_0,False,False,False,False,False
+13,weekday_0,False,False,False,False,False
+14,all_84,False,False,False,False,False
+14,rotated_0,False,False,False,False,False
+14,weekday_0,False,False,False,False,False
