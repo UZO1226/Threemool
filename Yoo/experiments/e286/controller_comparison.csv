@@ -1,0 +1,11 @@
+experiment,method,seeds,historical_admitted,development_air_only,development_water_only,development_neither,development_both,development_cells,september,october_november,gained_vs_cumulative,lost_vs_cumulative,all_development,past_and_development
+e284,cumulative,5,0,6,1,8,5,20,4,1,0,0,0,0
+e284,paired,5,0,3,2,10,5,20,5,0,2,2,0,0
+e284,unconditional,5,0,3,2,10,5,20,5,0,2,2,0,0
+e285,estimated,5,0,6,1,8,5,20,4,1,0,0,0,0
+e285,both,5,0,6,2,8,4,20,4,0,1,2,0,0
+e285,ammonia,5,0,6,1,8,5,20,4,1,1,1,0,0
+e286,soft_actor,5,0,1,6,12,1,20,1,0,0,4,0,0
+e286,hard_actor,5,0,1,6,12,1,20,1,0,0,4,0,0
+e286,soft_raw,5,1,3,4,9,4,20,3,1,1,2,0,0
+e286,constant,5,0,0,20,0,0,20,0,0,0,5,0,0
