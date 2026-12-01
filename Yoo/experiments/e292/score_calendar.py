@@ -1,5 +1,6 @@
 """Measure the paired seven offsets from exhaustive one-intervention trajectories."""
 import argparse
+import fcntl
 from pathlib import Path
 import time
 
@@ -97,9 +98,11 @@ if __name__=="__main__":
     p.add_argument("--seed",type=int,choices=range(10,15))
     p.add_argument("--wait",action="store_true")
     args=p.parse_args()
-    if args.seed is None:
-        for seed in range(10,15):
+    seeds=range(10,15) if args.seed is None else [args.seed]
+    for seed in seeds:
+        lockfile=args.root/PROJECT/f"s{seed}"/".score.lock"
+        with lockfile.open("a") as lock:
+            fcntl.flock(lock,fcntl.LOCK_EX)
             score(args.root,seed,args.wait)
+    if args.seed is None:
         totals(args.root)
-    else:
-        score(args.root,args.seed,args.wait)
