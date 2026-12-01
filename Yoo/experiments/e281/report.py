@@ -135,7 +135,16 @@ if __name__ == "__main__":
     parser.add_argument("out", type=Path)
     parser.add_argument("--seed", type=int, choices=range(10, 15))
     parser.add_argument("--toy", action="store_true")
+    parser.add_argument("--stage", choices=STAGES, help="Print one completed stage for the selected seed")
     args = parser.parse_args()
     toy()
-    if not args.toy:
+    if args.stage:
+        if args.seed is None:
+            parser.error("--stage requires --seed")
+        rows = []
+        for world in WORLDS:
+            measured, _ = audit(args.out / f"s{args.seed}" / args.stage / world, args.seed, args.stage, world)
+            rows.extend(measured)
+        print(pd.DataFrame(rows).to_csv(index=False), end="")
+    elif not args.toy:
         report(args.out, [args.seed] if args.seed else range(10, 15))
