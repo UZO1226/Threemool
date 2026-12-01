@@ -44,7 +44,7 @@ def check(root, partial=False):
         delta = (arms[1] - arms[0]).reshape(40, 5, 3).mean(axis=1)[20:].mean(axis=0)
         rows.append(dict(seed=seed, model=model, controller=c, plant=p, **dict(zip(FIELDS, delta))))
         if metrics is not None:
-            np.testing.assert_allclose(metrics.loc[("late", c, p, seed, model), FIELDS], delta, atol=1e-8)
+            np.testing.assert_allclose(metrics.loc[("late", c, p, seed, model), FIELDS].to_numpy(float), delta, atol=1e-8)
     if not partial:
         assert len(rows) == 40 and len(metrics) == 50
     print(f"Checked day/member identity, first proposal scaling, and daily integration for {len(rows)} complete late cells.")
