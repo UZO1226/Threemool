@@ -164,11 +164,11 @@ def toy():
     alt = zone + 1.
     noise = np.array([[[1.], [2.], [.5]], [[-.5], [1.], [.75]]])
     source = Plant(.5)
-    no_inputs = (zone, init, np.arange(2))
+    members = np.arange(2)
     factual = init[:, None] + np.cumsum(.5 * zone + noise, axis=1)
     predicted = conditional_predictions(source, init, factual, zone, zone, init, np.arange(2))
     def anchored(action):
-        return rollout(source, init, no_inputs[0], action, *no_inputs[1:], reference=(factual, predicted))
+        return rollout(source, init, zone, action, init, members, reference=(factual, predicted))
     np.testing.assert_array_equal(anchored(zone), factual)
     np.testing.assert_array_equal(anchored(alt), init[:, None] + np.cumsum(.5 * alt + noise, axis=1))
     # A factual residual cannot repair an incorrect intervention slope.
@@ -180,6 +180,14 @@ def toy():
         with_obs = conditional_predictions(model, init, factual, zone, zone, init, np.arange(2))
         baseline = rollout(model, init, zone, zone, init, np.arange(2), (factual, with_obs))
         np.testing.assert_array_equal(baseline, factual)
+    source.hi = np.full(5, 25.)
+    start = np.tile(init, (1, 5))
+    observed = np.tile(factual, (1, 1, 5))
+    ensemble = estimates(source, start, zone, zone, zone, init, members, observed, [1, 0])
+    for result, _, _ in ensemble.values():
+        np.testing.assert_array_equal(result, np.zeros((2, 2)))
+    borders = np.array([[[4., 0., 2., 0., 0.], [4.01, 0., 0., 2.01, 0.]]])
+    np.testing.assert_array_equal(violation_minutes(borders), [[15, 15]])
 
 
 if __name__ == "__main__":
