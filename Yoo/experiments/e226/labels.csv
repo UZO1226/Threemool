@@ -1,0 +1,7 @@
+world,stream,n,all_pos,four_pos,changed
+raw,fit,3240,233,293,60
+raw,base,1020,84,96,12
+raw,omit,1020,80,91,11
+refit,fit,3240,372,439,67
+refit,base,1020,131,152,21
+refit,omit,1020,96,118,22
