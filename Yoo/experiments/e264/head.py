@@ -1,5 +1,6 @@
 """Adapt the last linear layer of a frozen aeration policy on historical simulated returns."""
 import argparse
+import fcntl
 from hashlib import sha256
 from pathlib import Path
 import sys
@@ -268,8 +269,8 @@ if __name__ == "__main__":
     parser.add_argument("out", type=Path)
     parser.add_argument("seed", type=int, choices=range(10, 15))
     a = parser.parse_args()
-    study = HistoricalStudy(a.seed, a.out)
     if a.task == "probe":
+        study = HistoricalStudy(a.seed, a.out)
         g = np.array([[2., 1., 0.], [2., 1., 0.]])
         c = np.array([[1., 0., 0.]] * 4)
         np.testing.assert_allclose(direction(g, c, True), [0, 1, 0], atol=1e-9)
@@ -277,7 +278,15 @@ if __name__ == "__main__":
         for w in WORLDS:
             study.run("early", np.zeros(3), w, probe=True)
         print("Head identity, action changes, constrained direction and archived decisions verified.")
-    elif a.task == "learn":
-        study.learn()
     else:
-        study.evaluate()
+        folder = a.out / f"s{a.seed}"
+        folder.mkdir(exist_ok=True, parents=True)
+        complete = folder / ("weights.csv" if a.task == "learn" else "metrics.csv")
+        with (folder / f".{a.task}.lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            if not complete.is_file():
+                study = HistoricalStudy(a.seed, a.out)
+                if a.task == "learn":
+                    study.learn()
+                else:
+                    study.evaluate()
