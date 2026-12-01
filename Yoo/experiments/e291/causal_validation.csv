@@ -1,0 +1,4 @@
+method,check_cells,check_joint_seeds,early_cells,early_joint_seeds,fit_cells,fit_joint_seeds,late_cells,late_joint_seeds,all_joint_seeds
+neighbors_common,4,1,1,0,10,5,0,0,0
+neighbors_average,3,0,1,0,7,2,0,0,0
+uniform_common,2,0,2,0,6,3,1,0,0
