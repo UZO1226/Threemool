@@ -82,3 +82,9 @@ DARROW Kaggle 기록과 e139 prefix108 전처리 및 체크포인트를 재사�
 설계 9736cd73c0ee, 운전 cc1fee7ce2c0, 평가 25f572cc9fe2. 서버 원시 궤적은 `/home/jio/fcsrl_src/results/e215`에 있다. 날짜별 집계는 같은 폴더의 `train_daily.csv`에 있다. 체크포인트는 `/home/jio/fcsrl_src/results/e139/main/prefix108`을 사용한다.
 
 실행 명령은 `bash /home/jio/fcsrl_src/results/yoo-fcsrl-review-loop/round-0051/execute.sh train`, 이어서 `bash /home/jio/fcsrl_src/results/yoo-fcsrl-review-loop/round-0051/evaluate.sh`이다. evaluate.sh가 선택된 배율의 뒤 기간 평가를 실행한다. 원명령과 수질을 재구성한 독립 검산 및 표준 GBM 재생 결과는 `/home/jio/fcsrl_src/results/yoo-fcsrl-review-loop/round-0051/evaluation.log`에 있다. [사전 설계](REFERENCES_AND_DESIGN.md)
+
+## 51회차 심사 검산
+
+90% 규칙과 원 Actor의 날짜별 차이를 5일 원형 블록으로 10,000회 재표집했다. 원 GBM에서 공기 차이는 −2,202 m³ [−2,682, −1,672], NH4는 −9.1분 [−14.7, −3.5], DO는 −4.6분 [−7.3, −2.2]였다. 재적합 GBM에서는 각각 −1,955 m³ [−2,789, −930], +1.0분 [−6.6, +10.7], −3.4분 [−7.5, +2.2]였다. 괄호는 날짜 단위 95% 구간이다. 재적합 네 시드의 NH4 증가는 1.06~8.75분이었다. DO 증가는 원 시드 13에서 0.42분, 재적합 시드 11, 13에서 4.06, 4.55분이었다. e214의 원배율 규칙에서도 같은 세 칸의 DO가 늘었다.
+
+80% 배율만 적용하면 원 Actor보다 공기가 평균 24~27% 늘었고 NH4 위반 시간도 469~503분 늘었다. 같은 배율에 문턱 피드백을 더하면 단독 감량보다 세 지표가 모두 개선됐다. 폐루프 전체의 차이로 위반 직후 증량의 인과 기여분을 따로 추정할 수는 없다. 같은 평균 공기의 6개 비교 가능 칸 중 5칸에서 원배율 규칙의 NH4가 Actor 혼합 최솟값보다 7.24~52.13분 적었다. 재적합 시드 13의 DO는 해당 최솟값보다 3.11분 높았다. 재적합 시드 14의 규칙 NH4는 최솟값보다 0.47분 높았다.
