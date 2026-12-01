@@ -17,7 +17,6 @@ import residual as base
 
 OUT = base.ROOT / "e230"
 SOURCE = base.ROOT / "e229"
-REVIEW = Path("/tmp/claude-1011/-home-jio/045a4968-5756-45f1-b159-9903ede3b29a/scratchpad/e229_B")
 ORIGINAL = base.CONFIG
 
 
@@ -35,20 +34,15 @@ def prepare():
             shutil.copyfile(SOURCE / name, folder / name)
     for seed in range(4):
         label = f"ppo/seed{seed}"
-        src = REVIEW / label
         dst = OUT / "wide" / label
         if not (dst / "complete.json").exists():
-            if (src / "training.json").exists():
-                logs = json.loads((src / "training.json").read_text())
-                assert len(logs) == 120
-                assert logs[:24] == json.loads((SOURCE / label / "training.json").read_text())
-                saved = json.loads((src / "last/config.json").read_text())
-                assert saved == replace(ORIGINAL, total_steps=26880).to_dict()
-                shutil.copytree(src, dst, dirs_exist_ok=True)
-                (dst / "complete.json").write_text(json.dumps(dict(source="review rerun", seed=seed, steps=364800, decisions=26880)))
-            else:
-                config("wide")
-                base.train_agent("ppo", seed)
+            config("wide")
+            base.train_agent("ppo", seed)
+        logs = json.loads((dst / "training.json").read_text())
+        assert len(logs) == 120
+        assert logs[:24] == json.loads((SOURCE / label / "training.json").read_text())
+        saved = json.loads((dst / "last/config.json").read_text())
+        assert saved == replace(ORIGINAL, total_steps=26880).to_dict()
     config("narrow")
     a = base.make_agent("ppo", 0)
     assert torch.count_nonzero(a.pi[-1].weight) == torch.count_nonzero(a.pi[-1].bias) == 0
