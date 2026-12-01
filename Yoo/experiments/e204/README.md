@@ -83,3 +83,5 @@ for seed in 10 11 12 13 14; do "$py" "$exp/run.py" "$root/e204" "$seed"; done
 ~~~
 
 [사전 설계](REFERENCES_AND_DESIGN.md)
+
+모의 정책 간 공기 및 수질 차이는 학습 기록 최저 유량 아래의 명령을 포함할 수 있다. e217에서 기본 Actor, NH4 문턱 규칙, Park 차단의 저유량 사용과 총공기 하한의 영향을 점검했다. [기록 범위와 공정 모델 반응](../e217/README.md)

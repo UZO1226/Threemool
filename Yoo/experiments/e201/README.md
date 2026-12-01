@@ -97,3 +97,5 @@ diff "$exp/decisions.csv" "$out/decisions.csv"
 원자료와 혼합 가중치 전체는 서버의 `/home/jio/fcsrl_src/results/e201`, 실행 및 독립 검산은 `/home/jio/fcsrl_src/results/yoo-fcsrl-review-loop/round-0037`에 있다. [사전 설계](REFERENCES_AND_DESIGN.md) [운전점](points.csv) [수질 상한별 최소 공기](minima.csv) [모든 시드의 비교](contrasts.csv) [두 모델 공동 판정](decisions.csv)
 
 원로그 200개 체크섬 목록(SHA256SUMS)의 SHA256은 `4fa84fa892d886fb5f266583e64feb0702ebe0cb5eb1d5f7eb8566dd25306d57`다.
+
+모의 정책 간 공기 및 수질 차이는 학습 기록 최저 유량 아래의 명령을 포함할 수 있다. e217에서 기본 Actor, NH4 문턱 규칙, Park 차단의 저유량 사용과 총공기 하한의 영향을 점검했다. [기록 범위와 공정 모델 반응](../e217/README.md)

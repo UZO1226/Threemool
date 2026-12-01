@@ -77,3 +77,18 @@ DO 조건을 끈 세 배율에서 NH4 비증가는 각각 10/10, DO 비증가는
 DARROW Kaggle 데이터, e139 prefix108 정책 및 원 GBM, e198 prefix108 재적합 GBM, 정책 시드 10~14, 모델별 다섯 멤버. 세 구역 DO의 최댓값을 이전 스텝까지의 관측에서 읽었다. 환경 보상은 −공기유량/9,000이고 평가는 NH4 > 4와 최대 DO > 2의 위반 분을 각각 센다. 학습 0스텝이다. CPU, Python 3.11.14, NumPy 1.26.4, scikit-learn 1.9.1, PyTorch 2.14.1+cu130 환경을 사용했다.
 
 설계 1122606635c6, 운전 e9c10763953f, 집계 8e70de269cc2. 원 명령과 센서 궤적 및 날짜 집계는 `/home/jio/fcsrl_src/results/e216`에 있다. `bash /home/jio/fcsrl_src/results/yoo-fcsrl-review-loop/round-0052/execute.sh train` 뒤 `bash /home/jio/fcsrl_src/results/yoo-fcsrl-review-loop/round-0052/evaluate.sh`로 재현한다. 독립 표준 모델 재생은 동일 환경의 Python으로 `/home/jio/fcsrl_src/results/yoo-fcsrl-review-loop/round-0052/slow.py train`을 실행한다. [설계](REFERENCES_AND_DESIGN.md) [시드별 결과](train_comparisons.csv) [선택 기록](selection.json) [체크섬](SHA256SUMS)
+
+현재 DO에 따른 증량 조건 수정은 e216에서 마쳤다. 세 배율 중 기록 재생 미도달 85일의 수질 기준 10/10을 통과한 배율은 없었다. 기본 Actor 명령 중 학습 108일 최저 유량 1,416.07 m³/h 미만은 앞 108일에 원/재적합 35.85/37.95%, 뒤 40일에 49.21/61.26%였다. 앞 기간의 정확히 0인 비율은 8.29/7.80%다. 학습 기록 1백분위는 2,078.90 m³/h, 188일 최저는 1,095.46 m³/h였다. 두 공정 모델 모두 시험한 기록 상태에서 0과 500 m³/h의 NH4 및 최대 DO 예측이 같았다. [기록 범위와 공정 모델 반응](../e217/README.md)
+
+## e216 실행 명령 중 학습 기록 최저 유량 미만 비율
+
+앞 108일, 모델 멤버와 정책 시드 다섯 개의 전체 실행 스텝 기준이다.
+
+|배율|조건|원 GBM|재적합 GBM|
+|---|---|---:|---:|
+|0.925|gate|37.76%|40.25%|
+|0.925|rule|37.93%|40.54%|
+|0.95|gate|37.27%|39.81%|
+|0.95|rule|37.35%|39.86%|
+|0.975|gate|36.73%|38.99%|
+|0.975|rule|36.77%|39.13%|
