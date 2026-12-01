@@ -11,7 +11,7 @@ OUT = BASE / "e184/main"
 EVENTS = [(1, "2018-04-27", "2018-05-07"), (2, "2019-02-05", "2019-05-11")]
 
 
-def read_table(campaign, name):
+def read_table(campaign, name, requested_days=None):
     lab = name == "Collective_Samples"
     with ZipFile(DATA / "Uster-phase" / f"Campaign_{campaign}.zip") as z:
         path = f"Campaign_{campaign}/{name}_Campaign{campaign}.csv"
@@ -19,6 +19,8 @@ def read_table(campaign, name):
             df = pd.read_csv(f, sep=";" if lab else ",", decimal="," if lab else ".")
     fmt = "%d.%m.%Y %H:%M" if lab else "%d-%m-%Y %H:%M:%S"
     df.index = pd.to_datetime(df.pop("Time"), format=fmt).dt.normalize()
+    if requested_days is not None:
+        df=df.loc[df.index.isin(requested_days)]
     assert df.index.is_unique and df.index.is_monotonic_increasing
     return df
 
@@ -44,6 +46,8 @@ def assess(x, windows):
 def plant():
     df = pd.read_csv(DATA/"Uster/Uster_MonitoringData.csv",encoding="latin1")
     df.index = pd.to_datetime(df.iloc[:,0],format="%d-%m-%Y %H:%M:%S")
+    if requested_days is not None:
+        df=df.loc[df.index.isin(requested_days)]
     assert df.index.is_unique and df.index.to_series().diff().dropna().eq(pd.Timedelta(minutes=20)).all()
     def total(tag, conversion):
         v = df.filter(regex=f"^{tag}_SB")
@@ -87,8 +91,8 @@ def main():
         status="inconclusive" if eligible<4 else "pass" if passed>=4 else "fail"
         results.append(dict(campaign=campaign,start=s,end=e,eligible=eligible,passed=passed,status=status))
         if status=="pass":
-            lab=read_table(campaign,"Collective_Samples")["NH4_Bio_out"]
-            lab=pd.to_numeric(lab.astype(str).str.replace(",",".",regex=False),errors="raise")
+            lab=read_table(campaign,"Collective_Samples",set().union(*w.values()))["NH4_Bio_out"]
+            lab=pd.to_numeric(lab.astype("string").str.replace(",",".",regex=False),errors="raise")
             data=plant().join(lab.where(np.isfinite(lab)&(lab>=0)))
             for label,ds in w.items():
                 joint=data.reindex(ds).dropna()
