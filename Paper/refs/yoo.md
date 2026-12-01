@@ -6,3 +6,5 @@
 [cen2024fcsrl] Z. Cen, Y. Yao, Z. Liu, and D. Zhao, "Feasibility Consistent Representation Learning for Safe Reinforcement Learning," in *Proceedings of the 41st International Conference on Machine Learning*, vol. 235, pp. 6002-6019, 2024.
 [cobbe2021] K. W. Cobbe, J. Hilton, O. Klimov, and J. Schulman, "Phasic Policy Gradient," in *Proceedings of the 38th International Conference on Machine Learning*, vol. 139, pp. 2020-2027, 2021.
 [cenrepo] Z. Cen et al., "Official implementation of Feasibility Consistent Representation Learning for Safe Reinforcement Learning," GitHub, https://github.com/czp16/FCSRL/tree/d882b91054d52c7a63a18a21f7db67bbbed82b63
+[wabersich2021filter] K. P. Wabersich and M. N. Zeilinger, "A predictive safety filter for learning-based control of constrained nonlinear dynamical systems," *Automatica*, vol. 129, art. 109597, 2021. doi: 10.1016/j.automatica.2021.109597.
+[usterdata] Eawag, Uster WWTP monitoring data, Uster_MonitoringData.csv, https://doi.org/10.25678/0003H2

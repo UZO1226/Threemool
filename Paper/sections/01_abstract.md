@@ -1,10 +1,10 @@
 <!-- owner: none -->
 ## Abstract
 
-We evaluated FCSRL aeration control on surrogates fitted to Tilburg wastewater records. On 40 validation days, adding risk selection before a predictive shield used 5,929 m³ more air per episode than the shield alone. Combining actor correction, cut-only selection and shielding instead saved 6.54% on the base model. Across five seeds, none saved air while maintaining both ammonium and dissolved oxygen violation rates. On a second surrogate, the air saving disappeared and ammonium violations rose by 0.606 percentage points.
-<!-- exp: Yoo/e155 and Yoo/e157 results.md, results commits 7080520 and 77de9a4 -->
+On 40 winter days simulated from Tilburg plant records, a predictive shield reduced the mean violation cost of an ammonium feedback controller from 5.195 to 4.625. The paired 95% interval for the change in air use included zero. When the shield and evaluation used different process surrogates, both cost intervals included zero. Adding actor correction and action selection to shielded FCSRL saved 6.54% air on the base surrogate, but none of five seeds saved air while maintaining both violation rates on either surrogate.
+<!-- exp: Park/e86 results.md, Yoo/e156 and Yoo/e157 results.md, commits 2acb791, f3897ed and 77de9a4 -->
 
 ## 요약
 
-Tilburg 하수처리장 운전 기록으로 학습한 대리 환경에서 안전 강화학습 기법 FCSRL의 폭기 제어를 평가했다. 같은 정책과 겨울 검증 40일에서 위험 선택을 예측 차단 앞에 두면 차단 단독에 비해 NH4와 DO 위반률의 평균은 낮아졌으나 에피소드당 공기는 기준 모델에서 5,929 m³ 늘었다. 학습 중 정책 출력을 보정하고 실행 시 위험 선택기의 감량 제안만 차단에 넘기자 공기를 6.54% 절약했다. 그러나 공기를 절약하면서 두 위반률을 모두 유지한 시드는 다섯 개 중 하나도 없었다. 과거 자료 148일로 학습한 다른 대리 모델에서는 공기 절감이 재현되지 않았고 NH4 위반률은 차단 단독보다 0.606%p 높아졌다. 같은 정책에 모듈을 하나씩 추가한 비교는 공기 및 수질 지표에서 각 모듈의 기여가 평가 모델에 따라 달라짐을 보여준다.
-<!-- exp: Yoo/e155 and Yoo/e157 results.md, results commits 7080520 and 77de9a4 -->
+하수처리 폭기 제어에서 실행 직전에 공기 명령을 수정하는 예측 차단의 효과를 평가했다. Tilburg 처리장 기록으로 적합한 기준 대리 모델에서 겨울 40일을 모의한 결과, 동일한 암모늄 피드백 제어기에 차단을 켜자 에피소드당 합산 위반 비용이 5.195에서 4.625로 감소했다. 날짜 블록 95% 구간은 비용 차이에서 −0.960~−0.260이었고 공기량 차이에서는 0을 포함했다. 차단 모델과 평가 모델을 서로 다르게 둔 두 조건에서는 비용 차이의 구간이 모두 0을 포함했다. 차단을 적용한 안전 강화학습 정책 FCSRL에 출력 보정과 감량 선택을 추가하면 기준 모델에서 평균 공기량은 6.54% 줄었다. 그러나 공기를 줄이면서 암모늄과 용존산소 위반률을 모두 유지한 시드는 두 평가 모델에서 각각 0/5였다. 결과는 모의 운전에서 측정한 공기 부피와 공정 내 수질 문턱에 한정된다.
+<!-- exp: Park/e86 results.md, Yoo/e156 and Yoo/e157 results.md, commits 2acb791, f3897ed and 77de9a4 -->
