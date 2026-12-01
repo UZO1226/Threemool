@@ -1,5 +1,6 @@
 """Audit learned water constraints and compute paired cross-period success from episode totals."""
 import argparse
+from itertools import combinations, product
 from pathlib import Path
 
 import numpy as np
@@ -31,6 +32,27 @@ def read_scores(folder, stage, world, coords):
     raise ValueError(f"Missing {stage} {world} {coords} in {folder}")
 
 
+def check_optimum(gain, costs, theta):
+    """Enumerate vertices in (three model coordinates, worst-model gain)."""
+    signs = np.array(list(product((-1., 1.), repeat=3)))
+    planes = np.vstack([np.column_stack([signs, np.zeros(len(signs))]),
+                        np.column_stack([-gain, np.ones(2)]),
+                        np.column_stack([costs, np.zeros(len(costs))])])
+    rhs = np.r_[np.ones(len(signs)), np.zeros(2 + len(costs))]
+    optimum = 0.
+    for active in combinations(range(len(rhs)), 4):
+        rows = list(active)
+        system = planes[rows]
+        if np.linalg.matrix_rank(system) < 4:
+            continue
+        vertex = np.linalg.solve(system, rhs[rows])
+        if np.all(planes @ vertex <= rhs + 1e-8):
+            optimum = max(optimum, vertex[-1])
+    observed = np.r_[theta, (gain @ theta).min()]
+    assert (planes @ observed - rhs).max() <= 1e-7
+    np.testing.assert_allclose(observed[-1], optimum, atol=1e-7, rtol=0)
+
+
 def report(out):
     tables, selections = [], []
     for seed in range(10, 15):
@@ -39,6 +61,7 @@ def report(out):
         with np.load(folder / "fit.npz") as f:
             assert max(f["fit_days"]) < min(f["check_days"])
             jac = f["jac"]
+            gain = -100 * jac[:, 0] / f["base"][:, 0, None]
             for j, world in enumerate(("raw", "refit")):
                 for k, axis in enumerate(np.eye(3)):
                     plus = read_scores(folder, "fit", world, axis)
@@ -49,8 +72,8 @@ def report(out):
             theta = [getattr(row, key) for key in COORDS]
             initial = [getattr(row, "initial_" + key) for key in COORDS]
             assert sum(abs(v) for v in theta) <= 1 + 1e-9
-            if row.method == "separate":
-                assert (jac[:, 1:] @ initial).max() <= 1e-7
+            costs = jac[:, 1:].reshape(4, 3) if row.method == "separate" else np.empty((0, 3))
+            check_optimum(gain, costs, initial)
             for period in ("check", "early", "late"):
                 for world in ("raw", "refit"):
                     base = read_scores(folder, period, world, np.zeros(3))
