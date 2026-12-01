@@ -1,5 +1,6 @@
 """Select an observed feasible FCSRL head update under the same budget as e264."""
 import argparse
+import fcntl
 from itertools import product
 from pathlib import Path
 import sys
@@ -124,11 +125,17 @@ if __name__ == "__main__":
     else:
         if args.seed is None:
             parser.error("a seed is needed for this task")
-        study = HistoricalStudy(args.seed, args.out)
-        prev = args.previous / f"s{args.seed}"
-        if args.task == "learn":
-            train(study, prev)
-        else:
-            for stage in ("early", "late"):
-                link_completed(prev, study.out, stage)
-            study.evaluate()
+        folder = args.out / f"s{args.seed}"
+        folder.mkdir(exist_ok=True, parents=True)
+        complete = folder / ("weights.csv" if args.task == "learn" else "metrics.csv")
+        with (folder / f".{args.task}.lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            if not complete.is_file():
+                study = HistoricalStudy(args.seed, args.out)
+                prev = args.previous / f"s{args.seed}"
+                if args.task == "learn":
+                    train(study, prev)
+                else:
+                    for stage in ("early", "late"):
+                        link_completed(prev, study.out, stage)
+                    study.evaluate()
