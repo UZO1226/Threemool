@@ -78,6 +78,13 @@ def check(study, source, output, world, index, require_fit):
         counts = np.count_nonzero(differences, axis=0)
         print(study.seed, world, index, method, len(start), equal.sum(), *counts,
               "fit verified" if slopes is not None else "returns verified", flush=True)
+    # Average each entire day's after-states first, including the shared prefix.
+    # This independently checks the per-day units of the optional concentration fit.
+    levels = state[:,:,:,0].mean(axis=2)
+    difference = torch.from_numpy(levels[0] - levels[1])
+    per_day = (hi-lo) * (change*difference).mean() / (SIGMA*np.sqrt(2*np.pi))
+    derivative, = torch.autograd.grad(per_day,coefficient)
+    return derivative.numpy()
 
 
 if __name__ == "__main__":
@@ -88,8 +95,17 @@ if __name__ == "__main__":
     p.add_argument("--world", choices=WORLDS)
     p.add_argument("--stratum", type=int, choices=range(4))
     p.add_argument("--require-fit", action="store_true")
+    p.add_argument("--concentration-fit",type=Path,help="e277 seed fit file to check across all time strata")
     args = p.parse_args()
+    if args.concentration_fit is not None and args.stratum is not None:
+        p.error("The daily concentration gradient uses all four strata.")
     study = HistoricalStudy(args.seed, args.out)
     for world in ([args.world] if args.world else WORLDS):
+        derivatives=[]
         for index in ([args.stratum] if args.stratum is not None else range(4)):
-            check(study, args.source / f"s{args.seed}", study.out, world, index, args.require_fit)
+            derivatives.append(check(study, args.source / f"s{args.seed}", study.out, world, index, args.require_fit))
+        if args.concentration_fit is not None:
+            with np.load(args.concentration_fit) as f:
+                expected=f["mean"][list(WORLDS).index(world)]
+            np.testing.assert_allclose(np.sum(derivatives,axis=0),expected,atol=1e-10,rtol=1e-10)
+            print(study.seed,world,"65 daily mean NH4 derivatives verified",flush=True)
