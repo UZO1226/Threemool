@@ -1,5 +1,6 @@
 """Audit policy selections, physical trajectories and the four registered admission criteria."""
 import argparse
+import fcntl
 from pathlib import Path
 
 import numpy as np
@@ -65,8 +66,10 @@ def report(root,seeds,stages,worlds):
     if len(seeds)==1:
         out = out/f"s{seeds[0]}"
     result = verdict(m)
-    for name,table in (("metrics",m),("daily",pd.concat(days)),("verdict",result)):
-        save_complete(table,out/f"{name}.csv")
+    with (out / ".report.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        for name,table in (("metrics",m),("daily",pd.concat(days)),("verdict",result)):
+            save_complete(table,out/f"{name}.csv")
     print(result.to_string(index=False))
 
 
