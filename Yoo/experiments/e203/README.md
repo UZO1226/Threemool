@@ -80,3 +80,5 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_WAIT_POLIC
 for s in 10 11 12 13 14; do "$py" "$exp/run.py" "$out" "$s"; done
 "$py" "$exp/report.py" "$root" "$out"
 ~~~
+
+모의 정책 간 공기 및 수질 차이는 학습 기록 최저 유량 아래의 명령을 포함할 수 있다. e217에서 기본 Actor, NH4 문턱 규칙, Park 차단의 저유량 사용과 총공기 하한의 영향을 점검했다. [기록 범위와 공정 모델 반응](../e217/README.md)
