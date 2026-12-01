@@ -1,13 +1,14 @@
 """Extend the frozen e199 actor sweep while replaying its original anchor."""
 import argparse
 from pathlib import Path
-import sys
+from importlib.util import module_from_spec, spec_from_file_location
 
 import numpy as np
 import torch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'e199'))
-import run as e199
+spec = spec_from_file_location('frozen_price_sweep', Path(__file__).resolve().parents[1]/'e199/run.py')
+e199 = module_from_spec(spec)
+spec.loader.exec_module(e199)
 
 
 def replay(root, prefix, seed, model):
