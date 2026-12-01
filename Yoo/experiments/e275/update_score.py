@@ -48,40 +48,46 @@ def toy():
     assert np.var(cost*removed) < np.var(cost*eps)
 
 
+def estimate_pair(study,src,shadow,world,i,center,basis,base):
+    filename=f"{world}_pair{i}.npz"
+    with np.load(src/filename) as f:
+        eps,command,airflow = f["noise"],f["proposal"],f["air"]
+        adv = returns(f["costs"])-base
+        phi = features_from(study,f["observations"],center,basis)
+        original = f["gradient"].mean(axis=0)
+    with np.load(shadow/filename) as f:
+        assert f["source_sha256"].item()==sha256((src/filename).read_bytes()).hexdigest()
+        mu=f["mean"]
+        clip=command==f["opposite_proposal"]
+        shield=airflow==f["opposite_air"]
+        np.testing.assert_array_equal(clip,f["clip_same"])
+        np.testing.assert_array_equal(shield,f["shield_same"])
+    assert (shield | ~clip).all()
+    tails = clipped_scores(mu,eps,command)
+    scores = (eps,tails,np.where(clip,0,eps),np.where(shield,0,eps))
+    parts = []
+    for method,score in zip(METHODS,scores):
+        if method=="reference" or not np.array_equal(score,eps):
+            g = np.einsum("nt,ntf,ntc->fc",score/SIGMA,phi,adv,optimize=True).T/len(eps)
+        else:
+            g = original
+        if method=="reference":
+            np.testing.assert_allclose(g,original,rtol=1e-8,atol=1e-6)
+            g = original
+        parts.append(g)
+    counts = [eps.size,np.count_nonzero(np.abs(command)==1),clip.sum(),shield.sum()]
+    return np.array(parts),counts
+
+
 def estimate_world(study,src,shadow,world,center,basis):
     with np.load(src/f"{world}_baseline.npz") as f:
         base = np.tile(returns(f["costs"]),(2,1,1))
         air = f["costs"][:,:,0].sum(axis=1).mean()
     blocks,counts = [],[]
     for i in range(PAIRS):
-        filename=f"{world}_pair{i}.npz"
-        with np.load(src/filename) as f:
-            eps,command,airflow = f["noise"],f["proposal"],f["air"]
-            adv = returns(f["costs"])-base
-            phi = features_from(study,f["observations"],center,basis)
-            original = f["gradient"].mean(axis=0)
-        with np.load(shadow/filename) as f:
-            assert f["source_sha256"].item()==sha256((src/filename).read_bytes()).hexdigest()
-            mu=f["mean"]
-            clip=command==f["opposite_proposal"]
-            shield=airflow==f["opposite_air"]
-            np.testing.assert_array_equal(clip,f["clip_same"])
-            np.testing.assert_array_equal(shield,f["shield_same"])
-        assert (shield | ~clip).all()
-        tails = clipped_scores(mu,eps,command)
-        scores = (eps,tails,np.where(clip,0,eps),np.where(shield,0,eps))
-        parts = []
-        for method,score in zip(METHODS,scores):
-            if method=="reference" or not np.array_equal(score,eps):
-                g = np.einsum("nt,ntf,ntc->fc",score/SIGMA,phi,adv,optimize=True).T/len(eps)
-            else:
-                g = original
-            if method=="reference":
-                np.testing.assert_allclose(g,original,rtol=1e-8,atol=1e-6)
-                g = original
-            parts.append(g)
+        parts,summary = estimate_pair(study,src,shadow,world,i,center,basis,base)
         blocks.append(parts)
-        counts.append([eps.size,np.count_nonzero(np.abs(command)==1),clip.sum(),shield.sum()])
+        counts.append(summary)
     return np.array(blocks),np.array(counts),air
 
 
