@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 
 from scale import HERE, OUT, base, inputs, noise_for
-from verify import physical
+from residual import metrics as physical
 
 LIMIT = np.array([.05, 1860 / 432, 720 / 432])
 
