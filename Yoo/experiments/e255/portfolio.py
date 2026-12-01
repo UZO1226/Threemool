@@ -34,17 +34,17 @@ def arrays(frame):
     return values
 
 
-def contrast(values, weights):
-    base = values[:,2].mean(axis=0)
-    change = np.einsum("dk,dkmf->mf",weights,values-values[:,2:3])/len(values)
+def contrast(values, weights, reference=2):
+    base = values[:,reference].mean(axis=0)
+    change = np.einsum("dk,dkmf->mf",weights,values-values[:,reference:reference+1])/len(values)
     gain = -100*change[:,0]/base[:,0]
     return gain, change
 
 
-def solve(values, varying):
+def solve(values, varying, reference=2):
     n,k,m,_ = values.shape
-    base=values[:,2].mean(axis=0)
-    diff=(values-values[:,2:3])/n
+    base=values[:,reference].mean(axis=0)
+    diff=(values-values[:,reference:reference+1])/n
     if not varying:
         diff=diff.sum(axis=0,keepdims=True)
     count=diff.shape[0]
@@ -74,7 +74,7 @@ def solve(values, varying):
         np.testing.assert_allclose(weights,weights.round(),atol=1e-6)
         weights=weights.round()
     weights=np.broadcast_to(weights,(n,k))
-    gain,change=contrast(values,weights)
+    gain,change=contrast(values,weights,reference)
     assert change[:,1:].max()<1e-6
     np.testing.assert_allclose(gain.min(),-res.fun,atol=1e-6)
     return weights
