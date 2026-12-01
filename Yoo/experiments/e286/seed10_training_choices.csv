@@ -1,0 +1,9 @@
+seed,world,method,states,with_opportunity,adjusted,adjusted_eligible,adjusted_ineligible,neutral_with_opportunity,matches_best,states_with_longer_nh_exceedance,states_with_longer_do_exceedance,mean_nh_over_limit,no_savings_when_adjusted
+10,raw,soft_actor,420,292,224,134,90,104,192,2,0,44,82
+10,raw,hard_actor,420,292,248,142,106,90,183,2,0,53,93
+10,raw,soft_raw,420,292,204,111,93,136,152,2,0,46,80
+10,raw,constant,420,292,0,0,0,292,128,0,0,0,0
+10,refit,soft_actor,420,292,223,133,90,115,178,1,1,39,77
+10,refit,hard_actor,420,292,240,136,104,105,173,1,1,42,91
+10,refit,soft_raw,420,292,203,95,108,143,137,3,1,41,96
+10,refit,constant,420,292,0,0,0,292,128,0,0,0,0

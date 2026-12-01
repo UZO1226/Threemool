@@ -41,13 +41,28 @@ def physical(path, stage):
         return keys, np.array([volume, nh_time, do_time, water[selected].mean()])
 
 
-def verify(results, seeds):
+def verify(results, seeds, experiments=("e281", "e283")):
     memo = {}
-    methods = (("e281_flow_memory", ("executed", "nominal")),
-               ("e283_water_feedback", ("executed", "cumulative", "last")))
+    directories = {
+        "e281": "e281_flow_memory", "e283": "e283_water_feedback",
+        "e284": "e284_prospective", "e285": "e285_reference_input",
+        "e286": "e286_paired_profiles",
+    }
+    arms_by_experiment = {
+        "e281": ("executed", "nominal"), "e283": ("executed", "cumulative", "last"),
+        "e284": ("cumulative", "paired", "unconditional"), "e285": ("estimated", "both", "ammonia"),
+        "e286": ("soft_actor", "hard_actor", "soft_raw", "constant"),
+    }
+    saved_controls = {
+        ("e283", "executed"): ("e281", "executed"),
+        ("e284", "cumulative"): ("e283", "cumulative"),
+        ("e285", "estimated"): ("e283", "cumulative"),
+    }
     comparisons = 0
-    for experiment, arms in methods:
-        root = results / experiment
+    verdicts = 0
+    for experiment in experiments:
+        arms = arms_by_experiment[experiment]
+        root = results / directories[experiment]
         table_dir = root / f"s{seeds[0]}" if len(seeds) == 1 else root
         metrics = pd.read_csv(table_dir / "metrics.csv").set_index(["seed", "stage", "world", "method"])
         assert len(metrics) == len(seeds) * 8 * len(arms) and metrics.index.is_unique
@@ -63,8 +78,8 @@ def verify(results, seeds):
                         memo[base] = physical(base, stage)
                     base_keys, baseline = memo[base]
                     for arm in arms:
-                        folder = "e281_flow_memory" if arm in ("executed", "nominal") else "e283_water_feedback"
-                        path = results / folder / relative / f"{arm}.npz"
+                        source, name = saved_controls.get((experiment, arm), (experiment, arm))
+                        path = results / directories[source] / relative / f"{name}.npz"
                         if path not in memo:
                             memo[path] = physical(path, stage)
                         keys, actual = memo[path]
@@ -87,12 +102,15 @@ def verify(results, seeds):
                 row = verdict.loc[(seed, arm)]
                 expected = (admitted, basic, strong, admitted and basic, admitted and strong)
                 assert tuple(row[["admitted", "basic", "strong", "admitted_basic", "admitted_strong"]]) == expected
-    print(f"{comparisons} reported rows and {len(seeds)*5} seed/method verdicts checked against physical trajectories")
+                verdicts += 1
+    print(f"{comparisons} reported rows and {verdicts} seed/method verdicts checked against physical trajectories")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("results", type=Path)
     parser.add_argument("--seed", type=int, choices=range(10, 15))
+    parser.add_argument("--experiments", nargs="+", choices=("e281", "e283", "e284", "e285", "e286"),
+                        default=("e281", "e283"))
     args = parser.parse_args()
-    verify(args.results, [args.seed] if args.seed is not None else list(range(10, 15)))
+    verify(args.results, [args.seed] if args.seed is not None else list(range(10, 15)), args.experiments)
