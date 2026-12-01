@@ -52,7 +52,8 @@ def summarize(root, output):
                     if model == "raw" and arm != "actor":
                         baseline = metrics(root.parent / f"e193/{folder.name}/shield_selector.npz", True)
                         covered = curve.air.min() <= baseline["air"] <= curve.air.max()
-                        entry = dict(**keys, arm=arm, air=baseline["air"], eligible=increasing and covered)
+                        entry = dict(**keys, arm=arm, air=baseline["air"], eligible=increasing and covered,
+                                     delta_nh=np.nan, delta_do=np.nan, joint=None)
                         if entry["eligible"]:
                             delta = interpolate(curve.sort_values("air"), baseline["air"]) - [baseline["nh"], baseline["do"]]
                             entry.update(delta_nh=delta[0], delta_do=delta[1],
@@ -71,7 +72,7 @@ def summarize(root, output):
                                overlap_width=max(0., hi-lo), eligible=eligible,
                                native_air_delta=da, native_nh_delta=dn, native_do_delta=dd,
                                native_three=da < -TOL and dn < -TOL and dd <= TOL,
-                               native_cost_within=cn.cost <= 12 + TOL)
+                               native_cost_within=cn.cost <= 12 + TOL, joint=None, both_strict=None)
                     if eligible:
                         fractions = np.array([.25, .5, .75])
                         targets = lo + (hi-lo) * fractions
@@ -82,7 +83,11 @@ def summarize(root, output):
                             estimates.append(dict(**ids, fraction=f, air=target, delta_nh=nh, delta_do=do))
                     comparisons.append(row)
     for name, rows in (("points", points), ("comparisons", comparisons), ("matched", estimates), ("park_anchor", anchors)):
-        pd.DataFrame(rows).to_csv(output / (name + ".csv"), index=False)
+        frame = pd.DataFrame(rows)
+        if name == "matched" and frame.empty:
+            frame = pd.DataFrame(columns=["model", "prefix", "seed", "candidate", "reference",
+                                          "fraction", "air", "delta_nh", "delta_do"])
+        frame.to_csv(output / (name + ".csv"), index=False)
     df = pd.DataFrame(comparisons)
     decisions = []
     for (candidate, reference, prefix), group in df.groupby(["candidate", "reference", "prefix"]):
