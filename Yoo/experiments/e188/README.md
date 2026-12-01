@@ -27,3 +27,5 @@ py=/home/jio/fcsrl_src/.venv-skl191/bin/python
 "$py" Yoo/experiments/e188/report.py
 "$py" /home/jio/fcsrl_src/results/yoo-fcsrl-review-loop/round-0024/verify.py
 ```
+
+e186과 e187의 낮은 공기량 구간에서는 NH4에 반응하는 정책이 사후 배율 조정을 상쇄했다. 두 정책의 실제 공기량이 겹치는 범위와 비교 가능한 시드 수를 함께 보고해야 한다.
