@@ -22,9 +22,10 @@ def check_concentration(root, world, scale):
     return (changed["nh4"] - zero["nh4"]).mean()
 
 
-def report(source, paired, out):
+def report(source, paired, out, seed_only=None):
     all_days, all_metrics, all_checks, geometry = [], [], [], []
-    for seed in range(10,15):
+    seeds = range(10,15) if seed_only is None else (seed_only,)
+    for seed in seeds:
         train, folder = paired/f"s{seed}", out/f"s{seed}"
         rules = pd.read_csv(folder/"selection.csv")
         scores = pd.read_csv(folder/"metrics.csv")
@@ -82,10 +83,13 @@ def report(source, paired, out):
     strong = verdict.pivot(index="seed",columns="method",values="strong_pass")
     strong["joint_only"] = strong.joint & ~strong.screen
     strong["screen_only"] = strong.screen & ~strong.joint
-    for name, table in (("daily",pd.concat(all_days)),("metrics",metrics),("verdict",verdict),
-                        ("comparison",strong.reset_index()),("backtracking",pd.concat(all_checks)),
-                        ("geometry",pd.DataFrame(geometry))):
-        table.to_csv(out/f"{name}.csv",index=False)
+    daily = pd.concat(all_days)
+    assert len(daily) == len(seeds)*3*4*20 and len(metrics) == len(seeds)*3*4
+    if seed_only is None:
+        for name, table in (("daily",daily),("metrics",metrics),("verdict",verdict),
+                            ("comparison",strong.reset_index()),("backtracking",pd.concat(all_checks)),
+                            ("geometry",pd.DataFrame(geometry))):
+            table.to_csv(out/f"{name}.csv",index=False)
     print(strong)
 
 
@@ -93,5 +97,6 @@ if __name__=="__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for k in ("source","paired","out"):
         p.add_argument(k,type=Path)
+    p.add_argument("--seed",type=int,choices=range(10,15),help="Verify one completed seed without publishing aggregate tables")
     args = p.parse_args()
-    report(args.source,args.paired,args.out)
+    report(args.source,args.paired,args.out,args.seed)
