@@ -36,6 +36,13 @@ def daily(rows):
     return days, groups
 
 
+def verify_means(summary, rows):
+    for metric in METRICS:
+        values = np.asarray([row[metric] for row in rows], dtype=float)
+        if not np.isfinite(values).all() or not np.isclose(values.mean(), summary[metric], rtol=1e-10, atol=1e-10):
+            raise ValueError(f'non-finite or inconsistent episode mean: {metric}')
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('directory', type=Path)
@@ -52,6 +59,7 @@ def main():
             baseline = read(folder / f'baseline_{index}.json')
             if baseline['summary'] != point['baseline']:
                 raise ValueError('baseline summary mismatch')
+            verify_means(baseline['summary'], baseline['rows'])
             days, b = daily(baseline['rows'])
             if common_days is not None and days != common_days:
                 raise ValueError('dates differ across seeds')
@@ -61,6 +69,7 @@ def main():
                 candidate = read(folder / f'candidate_{index}.json')
                 if candidate['summary'] != point['candidate']:
                     raise ValueError('candidate summary mismatch')
+                verify_means(candidate['summary'], candidate['rows'])
                 candidate_days, c = daily(candidate['rows'])
                 if candidate_days != days or c.keys() != b.keys():
                     raise ValueError('episode pairs differ')
