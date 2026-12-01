@@ -43,7 +43,9 @@ class WaterBudget:
                 & (self.balance[:, 2] <= .05 * self.count))
 
     def observe(self, measured, reference):
-        cost = water_cost(measured) - water_cost(reference)
+        self.observe_difference(water_cost(measured) - water_cost(reference))
+
+    def observe_difference(self, cost):
         if self.method == "cumulative":
             self.balance += cost
             self.count += 1
@@ -72,11 +74,13 @@ def recovery_brake(model):
 
 
 @torch.no_grad()
-def simulate(study, env, episodes, dynamics, method, scale=900, limit=None, guard_factory=recovery_brake):
+def simulate(study, env, episodes, dynamics, method, scale=900, limit=None, guard_factory=recovery_brake,
+             budget=None):
     obs = env.reset(episodes)
     estimated = obs[:, :5].copy()
     ref_air, ref_zone = env.prev_air.copy(), env.prev_zone.copy()
-    budget = WaterBudget(len(obs), method)
+    if budget is None:
+        budget = WaterBudget(len(obs), method)
     guard, reference_guard = (guard_factory(study.forecast) for _ in range(2))
     rows = {k: [] for k in ("air", "nh4", "max_do", "estimated_nh4", "estimated_do",
                             "allowed", "reference_air")}
