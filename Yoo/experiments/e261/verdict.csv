@@ -1,0 +1,16 @@
+period,plant,seed,conditional,constant,deterministic,joint_schedule_rate,quality,passed
+early,108,10,-0.0,-0.0,-0.0,0.0,True,False
+early,108,11,-0.0,-0.0,-0.0,0.0,True,False
+early,108,12,-0.0,-0.0,-0.0,0.0,True,False
+early,108,13,2.0199586449599805,2.0199586449599805,2.0199586449599805,0.0,False,False
+early,108,14,-0.0,-0.0,-0.0,0.0,True,False
+late,108,10,-0.0,-0.0,-0.0,0.0,True,False
+late,108,11,-0.0,-0.0,-0.0,0.0,True,False
+late,108,12,-0.0,-0.0,-0.0,0.0,True,False
+late,108,13,1.2195918014251592,1.2195918014251592,1.2195918014251592,0.0,False,False
+late,108,14,-0.0,-0.0,-0.0,0.0,True,False
+late,148,10,-0.0,-0.0,-0.0,0.0,True,False
+late,148,11,-0.0,-0.0,-0.0,0.0,True,False
+late,148,12,-0.0,-0.0,-0.0,0.0,True,False
+late,148,13,-1.4059720056165572,-1.4059720056165572,-1.4059720056165572,0.0,False,False
+late,148,14,-0.0,-0.0,-0.0,0.0,True,False
