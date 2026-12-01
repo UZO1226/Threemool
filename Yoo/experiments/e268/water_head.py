@@ -42,6 +42,28 @@ class WaterHead(ActionHead):
         self.basis, self.explained = quality_directions(self.hidden(observations), quality)
 
 
+def use_fixed_basis(study, task):
+    # Persist the full-precision fit for reruns and install the actual learned coordinates for evaluation.
+    path = study.out / "basis.npz"
+    learned = study.out / "fit.npz"
+    if task == "evaluate" or (study.out / "weights.csv").exists():
+        source = learned
+    elif path.exists():
+        source = path
+    else:
+        temp = path.with_suffix(".tmp")
+        with temp.open("wb") as stream:
+            np.savez(stream, basis=study.head.basis, center=study.head.center, explained=study.head.explained)
+        temp.replace(path)
+        return
+    with np.load(source) as stored:
+        for name in ("basis", "center", "explained"):
+            value = stored[name]
+            np.testing.assert_allclose(getattr(study.head, name), value, rtol=2e-7, atol=2e-7)
+            setattr(study.head, name, value)
+    study.head.verify(study.check_observations)
+
+
 def link_shared(previous, folder):
     # Numerical coordinate names only coincide physically when both hidden directions are zero.
     for source in previous.glob("*/*/*.npz"):
@@ -103,6 +125,7 @@ if __name__ == "__main__":
                 sys.exit(0)
             link_shared(args.previous / f"s{args.seed}", where)
             study = HistoricalStudy(args.seed, folder, head_type=WaterHead)
+            use_fixed_basis(study, args.task)
             if args.task == "probe":
                 toy()
                 # A pure bias update must be identical to the old PCA head at every probed observation.
