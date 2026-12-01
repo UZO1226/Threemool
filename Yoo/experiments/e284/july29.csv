@@ -1,0 +1,4 @@
+seed,stage,world,method,day,member,next_sample,baseline_nh4,nh4,estimated_reference_nh4,allowed,air,remaining_holds,extra_hold,cut_air,hold_air,cut_excess_nh,cut_excess_do,cut_excess_mean_nh4_sum,hold_excess_nh,hold_excess_do,hold_excess_mean_nh4_sum
+10,check,raw,cumulative,2021-07-29,3,28,3.949578017374748,4.004519595222892,3.992176,True,3198.7635791301727,67,,,,,,,,,
+10,check,raw,paired,2021-07-29,3,28,3.949578017374748,4.004519595222892,3.992176,True,3198.7635791301727,67,False,3198.7635791301727,3554.181754589081,0.0,0.0,0.0,0.0,0.0,0.0
+10,check,raw,unconditional,2021-07-29,3,28,3.949578017374748,4.004519595222892,3.992176,True,3198.7635791301727,67,False,3198.7635791301727,3554.181754589081,0.0,0.0,0.0,0.0,0.0,0.0

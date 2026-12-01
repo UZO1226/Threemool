@@ -74,10 +74,14 @@ def stage_report(results, seed, stage, world):
             focal = dict(**label, day=a["day"][row], member=3, next_sample=t+1,
                          baseline_nh4=baseline["nh4"][row,t], nh4=a["nh4"][row,t],
                          estimated_reference_nh4=a["estimated_nh4"][row,t],
-                         allowed=a["allowed"][row,t], air=a["air"][row,t])
+                         allowed=a["allowed"][row,t], air=a["air"][row,t],
+                         remaining_holds=np.count_nonzero(~a["allowed"][row,t+1:]))
             if method in METHODS:
                 focal.update(extra_hold=a["extra_hold"][row,t], cut_air=a["cut_air"][row,t],
                              hold_air=a["hold_air"][row,t])
+                for action in ("cut", "hold"):
+                    for label_name, value in zip(("nh", "do", "mean_nh4_sum"), a[action+"_excess"][row,t]):
+                        focal[f"{action}_excess_{label_name}"] = value
             focus.append(focal)
     return records, days, focus
 
