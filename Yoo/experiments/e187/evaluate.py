@@ -62,7 +62,7 @@ def setup_worker():
 
 
 def main(workers):
-    with ProcessPoolExecutor(workers, initializer=setup_worker, mp_context=get_context("spawn")) as pool:
+    with ProcessPoolExecutor(workers, initializer=setup_worker, mp_context=get_context("fork")) as pool:
         checks = product(ARMS, [0], native.WORLDS, native.FILTERS, [1000])
         list(pool.map(evaluate, checks))
         jobs = [(a, s, w, m, k) for s, k, w, m, a in product(
