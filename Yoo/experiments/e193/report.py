@@ -26,7 +26,15 @@ def episode_table(raw,prefix,seed):
             if arm=="repay":
                 d["added"]=f["charge"].sum(1)
                 d["paid"]=f["paid"].sum(1)
-                d["balance"]=f["balance"][:,-1]
+                balance=f["balance"]
+                d["balance"]=balance[:,-1]
+                # Describe which part of the final balance still had a later eligible time.
+                t=np.arange(balance.shape[1])
+                last=np.where(f["nh_before"]<=2,t,-1).max(axis=1)
+                d["added_after_last_low"]=(f["charge"]*(t>last[:,None])).sum(axis=1)
+                d["left_at_last_low"]=np.where(last>=0,balance[np.arange(len(last)),last],0.)
+                np.testing.assert_allclose(d.balance,d.added_after_last_low+d.left_at_last_low,
+                                           rtol=0,atol=1e-7)
             if arm=="shield_high":
                 alternate=f["shadow_air"]
                 d["shield_probes"]=np.isfinite(alternate).sum(1)
@@ -55,6 +63,7 @@ def summarize(group):
            exposed_match=daily.loc[e,"match"].sum(),members_match=match(repay.air,sel.air).sum(),
            added=repay.added.mean(),paid=repay.paid.mean(),balance=repay.balance.mean(),
            feedback=(repay.proposed_air-sel.proposed_air).mean(),
+           late_added=repay.added_after_last_low.mean(),left_at_last_low=repay.left_at_last_low.mean(),
            nh_exposed=daily.loc[e,"nh"].mean(),do_exposed=daily.loc[e,"do"].mean(),
            nh_other=daily.loc[~e,"nh"].mean(),do_other=daily.loc[~e,"do"].mean(),
            **{"delta_"+k:float(met[k]) for k in METRICS})
