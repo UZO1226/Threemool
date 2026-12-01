@@ -47,3 +47,29 @@ It is fixed before fresh candidate outcomes are examined. Report the counts
 and achieved air for the realized schedule. If either endpoint is missing,
 the target is outside their air range, or the mixture misses1%, record a
 failure rather than extrapolating or retuning.
+
+## Result on fresh policy seeds 10 through 14
+
+The frozen surrogate and reused validation dates were unchanged. The registered
+mixed controller met all four aggregate checks, including the per seed air gate.
+Original versus mixture mean NH4 violation was 14.7143% versus 13.1593%, a
+paired difference of minus 1.5550 percentage points, with paired seed bootstrap
+95% interval from minus 2.1446 to minus 0.9654 percentage points. Mean air was
+68159.31 versus 68136.30 m3 per evaluation episode. DO violation was 0.6182%
+versus 0.4613%, difference minus 0.1568 percentage points, with interval from
+minus 0.3080 to minus 0.0275. Mean cost was 14.5659 versus 12.9396.
+
+All five seed specific trajectories and independent action reconstructions passed
+the replay audits. The evaluation and its 10000 paired seed bootstrap resamples
+use the settings registered above. The report was independently regenerated from
+the saved summaries and audits. The exact executed source commit is
+`f1a40a64d9c4e7c18c99abdc802f14295af0ad04`. Raw result location is
+`results/e83_fresh_mixture` outside the repository.
+
+This is evidence within the frozen simulator on previously reused validation
+dates. Fresh policy seeds alone do not establish generalization across dates,
+plant conditions, environment models or actual wastewater treatment plants.
+The e82 independent failure remains a failure. The final test interval remains
+untouched. An independent evaluation on new dates or a second plant and a
+matched air comparison over several operating budgets are needed before a
+general claim about the tradeoff is warranted.
