@@ -8,12 +8,31 @@ import pandas as pd
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from e273.report import load_comparison
+from e272.report import read_scores
 
 
-def report(source,out):
+def paired_days(roots,rules,metrics):
+    rows = []
+    for row in metrics.itertuples(index=False):
+        root = roots[row.method]
+        alpha = rules.set_index("method").loc[row.method,"scale"]
+        base = read_scores(root,row.period,row.world,[0.,0.,0.])
+        changed = read_scores(root,row.period,row.world,[alpha,0.,0.])
+        assert len(base)==20 and base.index.equals(changed.index)
+        delta = changed-base
+        np.testing.assert_allclose(delta.mean(), [row.air,row.nh,row.do], rtol=0,atol=1e-7)
+        saving = -100*delta.air/base.air
+        np.testing.assert_allclose(-100*delta.air.sum()/base.air.sum(),row.saving_pct, atol=1e-7)
+        rows.append(delta.assign(seed=row.seed,method=row.method,period=row.period,world=row.world,
+                                 base_air=base.air,saving_pct=saving).reset_index())
+    return pd.concat(rows,ignore_index=True)
+
+
+def report(source,out,seed_only=None):
     arms=("capg","clip_reflect","shield_reflect")
-    selection, scores, diag = [],[],[]
-    for seed in range(10,15):
+    selection, scores, diag, days = [],[],[],[]
+    seeds=range(10,15) if seed_only is None else (seed_only,)
+    for seed in seeds:
         roots,rules,metrics=load_comparison(seed,source,out,arms)
         folder=out/f"s{seed}"
         diagnostics=pd.read_csv(folder/"diagnostics.csv").set_index(["world","method"])
@@ -47,6 +66,7 @@ def report(source,out):
                     np.testing.assert_allclose([-100*cost[0]/a[j],*cost[1:]],
                          [f["predicted_gain"][j],*f["predicted_water"][2*j:2*j+2]],atol=1e-7)
         scores.append(metrics)
+        days.append(paired_days(roots,rules,metrics))
         selection.append(rules)
         diag.append(diagnostics.reset_index())
     m=pd.concat(scores)
@@ -54,9 +74,12 @@ def report(source,out):
     for control in ("reference","capg","clip_reflect"):
         v[f"only_vs_{control}"]=v.shield_reflect & ~v[control]
         v[f"{control}_only"]=v[control] & ~v.shield_reflect
-    for title,frame in (("metrics",m),("selection",pd.concat(selection)),("diagnostics",pd.concat(diag)),
-                        ("verdict",v.reset_index())):
-        frame.to_csv(out/f"{title}.csv",index=False)
+    daily=pd.concat(days,ignore_index=True)
+    assert len(daily)==len(seeds)*4*4*20
+    if seed_only is None:
+        for title,frame in (("metrics",m),("selection",pd.concat(selection)),("diagnostics",pd.concat(diag)),
+                            ("daily",daily),("verdict",v.reset_index())):
+            frame.to_csv(out/f"{title}.csv",index=False)
     print(v)
 
 
@@ -64,5 +87,6 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("source",type=Path)
     p.add_argument("out",type=Path)
+    p.add_argument("--seed",type=int,choices=range(10,15),help="Verify one completed seed without publishing aggregate tables")
     a=p.parse_args()
-    report(a.source,a.out)
+    report(a.source,a.out,a.seed)
