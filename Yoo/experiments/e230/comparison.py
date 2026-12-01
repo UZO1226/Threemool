@@ -83,6 +83,8 @@ def assess(seed):
         first_cost = np.mean(b["cost"][-1])
         assert abs(first_cost - logs.cost.iloc[0]) < 1e-10
         archive[arm+"_initial_actions"] = act
+        archive[arm+"_initial_trace"] = h
+        archive["initial_indices"] = first
         np.testing.assert_allclose(np.sum(b["rew"],axis=0).mean()*1000, logs.sampled_saving_m3.iloc[0], atol=.001)
         initial = agent.pi[-1].weight.detach().clone()
         agent.load(dest / "last")
