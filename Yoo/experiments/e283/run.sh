@@ -12,3 +12,4 @@ for seed in 10 11 12 13 14; do
     nice -n 19 "$py" -u "$exp/feedback.py" "$r" "$seed"
 done
 nice -n 19 "$py" -u "$exp/summary.py" "$r"
+nice -n 19 "$py" -u "$exp/reference_balance.py" "$r" "$out/reference_balance.csv"

@@ -17,7 +17,7 @@
 bash Yoo/experiments/e283/run.sh /home/jio/fcsrl_src/results
 ~~~
 
-실행에는 e139의 108일 정책·공정, e198의 재적합 공정, e282가 센서 위치를 반영해 생성한 난수 0 추정기가 필요하다. 최종 집계는 e281의 원 정책 및 고정 감량 기록도 사용한다. 원자료 경로는 결과 폴더 e283_water_feedback 아래 시드/단계/공정/방법.npz이다. 모든 시드가 끝나면 metrics.csv, daily.csv, verdict.csv를 생성한다. 이미 끝난 날짜·공정에 대한 중간 확인은 summary.py의 --seed, --stage, --world로 할 수 있다.
+실행에는 e139의 108일 정책·공정, e198의 재적합 공정, e282가 센서 위치를 반영해 생성한 난수 0 추정기가 필요하다. 최종 집계는 e281의 원 정책 및 고정 감량 기록도 사용한다. 원자료 경로는 결과 폴더 e283_water_feedback 아래 시드/단계/공정/방법.npz이다. 모든 시드가 끝나면 metrics.csv, daily.csv, verdict.csv를 생성하고 reference_balance.csv에 누적 제어의 상대 수질 차이 분해를 저장한다. 이미 끝난 날짜·공정에 대한 중간 확인은 summary.py의 --seed, --stage, --world로 할 수 있다.
 
 ## 검산
 
