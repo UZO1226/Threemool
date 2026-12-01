@@ -40,3 +40,12 @@ by the simulator until supported by plant measurements.
 Protocol only. No new candidate or comparison has been run under this ID.
 Source reference for existing e83 runs: commit
 f1a40a64d9c4e7c18c99abdc802f14295af0ad04, merged in PR 392.
+
+The fixed candidate grid is the nine previously evaluated e83 fine offsets.
+Select the nearest air point, breaking ties by absolute offset then offset.
+A target outside the grid is unbracketed and is not extrapolated. A bracketed
+point that misses the 1% air tolerance is also a failure to match. Each chosen
+candidate is executed anew and checked against its saved e83 rollout. The
+baseline offset is the e63 registered offset plus each delta, applied by the
+same environment offset mechanism. The comparisons are exploratory, including
+the original e83 validation dates. Do not exclude unmatched points.
