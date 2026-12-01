@@ -38,3 +38,5 @@ py=/home/jio/fcsrl_src/.venv-skl191/bin/python
 "$py" Yoo/experiments/e187/report.py
 "$py" /home/jio/fcsrl_src/results/yoo-fcsrl-review-loop/round-0023/verify.py
 ```
+
+[e188의 경로 재생](../e188/README.md)에서 0.8에서 0.9배로 올려도 공기가 늘지 않은 26쌍을 다시 검사했다. 차단을 끈 15쌍은 정책 반응이, 켠 11쌍은 정책 반응과 차단 보정의 합이 배율 증가를 상쇄했다. 명령 하한 보정만으로 설명된 역전은 0쌍이었다.
