@@ -1,0 +1,11 @@
+prefix,seed,gain_down,gain_up,gain_either,material_down,material_up,material_either,extra_material_days,passes
+108,10,7,7,14,2,3,5,2,True
+108,11,10,4,13,8,3,10,2,True
+108,12,13,6,16,5,5,9,4,True
+108,13,15,4,16,6,3,7,1,False
+108,14,11,5,16,3,3,6,3,True
+148,10,12,8,15,4,4,6,2,True
+148,11,13,5,16,5,2,6,1,False
+148,12,7,9,15,0,2,2,0,False
+148,13,13,7,18,1,2,2,0,False
+148,14,10,11,15,3,3,5,2,True
