@@ -6,6 +6,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from screen import RAW
+
 
 def read(path):
     with np.load(path) as f:
@@ -19,6 +21,10 @@ def daily_outcomes(arm):
 
 def report(root, out):
     bounds = pd.read_csv(out / "limits.csv", float_precision="round_trip").iloc[0]
+    source = pd.read_csv(RAW, sep="\t", parse_dates=["DATETIME"]).set_index("DATETIME")
+    initial = source.loc[~source.index.normalize().duplicated(), [f"Q_air_{k}" for k in range(1, 6)]]
+    initial_air = initial.sum(axis=1, skipna=False)
+    initial_air.index = initial.index.strftime("%Y-%m-%d")
     facts = []
     scores = []
     for period, seed, model in product(("early", "late"), range(10, 15), ("raw", "refit")):
@@ -28,14 +34,14 @@ def report(root, out):
         keep = np.isin(full["day"], np.unique(full["day"])[20:])
         selected = {k: v[keep] for k,v in full.items()}
         arms = {a: read(out / period / model / f"s{seed}_{a}.npz") for a in ("up","both")}
-        previous = arms["both"]["prev"][:,0]
+        previous = initial_air.loc[selected["day"]].to_numpy()
         arms["original"] = dict(selected, before=selected["proposed_air"], after=selected["proposed_air"],
                                 prev=np.column_stack([previous, selected["air"][:,:-1]]))
         for label, log in arms.items():
             np.testing.assert_array_equal(log["day"], selected["day"])
             np.testing.assert_array_equal(log["member"], selected["member"])
             np.testing.assert_array_equal(log["prev"][:, 1:], log["air"][:, :-1])
-            np.testing.assert_array_equal(log["prev"][:, 0], previous)
+            np.testing.assert_allclose(log["prev"][:, 0], previous, atol=1e-8, rtol=0)
             assert log["air"].shape == (100,95)
             if label != "original":
                 expected = np.minimum(log["before"], log["prev"] + bounds.up)
