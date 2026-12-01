@@ -136,8 +136,17 @@ def run(root, out, probe=False):
 def report(out):
     daily = pd.read_csv(out / "daily.csv")
     groups = ["period", "seed", "target", "source", "method"]
-    assert len(daily) == 20 * 5 * 2 * 2 * len(METHODS)
-    assert daily.groupby(groups).day.nunique().eq(20).all()
+    expected = {(period, seed, target, "refit" if target == "raw" else "raw", method)
+                for period, seed, target, method in product(("early", "late"), range(10, 15),
+                                                            ("raw", "refit"), METHODS)}
+    assert set(daily.groupby(groups).groups) == expected
+    assert not daily.duplicated(groups + ["day"]).any()
+    assert daily.groupby(groups).size().eq(20).all()
+    assert daily.groupby("period").day.nunique().eq(20).all()
+    values = ["true_nh", "true_do", "nh", "do"]
+    assert np.isfinite(daily[values]).all().all()
+    assert daily.groupby(groups[:-1] + ["day"])[values[:2]].nunique().eq(1).all().all()
+    assert daily.loc[daily.method == "zero", ["nh", "do"]].eq(0).all().all()
     grouped = []
     for key, frame in daily.groupby(groups):
         row = dict(zip(groups, key))
