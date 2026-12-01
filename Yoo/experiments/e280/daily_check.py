@@ -19,6 +19,9 @@ def paired_days(candidate, baseline, phase, world, scale):
         np.testing.assert_array_equal(run["outcomes"][:, 1], 15*(run["nh4"]>4).sum(axis=1))
     before = original["outcomes"]
     difference = changed["outcomes"] - before
+    added = (original["nh4"] <= 4) & (changed["nh4"] > 4)
+    cleared = (original["nh4"] > 4) & (changed["nh4"] <= 4)
+    np.testing.assert_array_equal(15*(added.sum(axis=1)-cleared.sum(axis=1)), difference[:,1])
     dates = np.unique(original["day"])
     assert len(dates) == 12
     rows = []
@@ -31,6 +34,7 @@ def paired_days(candidate, baseline, phase, world, scale):
         mean_nh4 = (changed["nh4"][mask] - original["nh4"][mask]).mean()
         rows.append(dict(phase=phase, day=day, world=world, scale=scale, base_air=base_air,
                          air=air, saving_pct=saving, nh=nh, do=do, mean_nh4_change=mean_nh4,
+                         new_nh4_crossings=int(added[mask].sum()), cleared_nh4_crossings=int(cleared[mask].sum()),
                          strong_pass=saving >= .5 and max(nh, do) <= 0 and mean_nh4 <= .05))
     table = pd.DataFrame(rows)
     np.testing.assert_allclose(table[["air","nh","do"]].mean(), difference.mean(axis=0), atol=1e-10)
