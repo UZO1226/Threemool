@@ -10,6 +10,7 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_WAIT_POLIC
 mkdir -p "$out/log"
 for seed in 10 11 12 13 14; do
     nice -n 19 "$py" -u "$exp/branches.py" "$source_dir" "$out" "$seed" >"$out/log/branches_$seed.log" 2>&1
+    nice -n 19 "$py" -u "$exp/replay_states.py" "$r" "$out" "$seed" >"$out/log/replay_$seed.log" 2>&1
     for stage in learn evaluate; do
         nice -n 19 "$py" -u "$exp/update_pair.py" "$stage" "$source_dir" "$out" "$seed" >"$out/log/${stage}_$seed.log" 2>&1
     done
