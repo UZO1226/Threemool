@@ -10,11 +10,13 @@ from darrow_env import AIR_MAX
 
 
 @torch.no_grad()
-def verify(root, seed, world):
+def verify(root, seed, world, source_path=None):
     study = HistoricalStudy(seed,root/PROJECT)
     episodes = park.choices.old.all_episodes(study.dates["fit"],5)
     start = 12
-    with np.load(study.out/f"training_{world}_visited.npz") as f:
+    if source_path is None:
+        source_path = study.out/f"training_{world}_visited.npz"
+    with np.load(source_path) as f:
         mask = f["step"] == start
         np.testing.assert_array_equal(f["day"][mask],[d for d,_ in episodes])
         np.testing.assert_array_equal(f["member"][mask],[m for _,m in episodes])

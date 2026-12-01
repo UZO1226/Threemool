@@ -6,8 +6,15 @@ py=/home/jio/fcsrl_src/.venv-skl191/bin/python
 export PYTHONPATH="$r/e113/accel-deps:/home/jio/fcsrl_src/FCSRL"
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_WAIT_POLICY=PASSIVE
 nice -n 19 "$py" -u "$exp/run_day_costs.py" "$r" 10 --probe
-for seed in 10 11 12 13 14; do
-    nice -n 19 "$py" -u "$exp/run_day_costs.py" "$r" "$seed"
-    nice -n 19 "$py" -u "$exp/score_day_costs.py" "$r" --seed "$seed"
-done
+mkdir -p "$r/e287_daily_profile_costs/log"
+run_seed() {
+    local seed=$1
+    nice -n 19 "$py" -u "$exp/run_day_costs.py" "$r" "$seed" &&
+        nice -n 19 "$py" -u "$exp/score_day_costs.py" "$r" --seed "$seed"
+}
+export r exp py
+export -f run_seed
+printf '%s\n' 10 11 12 13 14 | xargs -P "${YOO_PROFILE_JOBS:-3}" -n 1 bash -c '
+    run_seed "$1" > "$r/e287_daily_profile_costs/log/seed_$1.log" 2>&1
+' _
 nice -n 19 "$py" -u "$exp/score_day_costs.py" "$r"

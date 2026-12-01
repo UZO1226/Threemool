@@ -58,6 +58,8 @@ def branch_traces(study, env, start):
 
 @torch.no_grad()
 def collect(root, study, world, prefix, anchor, starts=STARTS):
+    if not set(starts).issubset(STARTS) or not starts or prefix not in PREFIXES:
+        raise ValueError((prefix, starts))
     env = study.envs[world]
     episodes = park.choices.old.all_episodes(study.dates["fit"],5)
     env.reset(episodes)
