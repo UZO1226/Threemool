@@ -1,0 +1,16 @@
+candidate,reference,group,eligible,wins
+selected,native,all,5,4
+selected,native,clean,5,3
+selected,native,hit,5,4
+selected,native,local_clean,5,3
+selected,native,local_hit,5,4
+selected,shield,all,5,0
+selected,shield,clean,5,0
+selected,shield,hit,5,0
+selected,shield,local_clean,5,0
+selected,shield,local_hit,5,0
+shield,native,all,5,4
+shield,native,clean,5,0
+shield,native,hit,5,4
+shield,native,local_clean,5,0
+shield,native,local_hit,5,4
