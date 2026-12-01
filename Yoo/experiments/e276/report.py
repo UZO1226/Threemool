@@ -1,5 +1,6 @@
 """Audit matched plant outcomes and mean ammonium for each deterministic one-deviation update."""
 import argparse
+from hashlib import sha256
 from pathlib import Path
 import sys
 
@@ -83,10 +84,18 @@ def concentrations(results,seed,root,period,world,scale):
 
 def report(source,out,seed_only=None):
     metrics,rules,diagnostics,daily,checks,signal=[],[],[],[],[],[]
+    replays=[]
     seeds=range(10,15) if seed_only is None else (seed_only,)
     for seed in seeds:
         roots,sel,scores=load_comparison(seed,source,out,ARMS)
         folder=out/f"s{seed}"
+        replay=pd.read_csv(folder/"replay_states.csv")
+        assert set(zip(replay.world,replay.stratum)) == {(w,i) for w in ("raw","refit") for i in range(4)}
+        assert len(replay)==8 and (replay.seed==seed).all() and (replay.transitions==11400).all()
+        for row in replay.itertuples():
+            archive=folder/f"{row.world}_stratum{row.stratum}.npz"
+            assert sha256(archive.read_bytes()).hexdigest()==row.sha256
+        replays.append(replay)
         checks.append(checked_attempts(folder))
         counts=pd.read_csv(folder/"diagnostics.csv")
         diagnostics.append(counts)
@@ -140,7 +149,7 @@ def report(source,out,seed_only=None):
     if seed_only is None:
         for name,table in (("metrics",m),("selection",pd.concat(rules)),("diagnostics",pd.concat(diagnostics)),
                            ("daily_nh4",days),("mean_nh4",summary),("backtracking",pd.concat(checks)),
-                           ("threshold_signal",pd.DataFrame(signal)),("verdict",v.reset_index())):
+                           ("threshold_signal",pd.DataFrame(signal)),("replay_states",pd.concat(replays)),("verdict",v.reset_index())):
             table.to_csv(out/f"{name}.csv",index=False)
     print(v)
 
