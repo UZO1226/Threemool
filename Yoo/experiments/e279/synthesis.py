@@ -130,12 +130,19 @@ def train(study, original, seed, basis, center, pool_folder, prior, folder):
     assert np.linalg.norm(vector) <= .05 + 1e-12
     publish(folder / "fit.npz", directions=directions, costs=costs, weights=weights, mirror_weights=mirror,
             upper=upper, predicted=predicted, vector=vector)
+    proposals_to_test = [(name, q, np.einsum("i,iwc->wc", mix, costs-costs[0]))
+                         for name, q, mix in zip(ARMS, (vector, -vector), (weights, mirror))]
+    test_extra_policies(study, original, seed, basis, center, pool_folder, prior, folder,
+                        directions, costs, sources, proposals_to_test, "mixture")
+
+
+def test_extra_policies(study, original, seed, basis, center, pool_folder, prior, folder,
+                        directions, costs, sources, proposals_to_test, estimate_name):
     choices, checks, extra_rows = [], [], []
     reusable = [pool_folder / "isotropic"]
-    for method, new, mix in zip(ARMS, (vector, -vector), (weights, mirror)):
+    for method, new, predicted in proposals_to_test:
         root = folder / method
         actual, duplicate = extra_costs(study, original, center, basis, root / "extra", new, directions, sources)
-        predicted = np.einsum("i,iwc->wc", mix, costs - costs[0])
         all_costs = np.concatenate((costs[1:], actual[None]), axis=0)
         winner, feasible, _ = choose(costs[0], all_costs)
         coefficient = np.vstack([directions[1:], new])[winner] if winner >= 0 else directions[0]
@@ -143,7 +150,7 @@ def train(study, original, seed, basis, center, pool_folder, prior, folder):
             record = dict(seed=seed, method=method, world=world, duplicate=duplicate, eligible=feasible[-1],
                           selected=winner == 8, radius=np.linalg.norm(new))
             for key, forecast, measured in zip(("air", "nh", "do", "mean_nh4"), expected, observed):
-                record["mixture_" + key] = forecast
+                record[estimate_name + "_" + key] = forecast
                 record["actual_" + key] = measured
             extra_rows.append(record)
         shared_originals(seed, root, [prior / "joint"])
@@ -161,7 +168,7 @@ def train(study, original, seed, basis, center, pool_folder, prior, folder):
     save_complete(pd.DataFrame(choices), folder / "selection.csv")
 
 
-def run(source, pool, prior, out, seed):
+def run(source, pool, prior, out, seed, train_method=train, arms=ARMS):
     folder = out / f"s{seed}"
     folder.mkdir(parents=True, exist_ok=True)
     with (folder / ".run.lock").open("a") as lock:
@@ -174,9 +181,9 @@ def run(source, pool, prior, out, seed):
             basis, center = features["basis"], features["center"]
         existing = pool / f"s{seed}"
         if not (folder / "selection.csv").exists():
-            train(study, original, seed, basis, center, existing, prior / f"s{seed}", folder)
+            train_method(study, original, seed, basis, center, existing, prior / f"s{seed}", folder)
         reusable = [existing / "isotropic"]
-        for arm in ARMS:
+        for arm in arms:
             path = folder / arm
             with np.load(path / "direction.npz") as fitted:
                 reuse_rollouts(path, reusable, fitted["coefficient"])
