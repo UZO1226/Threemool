@@ -1,0 +1,13 @@
+candidate,reference,prefix,comparable,joint,separate,upper,verdict
+actor,high_cut,108,5,1,1,1,reject
+actor,high_cut,148,4,0,0,1,reject
+actor,selector,108,5,0,0,0,reject
+actor,selector,148,5,0,0,0,reject
+high_cut,actor,108,5,2,2,2,reject
+high_cut,actor,148,4,1,1,2,reject
+high_cut,selector,108,5,2,2,2,reject
+high_cut,selector,148,4,0,0,1,reject
+selector,actor,108,5,1,1,1,reject
+selector,actor,148,5,2,2,2,reject
+selector,high_cut,108,5,0,0,0,reject
+selector,high_cut,148,4,0,0,1,reject

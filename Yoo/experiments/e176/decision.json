@@ -1,0 +1,23 @@
+{
+  "cost_higher_seeds": [
+    1,
+    3,
+    4,
+    7
+  ],
+  "drift_higher_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "adverse_and_drift_seeds": [
+    1,
+    3,
+    4
+  ],
+  "cost_gate": false,
+  "mechanism_followup": false
+}

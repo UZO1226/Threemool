@@ -1,0 +1,5 @@
+subset,days,arm,joint,less_air,nh_ok,do_ok
+all,108,two_sided,1,1,5,3
+all,108,up_only,1,1,5,4
+replay,85,two_sided,1,2,5,3
+replay,85,up_only,1,1,5,4

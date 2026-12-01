@@ -1,0 +1,17 @@
+arm,seed,phase,cells,fail_mean_nh,fail_nh_minutes,fail_do_minutes,fail_any
+wide,0,first_sampled,32,13,4,10,20
+wide,0,final_deterministic,432,39,28,91,130
+narrow,0,first_sampled,32,15,7,5,19
+narrow,0,final_deterministic,432,133,45,82,193
+wide,1,first_sampled,32,7,4,11,13
+wide,1,final_deterministic,432,300,109,160,340
+narrow,1,first_sampled,32,10,3,7,14
+narrow,1,final_deterministic,432,140,68,94,211
+wide,2,first_sampled,32,13,5,6,17
+wide,2,final_deterministic,432,27,13,118,142
+narrow,2,first_sampled,32,7,2,7,15
+narrow,2,final_deterministic,432,129,49,94,199
+wide,3,first_sampled,32,10,4,11,17
+wide,3,final_deterministic,432,212,63,108,276
+narrow,3,first_sampled,32,9,6,10,16
+narrow,3,final_deterministic,432,148,48,90,202
