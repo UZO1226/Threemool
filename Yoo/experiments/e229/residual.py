@@ -70,7 +70,7 @@ def prepare():
     print('preflight passed, zero residual reproduces neutral for full days',flush=True)
 
 
-def roll(agent,env,model,floor,train,reference=None):
+def roll(agent,env,model,floor,train,reference=None,multiplier_noise=None):
     buffer={k:[] for k in ('obs','obs_next','act','act_exec','logp','vr','vc','rew','cost')}
     obs=env.obs()
     lag=[obs[:,0].copy() for _ in range(4)]
@@ -92,8 +92,11 @@ def roll(agent,env,model,floor,train,reference=None):
         actions.append(action[:,0])
         start=block*12
         stop=start+12 if block<6 else 95
+        multiplier=1+.3*action[:,0]
+        if multiplier_noise is not None:
+            multiplier=np.clip(multiplier+multiplier_noise[:,block],.7,1.3)
         for step in range(start,stop):
-            scale=1+.3*action[:,0] if step<84 else 1.
+            scale=multiplier if step<84 else 1.
             flow=f.command(model,env.state,env.x['exo'][:,step],scale,floor)
             lag=[*lag[1:],obs[:,0].copy()]
             obs,_,_,done,info=env.step(f.park.air_to_action(flow))
@@ -111,7 +114,7 @@ def roll(agent,env,model,floor,train,reference=None):
     return buffer,np.stack(trace,axis=1),np.array(actions).T
 
 
-def train_agent(arm,seed):
+def train_agent(arm,seed,terminal_cost=None):
     dest=OUT/arm/f'seed{seed}'
     if (dest/'complete.json').exists():
         return
@@ -131,13 +134,16 @@ def train_agent(arm,seed):
         samples.append(ids)
         env.reset([eps[i] for i in ids])
         b,h,_=roll(agent,env,model,floor,True,refs[ids])
+        if terminal_cost is not None:
+            b['cost'][-1]=terminal_cost(h,refs[ids])
         b={k:np.asarray(v,dtype='float32') for k,v in b.items()}
         end=np.zeros_like(b['cost']);end[-1]=1
         for suffix,reward,val in [('r','rew','vr'),('c','cost','vc')]:
             nxt=np.concatenate([b[val][1:],np.zeros_like(b[val][:1])])
             b['adv_'+suffix],b['ret_'+suffix]=gae(b[reward],b[val],nxt,end,1.,.95)
         # All seven decisions cover a complete finite episode. Terminal bootstrap is zero.
-        b['feasi']=feasibility_targets(b['cost'],np.zeros_like(end),end,end,.9)
+        if arm!='ppo':
+            b['feasi']=feasibility_targets(b['cost'],np.zeros_like(end),end,end,.9)
         daily_cost=b['cost'][-1].mean().item()
         stats=agent.update({k:v.reshape(-1,*v.shape[2:]) for k,v in b.items()})
         agent.pid.update(daily_cost,CONFIG.cost_limit)
