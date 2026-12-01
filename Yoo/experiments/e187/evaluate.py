@@ -56,10 +56,13 @@ def evaluate(job):
     print("PASS", *job, round(time.monotonic()-start, 1), flush=True)
 
 
-def main(workers):
+def setup_worker():
     native.setup()
     assert native.G["dates"][0] == "2021-10-01"
-    with ProcessPoolExecutor(workers, mp_context=get_context("fork")) as pool:
+
+
+def main(workers):
+    with ProcessPoolExecutor(workers, initializer=setup_worker, mp_context=get_context("spawn")) as pool:
         checks = product(ARMS, [0], native.WORLDS, native.FILTERS, [1000])
         list(pool.map(evaluate, checks))
         jobs = [(a, s, w, m, k) for s, k, w, m, a in product(
