@@ -132,6 +132,8 @@ def prepare_locked(seed, sample_out, out, folder):
         smaller, optimal, upper = ref, ref, bound
     else:
         smaller = shrink(ref, mats, SIGMA)
+        if (gains @ smaller).min() <= 1e-8:
+            smaller = np.zeros_like(ref)
         optimal, upper = solve(gains, water, mats, SIGMA)
     dirs = dict(rescaled=(smaller, (gains @ smaller).min()), reoptimized=(optimal,upper))
     rows = []
