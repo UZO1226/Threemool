@@ -19,8 +19,8 @@ def load_comparison(seed, source, out, arms):
         local = pd.read_csv(new/f"{table}.csv")
         merged.append(pd.concat([ref, local], ignore_index=True))
     sel, metrics = merged
-    assert set(sel.method) == set(roots) and len(sel) == 3
-    assert len(metrics)==12 and set(metrics.method) == set(roots)
+    assert set(sel.method) == set(roots) and len(sel) == len(roots)
+    assert len(metrics)==4*len(roots) and set(metrics.method) == set(roots)
     for _, group in metrics.groupby("method"):
         assert set(zip(group.period,group.world)) == {(p,w) for p in ("early","late") for w in ("raw","refit")}
     verify(sel, metrics, roots)
