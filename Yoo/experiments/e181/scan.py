@@ -1,6 +1,4 @@
 """Descriptive common downward level-shift screen, not a treatment-effect estimate."""
-from pathlib import Path
-
 import numpy as np
 import pandas as pd
 
@@ -17,6 +15,9 @@ def daily_values(frame):
         valid=np.isfinite(x).all(axis=1)&(x.air>50)&(x.do>=0)&(x.temp>0)
         group=x.loc[valid].resample("D")
         d=pd.DataFrame({"do":group.do.quantile(.75),"temp":group.temp.median(),"n":group.do.count()})
+        dates=pd.date_range(frame.index.min().normalize(),frame.index.max().normalize())
+        d=d.reindex(dates)
+        d["n"]=d.n.fillna(0).astype(int)
         d.loc[d.n<8,["do","temp"]]=np.nan
         parts.append(d.assign(tank=k))
     return pd.concat(parts).rename_axis("date").reset_index()
