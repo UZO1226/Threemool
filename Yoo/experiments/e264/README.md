@@ -11,3 +11,5 @@ FCSRL Actor의 마지막 선형층에 편향과 두 은닉 활성 방향을 추�
 ~~~bash
 bash Yoo/experiments/e264/run.sh /home/jio/fcsrl_src/results/e264_head
 ~~~
+
+평가가 끝난 시드에는 학습된 출력층 자체를 separate_head.npz와 air_only_head.npz로 저장한다. 원 체크포인트 여섯 파일의 SHA256과 가중치 및 편향이 들어 있다. 동일 원본에서 불러온 Actor에 head.py의 load_head를 적용하면 기저를 다시 추정할 필요 없이 같은 정책을 모의 운전할 수 있다. 재적용한 행동은 학습 구간 실측 관측 표본에서 원래 갱신 정책의 행동과 비트 단위로 대조한다.

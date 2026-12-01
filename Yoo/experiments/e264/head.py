@@ -1,5 +1,6 @@
 """Adapt the last linear layer of a frozen aeration policy on historical simulated returns."""
 import argparse
+from hashlib import sha256
 from pathlib import Path
 import sys
 
@@ -74,6 +75,31 @@ class ActionHead:
             np.testing.assert_array_equal(self.agent.dist(norm).mean.numpy().ravel(), original)
 
 
+def save_head(agent, checkpoint, theta, target):
+    """Serialize the modified final layer with the identity of its frozen source files."""
+    layer = agent.pi[-1]
+    files = sorted(p for p in checkpoint.iterdir() if p.is_file())
+    temp = target.with_suffix(".tmp")
+    with temp.open("wb") as stream:
+        np.savez(stream, weight=layer.weight.detach().cpu().numpy(), bias=layer.bias.detach().cpu().numpy(),
+                 coordinates=theta, files=[p.name for p in files], sha256=[sha256(p.read_bytes()).hexdigest() for p in files])
+    temp.replace(target)
+
+
+@torch.no_grad()
+def load_head(agent, checkpoint, filename):
+    """Install an archived final layer in an agent already loaded from the matching checkpoint."""
+    layer = agent.pi[-1]
+    with np.load(filename) as stored:
+        for name, expected in zip(stored["files"], stored["sha256"], strict=True):
+            if sha256((checkpoint / name).read_bytes()).hexdigest() != expected:
+                raise ValueError(f"Source checkpoint mismatch for {name}")
+        for parameter, name in ((layer.weight, "weight"), (layer.bias, "bias")):
+            values = stored[name]
+            assert values.shape == tuple(parameter.shape)
+            parameter.copy_(torch.as_tensor(values, dtype=parameter.dtype, device=parameter.device))
+
+
 def direction(gain, costs, constrained):
     # Positive and negative parts of each coordinate make the L1 bound linear.
     signed = np.column_stack([np.eye(3), -np.eye(3)])
@@ -112,10 +138,12 @@ class HistoricalStudy:
         self.out = out / f"s{seed}"
         self.out.mkdir(exist_ok=True, parents=True)
         self.agent = c.trial.factory("fcsrl", seed, self.prep, c.base.common.config(66))
-        self.agent.load(folder / f"prefix108/fcsrl/seed_{seed}/model_final")
+        self.checkpoint = folder / f"prefix108/fcsrl/seed_{seed}/model_final"
+        self.agent.load(self.checkpoint)
         obs = measured_inputs(first, train[:84])
         self.head = ActionHead(self.agent, obs)
-        self.head.verify(obs[::97])
+        self.check_observations = obs[::97]
+        self.head.verify(self.check_observations)
         self.forecast = c.trial.fast.Dynamics(self.prep / "surrogate.pkl")
         for group in self.forecast.models:
             for i, model in enumerate(group):
@@ -221,6 +249,15 @@ class HistoricalStudy:
                 for w, gain, diff in zip(WORLDS, gains, delta):
                     rows.append(dict(seed=self.seed, period=stage, world=w, method=rule.method, saving_pct=gain,
                                      air=diff[0], nh=diff[1], do=diff[2], passed=gain >= .5 and max(diff[1:]) <= TOL))
+        for rule in rules.itertuples():
+            theta = np.array([rule.bias, rule.pc1, rule.pc2])
+            self.head.set(theta)
+            desired = self.agent.act_det(self.check_observations)
+            target = self.out / f"{rule.method}_head.npz"
+            save_head(self.agent, self.checkpoint, theta, target)
+            self.head.set(np.zeros(3))
+            load_head(self.agent, self.checkpoint, target)
+            np.testing.assert_array_equal(self.agent.act_det(self.check_observations), desired)
         save_complete(pd.DataFrame(rows), self.out / "metrics.csv")
 
 

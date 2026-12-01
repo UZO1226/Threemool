@@ -10,3 +10,5 @@ e264와 같은 정책 가중치 후보 여섯 개를 두 공정 모델에서 운
 root=/home/jio/fcsrl_src/results
 bash Yoo/experiments/e265/run.sh "$root/e264_head" "$root/e265_direct"
 ~~~
+
+각 시드에서 채택한 출력층을 direct_head.npz로 보관한다. e264의 load_head로 같은 원 체크포인트에 적용해 행동을 재현할 수 있다.
