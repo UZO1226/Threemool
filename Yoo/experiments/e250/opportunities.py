@@ -31,20 +31,33 @@ def advance(env, model, action):
     return env.obs(), air
 
 
-def rollout(env, episodes, policy, dyn, times, model, offset):
+def rollout(env, episodes, policy, dyn, times, model, offset, reference=None):
     guard = shield.brake(dyn)
     assert guard.bias is None and guard.do_bias is None and guard.extra is None
     obs = env.reset(episodes)
-    trace = {k: [] for k in ("state", "air", "proposal")}
+    trace = {k: [] for k in ("state", "air", "proposal", "action")}
     for t in range(env.T):
         proposal = policy.act_det(obs)[:, 0].copy()
         hit = times == t
         proposal[hit] = np.clip(proposal[hit] + offset, -1, 1)
-        action, _ = guard(obs, proposal, env)
+        if reference is None:
+            action, _ = guard(obs, proposal, env)
+        else:
+            # This guard has no feedback memory. The calendar, exogenous inputs,
+            # member and zone fractions are identical within an episode pair.
+            changed = proposal != reference["proposal"][:, t]
+            if t:
+                changed |= (env.state != reference["state"][:, t-1]).any(axis=1)
+                changed |= env.prev_air != reference["air"][:, t-1]
+            action = reference["action"][:, t].copy()
+            if changed.any():
+                action[changed], _ = guard(obs[changed], proposal[changed], shield._Rows(env, changed))
+
         obs, air = advance(env, model, action)
         trace["air"].append(air.copy())
         trace["state"].append(env.state.copy())
         trace["proposal"].append(proposal)
+        trace["action"].append(action.copy())
     return {k: np.stack(v, axis=1) for k, v in trace.items()}
 
 
@@ -74,8 +87,9 @@ def run(out, prefix, seed, model):
     times = np.array([steps[d] for d, _ in episodes])
     row = np.arange(len(episodes))
     records = []
+    base = None
     for arm, offset in ARMS.items():
-        trace = rollout(env, episodes, policy, dyn, times, model, offset)
+        trace = rollout(env, episodes, policy, dyn, times, model, offset, reference=base)
         nh = trace["state"][:, :, 0]
         do = trace["state"][:, :, 2:].max(axis=2)
         if arm == "base":
