@@ -20,7 +20,7 @@ wait_for_input() {
     done
 }
 for seed in 10 11 12 13 14; do
-    wait_for_input "$paired/s$seed/remaining/direction.npz"
+    wait_for_input "$paired/s$seed/fit.npz"
     if ! test -s "$out/s$seed/fit.npz"; then
         nice -n 19 "$py" -u "$exp/fit.py" fit "$source_dir" "$paired" "$out" "$seed" >"$out/log/fit_$seed.log" 2>&1
     fi

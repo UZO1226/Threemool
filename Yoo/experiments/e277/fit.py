@@ -1,5 +1,6 @@
 """Fit the same output head with an additional daily mean NH4 limit in each plant."""
 import argparse
+import fcntl
 from pathlib import Path
 import sys
 
@@ -99,11 +100,7 @@ def fit(seed, source, paired, out):
         gains = -100 * slopes[:,0] / f["air"][:,None]
     water = slopes[:,1:].reshape(4,-1)
     mean = np.stack([mean_slope(study, src, paths, w, center, basis) for w in WORLDS])
-    with np.load(paths / "remaining/direction.npz") as f:
-        reference, upper = f["coefficient"], f["dual_bound"].item()
-    x, value = best_step(gains, water)
-    np.testing.assert_allclose(x, reference, atol=1e-8)
-    np.testing.assert_allclose(value, upper, atol=1e-8)
+    reference, upper = best_step(gains, water)
     if np.all(mean @ reference <= LIMIT_NH4):
         learned, bound = reference.copy(), upper
     else:
@@ -124,10 +121,18 @@ if __name__ == "__main__":
     a = p.parse_args()
     test_solver()
     if a.stage == "fit":
-        fit(a.seed, a.source, a.paired, a.out)
+        folder = a.out / f"s{a.seed}"
+        folder.mkdir(parents=True, exist_ok=True)
+        with (folder/".fit.lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            if not (folder/"fit.npz").exists():
+                fit(a.seed, a.source, a.paired, a.out)
     if a.stage in ("learn","evaluate"):
         with np.load(a.out / f"s{a.seed}/fit.npz") as f:
             directions = {m:(f[m],f[f"{m}_bound"].item()) for m in ("screen","joint")}
             gradients = {m:(f["gains"],f["water"]) for m in directions}
+        with np.load(a.paired / f"s{a.seed}/remaining/direction.npz") as reference:
+            np.testing.assert_array_equal(directions["screen"][0],reference["coefficient"])
+            np.testing.assert_allclose(directions["screen"][1],reference["dual_bound"],atol=1e-8)
         apply(a.seed, a.out, a.stage, a.source, directions, gradients, record_nh4=True,
               check_nh4_limit=LIMIT_NH4, additional_sources=[a.paired / f"s{a.seed}/remaining"])
