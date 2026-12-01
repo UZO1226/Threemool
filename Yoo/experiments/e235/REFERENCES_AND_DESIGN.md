@@ -2,7 +2,7 @@
 
 상위 목표는 FCSRL 표현 학습으로 공기 절감과 NH4 및 DO 수질 유지를 양립시키는 것이다. 이번 가설은 당일 평균 비용보다 3시간의 동일 상태 분기 반응이 현재 관측과 명령으로 예측하기 쉽다는 것이다. e234의 PPO, 고정 표현, 학습 표현 최종 정책 각 8개(시드 8~15)를 고정한다. 팀원의 차단과 위험 보정은 그대로 둔다.
 
-원 FCSRL의 가능성 예측은 표현을 학습시키는 보조 손실이다. 저자 구현의 train_encoder가 비용에서 만든 표적으로 표현을 학습한다. 여기서는 표적 자체에 예측 가능한 정보가 있는지 먼저 검정한다. [논문](https://proceedings.mlr.press/v235/cen24b.html) · [저자 구현](https://github.com/czp16/FCSRL/blob/d882b91054d52c7a63a18a21f7db67bbbed82b63/fcsrl/agent/ppo_lag_repr.py)
+원 FCSRL의 가능성 예측은 표현을 학습시키는 보조 손실이다. 저자 구현의 train_encoder가 비용에서 만든 표적으로 표현을 학습한다. 여기서는 표적 자체에 예측 가능한 정보가 있는지 먼저 검정한다. [논문](https://proceedings.mlr.press/v235/cen24b.html) 및 [저자 구현](https://github.com/czp16/FCSRL/blob/d882b91054d52c7a63a18a21f7db67bbbed82b63/fcsrl/agent/ppo_lag_repr.py)
 
 평가 단위는 같은 날짜의 모든 정책과 모형 멤버다. 108개 학습일을 정렬해 연속된 여섯 블록에 나눠 블록을 하나씩 제외한다. 이 교차검증은 과거만 사용하는 예측이 아니다. 전체 학습일로 다시 맞춰 이후 개발 34일의 원본과 재적합 세계에서 각각 평가한다. 개발은 이미 연구에 사용한 기간이다. 겨울, holdout, test는 사용하지 않는다. [그룹 및 시간 분할 구현](https://scikit-learn.org/stable/modules/cross_validation.html)
 
