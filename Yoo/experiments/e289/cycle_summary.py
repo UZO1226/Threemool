@@ -17,11 +17,11 @@ CONTROL = {
 }
 
 
-def summarize(root, seeds):
+def summarize(root, seeds, controls=CONTROL):
     keys = ["seed", "stage", "world"]
     expected = pd.MultiIndex.from_product([seeds, ["check", "early", "fit", "late"], ["raw", "refit"]], names=keys)
     rows = []
-    for experiment, pairs in CONTROL.items():
+    for experiment, pairs in controls.items():
         folder = root / experiment
         metrics = pd.concat([pd.read_csv(folder / f"s{s}/metrics.csv") for s in seeds])
         verdict = pd.concat([pd.read_csv(folder / f"s{s}/verdict.csv") for s in seeds])
