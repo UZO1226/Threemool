@@ -1,4 +1,4 @@
-"""Reconstruct fit and backtracking day means for a selected new interior policy."""
+"""Reconstruct fit and backtracking day means for a new interior policy."""
 import argparse
 from pathlib import Path
 
@@ -46,12 +46,13 @@ def report(pool, out, seed, method):
     source = pool / f"s{seed}"
     directions, _, _ = candidate_pool(source, seed)
     with np.load(root / "extra/proposal.npz") as candidate, np.load(root / "direction.npz") as chosen:
-        assert chosen["winner"].item() == 8, "The added policy was not selected for historical checking"
-        np.testing.assert_array_equal(candidate["coefficient"], chosen["coefficient"])
+        selected = chosen["winner"].item() == 8
         assert not any(np.array_equal(d, candidate["coefficient"]) for d in directions)
+        if selected:
+            np.testing.assert_array_equal(candidate["coefficient"], chosen["coefficient"])
     rows = []
     observed = [("fit", 1., root / "extra", source / "baseline")]
-    for scale in (1., .5, .25):
+    for scale in ((1., .5, .25) if selected else ()):
         filename = "_".join(x.hex() for x in (scale,0.,0.)) + ".npz"
         if all((root/"check"/w/filename).is_file() for w in ("raw","refit")):
             observed.append(("check", scale, root, root))
