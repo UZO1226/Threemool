@@ -21,6 +21,14 @@ def verify(data_path):
     inputs = {}
     for i, day in enumerate(dates):
         x = originals[i]
+        # Erase all future target readings and the unavailable components of its opening sample.
+        altered = {k: v.copy() for k,v in records[day].items()}
+        for values in altered.values():
+            values[1:] = np.nan
+        altered["exo"][0,5:] = np.nan
+        altered["frac"][0] = np.nan
+        altered["zone"][0] = np.nan
+        np.testing.assert_array_equal(opening_observation(altered), x)
         neighbors = nearest_dates(day, x, dates, originals, sd)
         other = [j for j,d in enumerate(dates) if d != day]
         manual = sorted(other, key=lambda j: (sum(((float(a)-float(b))/s)**2
