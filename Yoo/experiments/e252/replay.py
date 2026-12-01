@@ -1,6 +1,5 @@
 """Match logged reallocations to stable shares and replay both observed paths."""
 import argparse
-from collections import Counter
 from pathlib import Path
 import sys
 
