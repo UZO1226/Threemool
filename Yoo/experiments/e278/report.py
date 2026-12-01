@@ -75,8 +75,7 @@ def report(prior, out, seeds, aggregate):
         rules = rules.set_index("method")
         for row in scores.itertuples(index=False):
             root, scale = roots[row.method], rules.loc[row.method,"scale"]
-            index = ["day"]
-            conc = pd.DataFrame(concentrations(out.parent, seed, root, row.period, row.world, scale)).set_index(index)
+            conc = pd.DataFrame(concentrations(out.parent, seed, root, row.period, row.world, scale)).set_index("day")
             base = read_scores(root, row.period, row.world, [0., 0., 0.])
             after = read_scores(root, row.period, row.world, [scale, 0., 0.])
             assert base.index.equals(conc.index) and after.index.equals(base.index)
@@ -91,10 +90,17 @@ def report(prior, out, seeds, aggregate):
     comparison["isotropic_only"] = comparison.isotropic & ~comparison.guided
     previous = pd.read_csv(prior / "verdict.csv").query("method == 'joint'").set_index("seed")
     comparison["prior_joint"] = previous.loc[comparison.index,"strong_pass"]
+    keys = ["seed", "period", "world"]
+    measures = ["saving_pct", "nh", "do", "mean_nh4_change"]
+    prior_rows = pd.read_csv(prior / "metrics.csv").query("method == 'joint'")
+    paired = scores.merge(prior_rows[keys + measures], on=keys, validate="many_to_one", suffixes=("", "_prior"))
+    assert len(paired) == len(scores)
+    for measure in measures:
+        paired[measure + "_minus_prior"] = paired[measure] - paired[measure + "_prior"]
     daily = pd.concat(days, ignore_index=True)
     assert len(daily) == len(seeds)*2*4*20
     if aggregate:
-        for name, table in (("daily",daily), ("metrics",scores), ("verdict", verdict), ("comparison",comparison.reset_index())):
+        for name, table in (("daily",daily), ("metrics",scores), ("against_prior",paired), ("verdict", verdict), ("comparison",comparison.reset_index())):
             save_complete(table, out / f"{name}.csv")
         for name in ("selection", "candidates", "backtracking"):
             tables = [pd.read_csv(out / f"s{seed}/{name}.csv") for seed in seeds]
