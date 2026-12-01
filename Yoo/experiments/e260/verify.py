@@ -16,6 +16,14 @@ def check(root, partial=False):
         ["period", "controller", "plant", "seed", "model"], verify_integrity=True)
     data = pd.read_pickle(root / "e139/main/prefix148/prepared/data.pkl")
     calendar = data["days"]["val"]
+    for prefix in (108, 148):
+        prepared = pd.read_pickle(root / f"e139/main/prefix{prefix}/prepared/data.pkl")
+        val = prepared["days"]["val"]
+        frame = prepared["data"].loc[val[0]:val[-1]]
+        active = frame.groupby(frame.index.normalize()).cumcount() < 95
+        total = frame.loc[active, [f"air{k}" for k in range(1, 6)]].sum(axis=1, skipna=False)
+        # Both calendars use recorded zone fractions on every evaluated transition.
+        assert len(total) == 40 * 95 and total.gt(1).all()
     expected = [(day, member) for day in calendar for member in range(5)]
     first = {}
     rows = []
