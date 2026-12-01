@@ -1,0 +1,20 @@
+{
+  "selected": null,
+  "candidates": {
+    "925": {
+      "water_cells": 8,
+      "mean_air": 47391.8056261101,
+      "joint_seeds": 2
+    },
+    "950": {
+      "water_cells": 8,
+      "mean_air": 47773.73401334256,
+      "joint_seeds": 2
+    },
+    "975": {
+      "water_cells": 8,
+      "mean_air": 48409.86896893946,
+      "joint_seeds": 2
+    }
+  }
+}
