@@ -7,9 +7,6 @@ import sys
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "e257"))
-from delayed import park
-
 METHODS = ("aligned", "uncorrected", "zero", "shifted")
 QUALITY = ("nh", "do")
 
@@ -78,6 +75,9 @@ def estimates(model, initial, exo, base_zone, alt_zone, initial_zone, members, f
 
 
 def run(root, out):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "e257"))
+    from delayed import park
+
     c = park.choices
     prep = root / "e139/main/prefix108/prepared"
     models = {"raw": c.trial.fast.FastDynamics(prep / "surrogate.pkl"),

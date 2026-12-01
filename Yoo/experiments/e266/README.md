@@ -14,7 +14,7 @@ out="$root/e266_response"
 py=/home/jio/fcsrl_src/.venv-skl191/bin/python
 export PYTHONPATH="$root/e113/accel-deps:/home/jio/fcsrl_src/FCSRL"
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_WAIT_POLICY=PASSIVE
-"$py" "$exp/response.py" toy "$root" "$out"
-"$py" "$exp/response.py" run "$root" "$out"
-"$py" "$exp/response.py" report "$root" "$out"
+"$py" "$exp/quality_response.py" toy "$root" "$out"
+"$py" "$exp/quality_response.py" run "$root" "$out"
+"$py" "$exp/quality_response.py" report "$root" "$out"
 ~~~
