@@ -24,10 +24,10 @@ for seed in 10 11 12 13 14; do
     if ! test -s "$out/s$seed/fit.npz"; then
         nice -n 19 "$py" -u "$exp/fit.py" fit "$source_dir" "$paired" "$out" "$seed" >"$out/log/fit_$seed.log" 2>&1
     fi
+    wait_for_input "$paired/s$seed/remaining/direction.npz"
+    nice -n 19 "$py" -u "$exp/fit.py" learn "$source_dir" "$paired" "$out" "$seed" >"$out/log/learn_$seed.log" 2>&1
     wait_for_input "$paired/s$seed/metrics.csv"
-    for stage in learn evaluate; do
-        nice -n 19 "$py" -u "$exp/fit.py" "$stage" "$source_dir" "$paired" "$out" "$seed" >"$out/log/${stage}_$seed.log" 2>&1
-    done
+    nice -n 19 "$py" -u "$exp/fit.py" evaluate "$source_dir" "$paired" "$out" "$seed" >"$out/log/evaluate_$seed.log" 2>&1
     echo "seed $seed evaluated"
 done
 "$py" "$exp/report.py" "$source_dir" "$paired" "$out"
