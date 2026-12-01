@@ -35,8 +35,10 @@ def verify():
     study = SimpleNamespace(agent=SimpleNamespace(act_det=lambda obs: np.zeros((len(obs), 1))),
                             forecast=None)
     episodes = [("day", member) for member in range(5)]
-    with (patch.object(prospective, "PairedBrake", IdentityPair),
-          patch.object(prospective.park, "brake", return_value=lambda obs, action, env: (action, None))):
+    def identity_brakes(model):
+        return IdentityPair(model), lambda obs, action, env: (action, None)
+
+    with patch.object(prospective, "brakes", identity_brakes):
         for gap, bias in ((.01, 0.), (.01, .25), (.10, .25)):
             baseline = 4.-gap
             sample = dict(state=np.tile([baseline, 1., 1., 1., 1.], (5, 1)), exo=np.ones((5, 9)),

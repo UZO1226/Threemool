@@ -11,8 +11,9 @@ import torch
 EXPERIMENTS = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(EXPERIMENTS / "e283"))
 from feedback import (AIR_MAX, OBSERVER_SHA, STAGES, WORLDS, HistoricalStudy, WaterBudget,
-                      forecast, observer, park, publish, update_reference, water_cost)
+                      forecast, observer, park, publish, recovery_brake, update_reference, water_cost)
 from memory import PairedBrake
+from three_step_recovery import accelerate_recovery
 
 METHODS = ("paired", "unconditional")
 
@@ -33,6 +34,12 @@ def veto_rule(method, current_allow, movable, cut_excess, hold_excess):
     return can_block & (hold_excess <= cut_excess).all(axis=1) & (hold_excess < cut_excess).any(axis=1)
 
 
+def brakes(model):
+    factual = PairedBrake(model)
+    accelerate_recovery(factual.guard, AIR_MAX)
+    return factual, recovery_brake(model)
+
+
 @torch.no_grad()
 def simulate(study, env, episodes, dyn, method, limit=None):
     obs = env.reset(episodes)
@@ -41,7 +48,7 @@ def simulate(study, env, episodes, dyn, method, limit=None):
     ref_air, ref_zone = env.prev_air.copy(), env.prev_zone.copy()
     budget = WaterBudget(n,"cumulative")
     residual = np.zeros((n,5))
-    factual_guard, ref_guard = PairedBrake(study.forecast), park.brake(study.forecast)
+    factual_guard, ref_guard = brakes(study.forecast)
     names = ("air", "nh4", "max_do", "estimated_nh4", "estimated_do", "reference_air", "allowed",
              "eligible", "extra_hold", "cut_air", "hold_air", "cut_excess", "hold_excess")
     history = {k: [] for k in names}

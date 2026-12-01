@@ -71,7 +71,7 @@ def verify(results):
             return prediction
 
         with (patch.object(prospective, "forecast", original),
-              patch.object(prospective, "PairedBrake", IndependentBrakes)):
+              patch.object(prospective, "brakes", lambda model: (IndependentBrakes(model), park.brake(model)))):
             archived = prospective.simulate(study, plant, episodes, slow, method)
         for k in archived:
             np.testing.assert_array_equal(archived[k], reference[k])
