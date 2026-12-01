@@ -19,7 +19,12 @@ wait_for_input() {
         sleep 15
     done
 }
-for seed in 10 11 12 13 14; do
+seeds=(10 11 12 13 14)
+if test "$#" -ge 5; then
+    case "$5" in 10|11|12|13|14) seeds=("$5");; *) exit 2;; esac
+fi
+for seed in "${seeds[@]}"; do
+    if test -s "$out/s$seed/metrics.csv"; then continue; fi
     wait_for_input "$paired/s$seed/fit.npz"
     if ! test -s "$out/s$seed/fit.npz"; then
         nice -n 19 "$py" -u "$exp/fit.py" fit "$source_dir" "$paired" "$out" "$seed" >"$out/log/fit_$seed.log" 2>&1
@@ -30,4 +35,6 @@ for seed in 10 11 12 13 14; do
     nice -n 19 "$py" -u "$exp/fit.py" evaluate "$source_dir" "$paired" "$out" "$seed" >"$out/log/evaluate_$seed.log" 2>&1
     echo "seed $seed evaluated"
 done
-"$py" "$exp/report.py" "$source_dir" "$paired" "$out"
+if test "${#seeds[@]}" -eq 5; then
+    "$py" "$exp/report.py" "$source_dir" "$paired" "$out"
+fi
