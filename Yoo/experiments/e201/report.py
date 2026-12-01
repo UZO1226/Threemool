@@ -1,4 +1,4 @@
-"""Measure shutter authority, equal-air dominance, and minimum air under two quality caps."""
+"""Compare shielded and unshielded policies under matched air or quality."""
 import argparse
 from pathlib import Path
 import sys
@@ -16,6 +16,7 @@ PAIRS = (("shield_selector", "shield_actor"), ("shield_actor", "actor"),
 
 
 def minimum_air(points, caps):
+    caps = np.asarray(caps, dtype=float)
     result = linprog(points[:, 0] / 1000, A_ub=points[:, 1:].T, b_ub=caps,
                      A_eq=[np.ones(len(points))], b_eq=[1], bounds=(0, None),
                      method="highs", options={"primal_feasibility_tolerance": 1e-10,
