@@ -46,17 +46,19 @@ def verify(results, seeds, experiments=("e281", "e283")):
     directories = {
         "e281": "e281_flow_memory", "e283": "e283_water_feedback",
         "e284": "e284_prospective", "e285": "e285_reference_input",
-        "e286": "e286_paired_profiles",
+        "e286": "e286_paired_profiles", "e287": "e287_daily_profile_costs",
     }
     arms_by_experiment = {
         "e281": ("executed", "nominal"), "e283": ("executed", "cumulative", "last"),
         "e284": ("cumulative", "paired", "unconditional"), "e285": ("estimated", "both", "ammonia"),
         "e286": ("soft_actor", "hard_actor", "soft_raw", "constant"),
+        "e287": ("neutral_short", "neutral_day", "visited_short", "visited_day", "soft_actor"),
     }
     saved_controls = {
         ("e283", "executed"): ("e281", "executed"),
         ("e284", "cumulative"): ("e283", "cumulative"),
         ("e285", "estimated"): ("e283", "cumulative"),
+        ("e287", "soft_actor"): ("e286", "soft_actor"),
     }
     comparisons = 0
     verdicts = 0
@@ -110,7 +112,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("results", type=Path)
     parser.add_argument("--seed", type=int, choices=range(10, 15))
-    parser.add_argument("--experiments", nargs="+", choices=("e281", "e283", "e284", "e285", "e286"),
+    parser.add_argument("--experiments", nargs="+", choices=("e281", "e283", "e284", "e285", "e286", "e287"),
                         default=("e281", "e283"))
     args = parser.parse_args()
     verify(args.results, [args.seed] if args.seed is not None else list(range(10, 15)), args.experiments)

@@ -10,7 +10,11 @@ from profiles import METHODS, PROFILES, STAGES, WORLDS
 from summary import daily, load_file, passed, save_complete, verdict
 
 
-def stage_results(root, seed, stage, world):
+PROFILE_PROJECT = "e286_paired_profiles"
+DEFAULT_SOURCES = {method: PROFILE_PROJECT for method in METHODS}
+
+
+def stage_results(root, seed, stage, world, sources=DEFAULT_SOURCES):
     rel = Path(f"s{seed}")/stage/world
     dev = stage in ("early","late")
     n = 200 if dev else 60
@@ -25,8 +29,8 @@ def stage_results(root, seed, stage, world):
     keep = np.isin(base["day"],dates)
     original = daily(base,dates)
     rows, days = [], []
-    for method in METHODS:
-        a = load_file(root/"e286_paired_profiles"/rel/f"{method}.npz", n)
+    for method, source in sources.items():
+        a = load_file(root/source/rel/f"{method}.npz", n)
         for k in ("day","member"):
             np.testing.assert_array_equal(a[k],base[k])
         ids = a["profile"]
@@ -49,12 +53,12 @@ def stage_results(root, seed, stage, world):
     return rows, days
 
 
-def report(root,seeds,stages,worlds):
+def report(root,seeds,stages,worlds,project=PROFILE_PROJECT,sources=DEFAULT_SOURCES):
     rows, days = [], []
     for seed in seeds:
         for stage in stages:
             for world in worlds:
-                metrics,frames = stage_results(root,seed,stage,world)
+                metrics,frames = stage_results(root,seed,stage,world,sources)
                 rows.extend(metrics)
                 days.extend(frames)
     m = pd.DataFrame(rows)
@@ -62,7 +66,7 @@ def report(root,seeds,stages,worlds):
     if len(stages)<4 or len(worlds)<2:
         print(m.to_csv(index=False), end="")
         return
-    out = root/"e286_paired_profiles"
+    out = root/project
     if len(seeds)==1:
         out = out/f"s{seeds[0]}"
     result = verdict(m)
