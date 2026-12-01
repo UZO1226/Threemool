@@ -4,7 +4,7 @@ import argparse
 import numpy as np
 import pandas as pd
 from feedback_pairs import ARMS
-from shared_schedule import metrics
+from shared_schedule import inputs, metrics, replay
 
 
 def collect(root, world, arm):
@@ -23,9 +23,11 @@ def baselines(root,w,dates):
         ix={(d,m):i for i,(d,m) in enumerate(zip(z["day"],z["member"]))}
         take=[[ix[d,m] for m in range(5)] for d in dates]
         plain=np.stack([z[k][take] for k in ("air","nh4","max_do")],axis=-1)
-    with np.load(root/f"yoo-fcsrl-review-loop/round-0060/review_floor_{w}.npz") as z:
-        np.testing.assert_array_equal(dates,z["day"])
-        with_floor=z["trace"]
+    # Recreate the symmetric reference directly from the same recorded commands.
+    original_dates,env,lower=inputs(root,w)
+    np.testing.assert_array_equal(dates,original_dates)
+    ones=np.ones((len(dates),1,8))
+    with_floor=np.stack([replay(env,dates,m,ones,lower)[:,0] for m in range(5)],axis=1)
     return dict(record=plain,record_floor=with_floor)
 
 
@@ -34,6 +36,8 @@ def run(root):
     rows=[];summary=[];member_rows=[]
     ix=((np.random.default_rng(225).integers(0,34,(5000,5,1))+np.arange(7))%34).reshape(5000,35)[:,:34]
     for w in ("raw","refit"):
+        known_dates=collect(root,w,ARMS[0])["day"][::5]
+        references=baselines(root,w,known_dates)
         for arm in ARMS:
             data=collect(root,w,arm)
             dates=data["day"][::5]
@@ -42,7 +46,8 @@ def run(root):
             np.testing.assert_array_equal(data["member"],np.tile(np.arange(5),34))
             value=metrics(data["trace"].reshape(34,5,95,3))
             freq=(data["scales"][...,0]<1)&(data["scales"][...,1]>1)
-            for ref,history in baselines(root,w,dates).items():
+            np.testing.assert_array_equal(dates,known_dates)
+            for ref,history in references.items():
                 base=metrics(history)
                 delta=value-base
                 saved=100*(1-value[...,0]/base[...,0])
