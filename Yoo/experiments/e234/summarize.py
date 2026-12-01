@@ -3,7 +3,7 @@ from pathlib import Path
 import json
 import numpy as np
 import pandas as pd
-from run import OUT, HERE, base
+from representation_trial import OUT, HERE, base
 
 ARMS = ("ppo", "frozen", "full")
 CONDITIONS = ("train_raw", "dev_raw", "dev_refit")

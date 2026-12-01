@@ -1,5 +1,5 @@
 """Replay the seven three-hour planner choices with tied half-block commands."""
-from run import OUT, base
+from representation_trial import OUT, base
 import joblib
 import numpy as np
 import sys
