@@ -2,7 +2,7 @@
 import argparse
 from pathlib import Path
 import numpy as np
-from common import inputs, rank, BINS, park
+from shared_schedule import inputs, rank, BINS, park
 
 GRID = np.array([.65, .80, .90, 1., 1.10, 1.25])
 
