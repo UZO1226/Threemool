@@ -18,3 +18,4 @@ for phase in historical development; do
     done
 done
 nice -n 19 "$py" -u "$exp/summarize.py" "$r"
+nice -n 19 "$py" -u "$exp/focal.py" "$r"
