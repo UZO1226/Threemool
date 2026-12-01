@@ -107,7 +107,8 @@ def reuse_rollouts(where, sources, coef):
                         dest.hardlink_to(path)
 
 
-def apply(seed, out, stage, sample_out=None, directions=None, method_gradients=None, record_nh4=False):
+def apply(seed, out, stage, sample_out=None, directions=None, method_gradients=None, record_nh4=False,
+          check_nh4_limit=None, additional_sources=()):
     sample_folder = (sample_out or out)/f"s{seed}"
     folder = out/f"s{seed}"
     folder.mkdir(parents=True, exist_ok=True)
@@ -116,7 +117,7 @@ def apply(seed, out, stage, sample_out=None, directions=None, method_gradients=N
         finished = folder/("selection.csv" if stage == "learn" else "metrics.csv")
         if finished.exists():
             return
-        study = HistoricalStudy(seed, out, record_nh4=record_nh4)
+        study = HistoricalStudy(seed, out, record_nh4=record_nh4, record_check_nh4=check_nh4_limit is not None)
         original = study.head
         gains, water = gradients(sample_folder)
         with np.load(sample_folder/"basis.npz") as f:
@@ -127,6 +128,7 @@ def apply(seed, out, stage, sample_out=None, directions=None, method_gradients=N
             selection = pd.read_csv(folder/"selection.csv", float_precision="round_trip").set_index("method")
         methods = directions if directions is not None else actor_directions(gains, water)
         sources = [sample_folder/"full"] if sample_out else []
+        sources.extend(additional_sources)
         for method, (coef, upper) in methods.items():
             if method_gradients is not None:
                 gains, water = method_gradients[method]
@@ -162,12 +164,20 @@ def apply(seed, out, stage, sample_out=None, directions=None, method_gradients=N
                         predicted_gain=gains @ coef, predicted_water=water @ coef, dual_bound=upper)
                 alpha = 0.
                 base = study.score("check", ZERO)
+                if check_nh4_limit is not None:
+                    baseline_nh4 = study.check_nh4(ZERO)
                 for scale in ((1., .5, .25) if coef.any() else ()):
                     delta = study.score("check", [scale, 0., 0.]) - base
                     accepted = (delta[:, 0] < 0).all() and (method == "air_only" or delta[:, 1:].max() <= 1e-7)
-                    for world, d in zip(WORLDS, delta):
-                        attempts.append(dict(seed=seed,method=method,world=world,scale=scale,air=d[0],nh=d[1],
-                                             do=d[2],accepted=accepted))
+                    if check_nh4_limit is not None:
+                        concentration_change = study.check_nh4([scale,0.,0.]) - baseline_nh4
+                        accepted = accepted and (concentration_change <= check_nh4_limit).all()
+                    for idx, (world, d) in enumerate(zip(WORLDS, delta)):
+                        row = dict(seed=seed,method=method,world=world,scale=scale,air=d[0],nh=d[1],
+                                   do=d[2],accepted=accepted)
+                        if check_nh4_limit is not None:
+                            row["mean_nh4_change"] = concentration_change[idx]
+                        attempts.append(row)
                     if accepted:
                         alpha = scale
                         break
@@ -192,8 +202,10 @@ def apply(seed, out, stage, sample_out=None, directions=None, method_gradients=N
                 np.testing.assert_array_equal(study.agent.act_det(obs), actions)
                 study.head.set(ZERO)
         if stage == "learn":
-            save_complete(pd.DataFrame(attempts, columns=["seed","method","world","scale","air","nh","do","accepted"]),
-                          folder/"backtracking.csv")
+            columns = ["seed","method","world","scale","air","nh","do","accepted"]
+            if check_nh4_limit is not None:
+                columns.append("mean_nh4_change")
+            save_complete(pd.DataFrame(attempts, columns=columns), folder/"backtracking.csv")
         save_complete(pd.DataFrame(result), finished)
 
 

@@ -122,8 +122,9 @@ def direction(gain, costs, constrained):
 
 
 class HistoricalStudy:
-    def __init__(self, seed, out, head_type=ActionHead, record_nh4=False):
+    def __init__(self, seed, out, head_type=ActionHead, record_nh4=False, record_check_nh4=False):
         self.record_nh4 = record_nh4
+        self.record_check_nh4 = record_check_nh4
         torch.set_num_threads(1)
         c = park.choices
         c.base.DeviceConfig().select_device(-1)
@@ -155,16 +156,29 @@ class HistoricalStudy:
             WORLDS, [self.prep / "surrogate.pkl", ROOT / "e198/prefix108/surrogate.pkl"])}
         self.envs = {w: c.trial.fast.BatchEnv(self.days, dyn) for w, dyn in self.plants.items()}
 
-    def run(self, stage, theta, world, probe=False):
-        folder = self.out / stage / world
-        folder.mkdir(exist_ok=True, parents=True)
-        vector = np.asarray(theta, dtype=float)
+    def run_path(self, stage, vector, world):
         vector = np.where(vector == 0, 0., vector)
         # Exact hexadecimal coordinates distinguish all visited policy weights, including retries.
-        target = folder / ("_".join(float(x).hex() for x in vector) + ".npz")
+        return self.out / stage / world / ("_".join(float(x).hex() for x in vector) + ".npz")
+
+    def check_nh4(self, theta):
+        means = []
+        for world in WORLDS:
+            with np.load(self.run_path("check", np.asarray(theta), world)) as f:
+                concentrations = f["nh4"]
+                assert concentrations.shape == (60, 95)
+                means.append(concentrations.mean())
+        return np.asarray(means)
+
+    def run(self, stage, theta, world, probe=False):
+        vector = np.asarray(theta, dtype=float)
+        vector = np.where(vector == 0, 0., vector)
+        target = self.run_path(stage, vector, world)
+        target.parent.mkdir(exist_ok=True, parents=True)
         env = self.envs[world]
         episodes = park.choices.old.all_episodes(self.dates[stage], 5)
-        capture = self.record_nh4 and stage in ("early","late") and vector.any() and not probe
+        capture = not probe and ((self.record_check_nh4 and stage == "check")
+                                 or (self.record_nh4 and stage in ("early","late") and vector.any()))
         cached_outcomes = None
         if target.exists() and not probe:
             with np.load(target) as f:

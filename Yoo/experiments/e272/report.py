@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from e264.report import read_scores
 
 
-def verify(rules, scores, roots):
+def verify(rules, scores, roots, check_extra=None):
     for rule in rules.itertuples():
         root = roots[rule.method]
         with np.load(root/"direction.npz") as f:
@@ -25,6 +25,8 @@ def verify(rules, scores, roots):
                 new = read_scores(root,"check",w,[scale,0.,0.])
                 delta = (new-b).mean()
                 ok.append(delta.air < 0 and (rule.method=="air_only" or max(delta.nh,delta.do)<=1e-7))
+                if check_extra is not None:
+                    ok.append(check_extra(rule,root,w,scale))
             if all(ok):
                 expected = scale
                 break
