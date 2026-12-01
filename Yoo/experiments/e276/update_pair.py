@@ -1,5 +1,6 @@
 """Fit a full FCSRL head from paired deterministic continuations with three credit horizons."""
 import argparse
+import fcntl
 from pathlib import Path
 
 import numpy as np
@@ -100,6 +101,13 @@ if __name__=="__main__":
     a=p.parse_args()
     toy()
     if a.stage!="toy":
-        dirs,slopes=prepare(a.seed,a.source,a.out)
-        if a.stage!="fit":
-            apply(a.seed,a.out,a.stage,a.source,dirs,slopes,record_nh4=True,retain_check_nh4=("remaining",))
+        folder=a.out/f"s{a.seed}"
+        folder.mkdir(parents=True,exist_ok=True)
+        with (folder/".paired_stage.lock").open("a") as lock:
+            fcntl.flock(lock,fcntl.LOCK_EX)
+            finished={"learn":"selection.csv","evaluate":"metrics.csv"}.get(a.stage)
+            if finished and (folder/finished).is_file():
+                raise SystemExit(0)
+            dirs,slopes=prepare(a.seed,a.source,a.out)
+            if a.stage!="fit":
+                apply(a.seed,a.out,a.stage,a.source,dirs,slopes,record_nh4=True,retain_check_nh4=("remaining",))
