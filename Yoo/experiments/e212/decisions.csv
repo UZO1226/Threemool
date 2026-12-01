@@ -1,0 +1,9 @@
+prefix,subset,days,family,eligible,near,strict,guard_leads,trend_only_near
+108,all,40,rule,4,0,0,4,0
+108,all,40,trend,4,0,0,4,0
+108,replay,34,rule,5,0,0,5,1
+108,replay,34,trend,5,1,0,3,1
+148,all,40,rule,0,0,0,0,0
+148,all,40,trend,0,0,0,0,0
+148,replay,5,rule,1,0,0,1,0
+148,replay,5,trend,1,0,0,1,0
