@@ -46,8 +46,6 @@ def assess(x, windows):
 def plant():
     df = pd.read_csv(DATA/"Uster/Uster_MonitoringData.csv",encoding="latin1")
     df.index = pd.to_datetime(df.iloc[:,0],format="%d-%m-%Y %H:%M:%S")
-    if requested_days is not None:
-        df=df.loc[df.index.isin(requested_days)]
     assert df.index.is_unique and df.index.to_series().diff().dropna().eq(pd.Timedelta(minutes=20)).all()
     def total(tag, conversion):
         v = df.filter(regex=f"^{tag}_SB")
