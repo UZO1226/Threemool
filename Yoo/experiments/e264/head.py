@@ -122,7 +122,8 @@ def direction(gain, costs, constrained):
 
 
 class HistoricalStudy:
-    def __init__(self, seed, out, head_type=ActionHead, record_nh4=False, record_check_nh4=False):
+    def __init__(self, seed, out, head_type=ActionHead, record_nh4=False, record_check_nh4=False, record_fit_nh4=False):
+        self.record_fit_nh4 = record_fit_nh4
         self.record_nh4 = record_nh4
         self.record_check_nh4 = record_check_nh4
         torch.set_num_threads(1)
@@ -177,7 +178,8 @@ class HistoricalStudy:
         target.parent.mkdir(exist_ok=True, parents=True)
         env = self.envs[world]
         episodes = park.choices.old.all_episodes(self.dates[stage], 5)
-        capture = not probe and ((self.record_check_nh4 and stage == "check")
+        capture = not probe and ((self.record_fit_nh4 and stage == "fit")
+                                 or (self.record_check_nh4 and stage == "check")
                                  or (self.record_nh4 and stage in ("early","late") and vector.any()))
         cached_outcomes = None
         if target.exists() and not probe:
