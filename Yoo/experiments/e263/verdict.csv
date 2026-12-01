@@ -1,0 +1,11 @@
+period,reference_seed,practical,versus_single,joint
+early,10,False,False,False
+early,11,False,False,False
+early,12,False,False,False
+early,13,False,False,False
+early,14,False,False,False
+late,10,False,False,False
+late,11,False,False,False
+late,12,False,False,False
+late,13,False,False,False
+late,14,False,True,False
