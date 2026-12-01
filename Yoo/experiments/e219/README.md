@@ -46,3 +46,5 @@ e174 정책은 188일을 학습했으며 뒤 34일과 전체 40일, 앞 85일이
 e174 체크포인트 24개를 원래 정규화 및 NH4 이력 2개를 포함한 13차원 관측으로 복원했다. 원래 환경에서 200개 에피소드의 첫 4개 명령이 시드마다 기존 기록과 일치했다(절대 오차 1e-7 m³/h 이내). 차단을 끄고 e218 조건부 하한을 적용했다. 주 평가와 별도로 e218 단순 제안+차단을 재실행했다. [e218 귀속 대조](../e218/README.md)
 
 실행 폴더는 `/home/jio/fcsrl_src/results/yoo-fcsrl-review-loop/round-0055`이며 `bash execute.sh`, `bash evaluate.sh`, `bash slow.sh` 순으로 재현할 수 있다. 궤적은 `/home/jio/fcsrl_src/results/e219`에 있다. 개발 자료만 사용했으며 새 학습은 0스텝이다. [사전 설계](REFERENCES_AND_DESIGN.md) [시드별 수치](results.csv) [쌍별 차이](pairs.csv) [공동 판정](joint.csv) [결과 해시](SHA256SUMS)
+
+실측 NH4가 2~4에서 시작해 오랜 시간 하한에 머무는 정책의 수질 오차는 기록 자료에서 식별되지 않았다. 같은 범위에서 시작한 실측 저유량 구간의 최대 길이는 기간별 3~4.5시간이었다. [기록 구간과 정책의 체류 범위](../e220/README.md)

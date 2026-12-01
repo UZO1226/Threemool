@@ -170,3 +170,5 @@ NH4 구간별 기록 유량의 5백분위를 하한으로 두자 뒤 34일에서
 15%는 심사자가 학습 기록의 조회표를 개발 날짜에서 시험한 뒤 제안한 기준이다. e217의 30% 판정도 같이 보고했다. NH4로만 정한 하한을 충족해도 온도, 부하, 직전 공기, 구역 배분까지 비슷한 기록이 있다는 보장은 없다. 동결 Actor 위 차단과 조회표만 비교했다. 학습 표현의 고유 기여와 실제 시설의 절감 및 수질은 확인되지 않았다.
 
 DARROW Kaggle, e139 prefix108 정책 시드 10~14, e139 및 e198 prefix108 GBM, 모델별 5멤버, 95개 15분 구간. 새 학습 0스텝. 환경 보상은 −유량/9000이다. 설계 b2c908794365, 운전 e017a5e8ccab, 집계 9b62d9e599d5. CPU Python 3.11.14, NumPy 1.26.4, scikit-learn 1.9.1, PyTorch 2.14.1+cu130. 원자료는 `/home/jio/fcsrl_src/results/e218`에 있다. `bash /home/jio/fcsrl_src/results/yoo-fcsrl-review-loop/round-0054/execute.sh`, 같은 폴더 `timing.sh`, `evaluate.sh`로 재현한다. [사전 기준](REFERENCES_AND_DESIGN.md) [시드별 수치](results.csv) [시간 배치 대조](timing.csv) [체크섬](SHA256SUMS)
+
+실측 NH4가 2~4에서 시작해 오랜 시간 하한에 머무는 정책의 수질 오차는 기록 자료에서 식별되지 않았다. 같은 범위에서 시작한 실측 저유량 구간의 최대 길이는 기간별 3~4.5시간이었다. [기록 구간과 정책의 체류 범위](../e220/README.md)
