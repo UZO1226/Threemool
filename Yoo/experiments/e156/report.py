@@ -138,6 +138,9 @@ def main(a):
           f"- H3 (평가 v11, ABAC, 반대 방향 어긋남): **{h3}**",
           '- 확인 (학습 정책 세 방법, 구간 세 갈래): ' + '; '.join(f"{h} " + ', '.join(f"{LABEL[m]} {v}" for m, v in zip(R.METHODS, conf[h])) for h in conf),
           f'- 사전 규칙의 처리: {outcome}']
+    from components import component_report
+    S['e186_components'], component_lines = component_report(out, path, E)
+    L.extend(component_lines)
     S['test_evaluated'] = False
     Path(a.md).write_text('\n'.join(L) + '\n')
     Path(a.json).write_text(json.dumps(S, indent=1, ensure_ascii=False) + '\n')
