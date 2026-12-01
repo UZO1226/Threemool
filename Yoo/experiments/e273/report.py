@@ -7,18 +7,38 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from e272.report import verify
+from e272.report import read_scores, verify
 
 
 def load_comparison(seed, source, out, arms):
     old, new = source/f"s{seed}", out/f"s{seed}"
     roots = {"reference": old/"full", **{name: new/name for name in arms}}
-    merged = []
-    for table in ("selection", "metrics"):
-        ref = pd.read_csv(old/f"{table}.csv").query('method=="full"').assign(method="reference")
-        local = pd.read_csv(new/f"{table}.csv")
-        merged.append(pd.concat([ref, local], ignore_index=True))
-    sel, metrics = merged
+    original = pd.read_csv(old/"selection.csv").query('method=="full"').assign(method="reference")
+    assert len(original)==1
+    alpha = original.scale.item()
+    root = roots["reference"]
+    with np.load(root/"direction.npz") as direction, np.load(root/"head.npz") as deployed:
+        np.testing.assert_array_equal(deployed["coordinates"],alpha*direction["coefficient"])
+    # The applied reference head and its four matched rollouts are sufficient even when
+    # another method from the source experiment has yet to finish its evaluation.
+    rows = []
+    for period in ("early","late"):
+        for world in ("raw","refit"):
+            base = read_scores(root,period,world,[0.,0.,0.])
+            changed = read_scores(root,period,world,[alpha,0.,0.])
+            diff = (changed-base).mean()
+            saving = -100*diff.air/base.air.mean()
+            rows.append(dict(seed=seed,method="reference",period=period,world=world,
+                             air=diff.air,nh=diff.nh,do=diff.do,saving_pct=saving,
+                             passed=saving>=.5 and max(diff.nh,diff.do)<=1e-7))
+    ref = pd.DataFrame(rows)
+    if (old/"metrics.csv").exists():
+        recorded = pd.read_csv(old/"metrics.csv").query('method=="full"').assign(method="reference")
+        keys = ["seed","method","period","world"]
+        pd.testing.assert_frame_equal(ref.set_index(keys).sort_index(),recorded.set_index(keys).sort_index(),
+                                      check_exact=False,rtol=0,atol=1e-7)
+    sel = pd.concat([original,pd.read_csv(new/"selection.csv")],ignore_index=True)
+    metrics = pd.concat([ref,pd.read_csv(new/"metrics.csv")],ignore_index=True)
     assert set(sel.method) == set(roots) and len(sel) == len(roots)
     assert len(metrics)==4*len(roots) and set(metrics.method) == set(roots)
     for _, group in metrics.groupby("method"):
