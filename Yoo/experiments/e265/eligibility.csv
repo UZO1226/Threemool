@@ -1,0 +1,13 @@
+scope,predicted,observed,candidates
+both,False,False,22
+both,False,True,3
+both,True,False,2
+both,True,True,3
+raw,False,False,17
+raw,False,True,3
+raw,True,False,4
+raw,True,True,6
+refit,False,False,13
+refit,False,True,8
+refit,True,False,4
+refit,True,True,5

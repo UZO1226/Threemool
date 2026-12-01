@@ -110,7 +110,7 @@ def train(study, earlier):
 
 
 def reports(out, previous):
-    tables, candidates = [], []
+    tables, candidates, selections = [], [], []
     for seed in range(10, 15):
         here, before = out / f"s{seed}", previous / f"s{seed}"
         direct = pd.read_csv(here / "metrics.csv")
@@ -118,7 +118,9 @@ def reports(out, previous):
         comparison = direct.merge(gradient, on=["seed", "period", "world"], suffixes=("_direct", "_gradient"),
                                   validate="one_to_one")
         assert len(comparison) == 4
-        d = pd.read_csv(here / "weights.csv", float_precision="round_trip")[COORDS].iloc[0]
+        direct_weights = pd.read_csv(here / "weights.csv", float_precision="round_trip")
+        selections.append(direct_weights.assign(seed=seed))
+        d = direct_weights[COORDS].iloc[0]
         grad = pd.read_csv(before / "weights.csv", float_precision="round_trip")
         same = np.array_equal(d, grad.query("method == 'separate'")[COORDS].iloc[0])
         if same:
@@ -130,6 +132,7 @@ def reports(out, previous):
     v = table.groupby("seed")[["passed_direct", "passed_gradient"]].all()
     v["direct_only"] = v.passed_direct & ~v.passed_gradient
     v["gradient_only"] = ~v.passed_direct & v.passed_gradient
+    save_complete(pd.concat(selections, ignore_index=True), out / "weights.csv")
     save_complete(table, out / "comparison.csv")
     save_complete(v.reset_index(), out / "verdict.csv")
     save_complete(pd.concat(candidates, ignore_index=True), out / "candidates.csv")
