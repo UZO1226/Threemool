@@ -47,14 +47,24 @@ def path_for(study,world,day):
 
 
 def simulate(study,world,dates,original,probe):
-    # Keep the archived 60-episode matrix dimensions for the actor and plant computations.
-    pad=[d for d in study.dates["fit"] if d not in dates][:12-len(dates)]
-    batch=sorted(list(dates)+pad)
-    assert len(batch)==len(set(batch))==12
+    # Each week must retain its original matrix rows, including the member order within the week.
+    base_days=list(study.dates["fit"])
+    batch=base_days.copy()
+    for day in dates:
+        week=(pd.Timestamp(str(day))-pd.Timestamp(str(base_days[0]))).days//7
+        assert 0<=week<12 and batch[week]==base_days[week]
+        batch[week]=day
+    assert batch==sorted(batch) and len(set(batch))==12
     study.dates["calendar_train"]=batch
     episodes=park.choices.old.all_episodes(batch,5)
     env=study.envs[world]
     base=evaluate(study,env,episodes,"neutral",None)
+    for week,day in enumerate(batch):
+        if day==base_days[week]:
+            old=date_row(original,day)
+            ix=np.flatnonzero(base["day"]==day)
+            np.testing.assert_array_equal(base["member"][ix],old["member"])
+            np.testing.assert_allclose(.25*base["air"][ix].sum(axis=1),old["volume"],rtol=0,atol=1e-9)
     new=collect(study,"calendar_train",world,base)
     if probe:
         code=11
@@ -70,10 +80,12 @@ def simulate(study,world,dates,original,probe):
                     np.testing.assert_allclose(row[key],old[key],atol=1e-9,rtol=0)
                 else:
                     np.testing.assert_array_equal(row[key],old[key])
-        if day in dates:
+    # Publish only after all reference days and the optional physical replay have passed.
+    if not probe:
+        for day in dates:
             dest=path_for(study,world,day)
             dest.parent.mkdir(parents=True,exist_ok=True)
-            publish(dest,**row)
+            publish(dest,**date_row(new,day),weekly_batch=np.asarray(batch))
 
 
 def prepare(study,world,dates,original):
@@ -82,11 +94,34 @@ def prepare(study,world,dates,original):
         if not dest.is_file():
             dest.parent.mkdir(parents=True,exist_ok=True)
             publish(dest,**date_row(original,day))
-    missing=[d for d in dates if not path_for(study,world,d).is_file()]
-    for i in range(0,len(missing),12):
-        chunk=missing[i:i+12]
-        simulate(study,world,chunk,original,False)
-        print(study.seed,world,"additional training dates",len(chunk),chunk[0],chunk[-1],flush=True)
+    groups=partitions(pd.read_pickle(study.prep/"data.pkl")["days"]["train"])
+    base=groups["weekday_0"]
+    rotated=groups["rotated_0"]
+    grid=groups["all_84"].reshape(12,7)
+    # Fix the context of every additional date even after a partial run or when starting all offsets first.
+    batches=[list(rotated)]
+    remaining=[[day for day in week if day not in (old,first)]
+               for week,old,first in zip(grid,base,rotated)]
+    for i in range(max(map(len,remaining))):
+        batches.append([week[i] if i<len(week) else old for week,old in zip(remaining,base)])
+    required=set(dates)-set(base)
+    for batch in batches:
+        chunk=[day for day,old in zip(batch,base) if day!=old]
+        if not required.intersection(chunk):
+            continue
+        cached=True
+        for day in chunk:
+            dest=path_for(study,world,day)
+            if not dest.is_file():
+                cached=False
+                break
+            with np.load(dest) as f:
+                if "weekly_batch" not in f or not np.array_equal(f["weekly_batch"],batch):
+                    cached=False
+                    break
+        if not cached:
+            simulate(study,world,chunk,original,False)
+            print(study.seed,world,"additional training dates",len(chunk),chunk[0],chunk[-1],flush=True)
 
 
 def model_for(study,dates,sd):
@@ -96,6 +131,8 @@ def model_for(study,dates,sd):
         for day in dates:
             with np.load(path_for(study,w,day)) as f:
                 assert f["day"].item()==day
+                if day not in study.dates["fit"]:
+                    assert day in f["weekly_batch"]
                 np.testing.assert_array_equal(f["member"],np.arange(5))
                 xs.append(f["obs"])
                 cs.append(f["outcomes"].mean(axis=0))
