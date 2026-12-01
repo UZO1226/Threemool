@@ -53,6 +53,28 @@ def check_optimum(gain, costs, theta):
     np.testing.assert_allclose(observed[-1], optimum, atol=1e-7, rtol=0)
 
 
+def check_backtracking(folder, method, initial, adopted):
+    initial = np.asarray(initial)
+    expected = np.zeros(3)
+    attempted = []
+    base = {world: read_scores(folder, "check", world, np.zeros(3)) for world in ("raw", "refit")}
+    for scale in ((1., .5, .25) if initial.any() else ()):
+        difference = {world: (read_scores(folder, "check", world, scale * initial) - days).mean()
+                      for world, days in base.items()}
+        passed = all(d.air < 0 and (method == "air_only" or max(d.nh, d.do) <= 1e-7)
+                     for d in difference.values())
+        attempted.extend((scale, world, *values, passed) for world, values in difference.items())
+        if passed:
+            expected = scale * initial
+            break
+    np.testing.assert_array_equal(adopted, expected)
+    log = pd.read_csv(folder / "backtracking.csv").query("method == @method").reset_index(drop=True)
+    assert len(log) == len(attempted)
+    for row, (scale, world, air, nh, do, accepted) in zip(log.itertuples(), attempted):
+        assert row.scale == scale and row.world == world and row.accepted == accepted
+        np.testing.assert_allclose([row.air, row.nh, row.do], [air, nh, do], rtol=0, atol=1e-7)
+
+
 def report(out):
     tables, selections = [], []
     for seed in range(10, 15):
@@ -61,7 +83,7 @@ def report(out):
         with np.load(folder / "fit.npz") as f:
             assert max(f["fit_days"]) < min(f["check_days"])
             jac = f["jac"]
-            gain = -100 * jac[:, 0] / f["base"][:, 0, None]
+            training_gains = -100 * jac[:, 0] / f["base"][:, 0, None]
             for j, world in enumerate(("raw", "refit")):
                 for k, axis in enumerate(np.eye(3)):
                     plus = read_scores(folder, "fit", world, axis)
@@ -73,19 +95,15 @@ def report(out):
             initial = [getattr(row, "initial_" + key) for key in COORDS]
             assert sum(abs(v) for v in theta) <= 1 + 1e-9
             costs = jac[:, 1:].reshape(4, 3) if row.method == "separate" else np.empty((0, 3))
-            check_optimum(gain, costs, initial)
-            for period in ("check", "early", "late"):
+            check_optimum(training_gains, costs, initial)
+            check_backtracking(folder, row.method, initial, theta)
+            for period in ("early", "late"):
                 for world in ("raw", "refit"):
                     base = read_scores(folder, period, world, np.zeros(3))
                     new = read_scores(folder, period, world, theta)
                     pd.testing.assert_index_equal(base.index, new.index)
                     delta = (new - base).mean()
                     gain = -100 * delta.air / base.air.mean()
-                    if period == "check":
-                        if np.any(theta):
-                            assert gain > 0
-                            assert row.method == "air_only" or max(delta.nh, delta.do) <= 1e-7
-                        continue
                     actual = metrics.loc[(metrics.period == period) & (metrics.world == world)
                                          & (metrics.method == row.method)]
                     assert len(actual) == 1
