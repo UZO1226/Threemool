@@ -1,0 +1,7 @@
+candidate,reference,prefix,both_models_comparable,both_models_pass,observed_failure,upper_possible,verdict
+high_cut,actor,108,0,0,0,5,insufficient
+high_cut,actor,148,0,0,0,5,insufficient
+high_cut,selector,108,0,0,0,5,insufficient
+high_cut,selector,148,0,0,0,5,insufficient
+selector,actor,108,0,0,0,5,insufficient
+selector,actor,148,0,0,0,5,insufficient
