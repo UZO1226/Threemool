@@ -1,0 +1,5 @@
+method,fit,check,all_periods,joint_seeds
+any_week,0,3,0,
+any_week_sensor,0,2,0,
+nominal,0,3,0,
+recent_week,0,3,0,
