@@ -1,0 +1,16 @@
+cohort,seed,half
+frozen12,10,False
+frozen12,11,False
+frozen12,12,False
+frozen12,13,False
+frozen12,14,False
+frozen83,10,False
+frozen83,11,False
+frozen83,12,True
+frozen83,13,False
+frozen83,14,False
+historical12,10,False
+historical12,11,False
+historical12,12,True
+historical12,13,False
+historical12,14,False
