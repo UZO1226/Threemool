@@ -12,8 +12,9 @@ import sys
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'e86'))
 from run_e86 import BLOCK_NOTE, ci, daily, load_log, run_chunks, three  # noqa: E402
-from run_e38 import BASE_PPO, COMBOS, key, load  # noqa: E402
-from train_darrow import agent_act  # noqa: E402
+sys.path.insert(0, str(HERE.parent / 'e43'))
+from run_e38 import BASE_PPO, COMBOS, key  # noqa: E402
+from run_e43 import ppo_default  # noqa: E402
 
 SEEDS = range(5)
 
@@ -24,8 +25,7 @@ def jobs(which):
 
 def maker(runs):
     def make(env, dyn, n):
-        g = load(runs, 'ppo', int(n[3:]))
-        return (lambda obs: agent_act(g, obs)), None
+        return ppo_default(runs, int(n[3:])), None
     return make
 
 
