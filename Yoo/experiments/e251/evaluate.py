@@ -7,7 +7,13 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import linprog
 
-from train import HERE, OUT, base, new, p, rules, tag
+# Earlier experiments import their own module named train.
+import importlib.util
+from pathlib import Path
+spec = importlib.util.spec_from_file_location("e251_categorical", Path(__file__).with_name("train.py"))
+trial = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(trial)
+HERE, OUT, base, new, p, rules, tag = trial.HERE, trial.OUT, trial.base, trial.new, trial.p, trial.rules, trial.tag
 
 
 def training_bank():
