@@ -29,6 +29,11 @@ def probe():
     ids,score,num,total=bound(cost,np.ones((2,2))*100,np.array([True,True]))
     np.testing.assert_array_equal(ids,[1,0])
     assert score==1.5 and num==1 and total==4
+    trade = np.zeros_like(cost)
+    trade[0,:,1,0], trade[1,:,1,0] = [4., -2.], [1., 5.]
+    schedule, gain, feasible, alternatives = bound(trade, np.full((2,2),100.), np.ones(2,bool))
+    np.testing.assert_array_equal(schedule, [1,1])
+    assert (gain,feasible,alternatives) == (1.,4,4)
     cost[:,:,:,1]=1
     assert bound(cost,np.ones((2,2)),np.ones(2,bool))[0] is None
     assert bound(np.zeros_like(cost),np.ones((2,2)),np.zeros(2,bool))[1:]==(0,1,1)

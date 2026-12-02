@@ -67,6 +67,21 @@ def report(root, stages):
             effects = np.stack(arrays)
             effects[...,0] *= -1
             witness, score, possible, total = bound(effects,np.stack(bases),eligible)
+            metrics = pd.read_csv(root/PROJECT/f"s{seed}"/f"metrics_{stage}.csv")
+            for method, group in metrics.groupby("method"):
+                assert len(group) == 2 and set(group.world) == set(WORLDS)
+                with np.load(root/PROJECT/f"s{seed}"/stage/WORLDS[0]/(method+".npz")) as trace:
+                    used = trace["code"][::5][window]
+                assert ((used == now) | (used == wait)).all()
+                selections = ((used != now) & eligible).astype(int)
+                measured = effects[:,np.arange(len(now)),selections]
+                actual_pct = 100 * measured[...,0].sum(axis=1) / np.stack(bases).sum(axis=1)
+                reported = group.set_index("world").loc[list(WORLDS)]
+                np.testing.assert_allclose(actual_pct, reported.saving_pct, atol=1e-8, rtol=0)
+                np.testing.assert_allclose(measured[...,1:].mean(axis=1), reported[["nh","do","mean_nh4"]],
+                                           atol=1e-9, rtol=0)
+                if (measured[...,1:].mean(axis=1) <= [0.,0.,.05]).all():
+                    assert possible > 0 and actual_pct.min() <= score + 1e-9
             passed = score >= .5 if stage in ("early","late") else score > 0.
             rows.append(dict(seed=seed,stage=stage,days=len(now),movable=int(eligible.sum()),combinations=total,
                              water_feasible=possible,best_common_pct=score if possible else np.nan,passed=passed))
