@@ -3,7 +3,7 @@ from math import comb
 import numpy as np
 import pandas as pd
 
-from trial import HERE, ROOT, STEPS, base
+from input_trial import HERE, ROOT, STEPS, base
 
 
 def main():
