@@ -1,0 +1,6 @@
+method,fit,check,all_periods,joint_seeds
+decision_fcsrl,1,2,1,12
+decision_sensor,1,2,1,12
+nearest_sensor,0,2,0,
+prediction_fcsrl,0,2,0,
+uniform_history,0,1,0,
