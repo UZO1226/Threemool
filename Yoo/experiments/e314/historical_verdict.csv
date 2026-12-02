@@ -1,0 +1,5 @@
+method,fit,check,all_periods,joint_seeds
+all_days,1,1,1,10
+cumulative,1,1,0,
+representative,1,2,0,
+same_clock,1,1,0,
