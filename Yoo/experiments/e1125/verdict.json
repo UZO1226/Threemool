@@ -1,0 +1,13 @@
+{
+  "eligible": [
+    1.0,
+    1.5
+  ],
+  "shallow_favored": [],
+  "concentrated_favored": [
+    1.0,
+    1.5
+  ],
+  "shallow_candidate": false,
+  "concentrated_candidate": true
+}
