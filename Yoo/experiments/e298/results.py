@@ -9,21 +9,21 @@ from run_days import METHODS, PROJECT, STAGES, WORLDS, save_complete
 from verify_physical import physical
 
 
-def summarize(root, stages):
+def summarize(root, stages, *, project=PROJECT, methods=METHODS):
     rows = []
     for stage in stages:
         for seed in range(10,15):
             prefix = Path(f"s{seed}")
-            table = pd.read_csv(root/PROJECT/prefix/f"metrics_{stage}.csv")
+            table = pd.read_csv(root/project/prefix/f"metrics_{stage}.csv")
             actual = table.set_index(["method","world"],verify_integrity=True).sort_index()
-            expected = pd.MultiIndex.from_product([sorted(METHODS), sorted(WORLDS)],names=actual.index.names)
+            expected = pd.MultiIndex.from_product([sorted(methods), sorted(WORLDS)],names=actual.index.names)
             pd.testing.assert_index_equal(actual.index,expected)
             assert (table.seed==seed).all() and (table.stage==stage).all()
             for world in WORLDS:
                 cell = prefix/stage/world
                 days,base = physical(root/"e281_flow_memory"/cell/"baseline.npz",stage)
-                for method in METHODS:
-                    other,operated = physical(root/PROJECT/cell/f"{method}.npz",stage)
+                for method in methods:
+                    other,operated = physical(root/project/cell/f"{method}.npz",stage)
                     pd.testing.assert_index_equal(days,other)
                     change = operated-base
                     saving = 100*(1-operated[0]/base[0])

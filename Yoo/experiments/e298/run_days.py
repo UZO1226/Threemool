@@ -16,23 +16,23 @@ from scenario_inputs import opening_observation
 PROJECT = "e298_decision_weights"
 
 
-def historical_gate(root):
+def historical_gate(root, project=PROJECT, primary_method="decision_fcsrl"):
     cells = []
     for seed in range(10,15):
         for stage in ("fit","check"):
-            path = root/PROJECT/f"s{seed}"/f"metrics_{stage}.csv"
+            path = root/project/f"s{seed}"/f"metrics_{stage}.csv"
             frame = pd.read_csv(path)
-            primary = frame[frame.method=="decision_fcsrl"].set_index("world",verify_integrity=True)
+            primary = frame[frame.method==primary_method].set_index("world",verify_integrity=True)
             np.testing.assert_array_equal(sorted(primary.index),sorted(WORLDS))
             assert (primary.seed==seed).all() and (primary.stage==stage).all()
             cells.append((seed,primary.strong.all()))
     return sum(all(passed for s,passed in cells if s==seed) for seed in range(10,15))>=4
 
 
-def run(root, seed, stage):
-    if stage in ("early","late") and not historical_gate(root):
+def run(root, seed, stage, *, project=PROJECT, methods=METHODS, planner=plans):
+    if stage in ("early","late") and not historical_gate(root, project, methods[0]):
         raise ValueError("fewer than four seeds passed both registered historical periods")
-    study = HistoricalStudy(seed,root/PROJECT)
+    study = HistoricalStudy(seed,root/project)
     with (study.out/".run.lock").open("a") as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
         with np.load(root/"e292_calendar_coverage"/f"s{seed}"/"model_all_84.npz") as archive:
@@ -41,7 +41,7 @@ def run(root, seed, stage):
         dates = np.asarray(study.dates[stage])
         openings = np.stack([opening_observation(study.days[d]) for d in dates])
         query = morning_features(study.agent,openings)
-        committed = plans(training,features,dates,query,stage)
+        committed = planner(training,features,dates,query,stage)
         target = study.out/f"plans_{stage}.npz"
         if not target.exists():
             publish(target,**committed)
@@ -50,7 +50,7 @@ def run(root, seed, stage):
             for key in committed:
                 np.testing.assert_array_equal(committed[key],saved[key])
         for world in WORLDS:
-            for method in METHODS:
+            for method in methods:
                 physical_run(study,stage,world,method,None,np.repeat(committed[method],5))
 
         tables = read_tables(root,seed,stage,False)
@@ -58,7 +58,7 @@ def run(root, seed, stage):
         for world,table in zip(WORLDS,tables):
             base = baseline(root,seed,stage,world)
             choices = options(table["delta"])
-            for method in METHODS:
+            for method in methods:
                 with np.load(study.out/stage/world/f"{method}.npz") as trace:
                     codes = check_path(trace,table,base,choices)
                     np.testing.assert_array_equal(trace["day"],np.repeat(dates,5))
@@ -66,7 +66,7 @@ def run(root, seed, stage):
                     np.testing.assert_array_equal(trace["initial"],np.repeat(openings,5,axis=0))
                     np.testing.assert_array_equal(trace["code"],codes)
                     np.testing.assert_array_equal(codes,np.repeat(committed[method],5))
-            metrics,_ = stage_results(root,seed,stage,world,dict.fromkeys(METHODS,PROJECT))
+            metrics,_ = stage_results(root,seed,stage,world,dict.fromkeys(methods,project))
             rows.extend(metrics)
         frame = pd.DataFrame(rows)
         save_complete(frame,study.out/f"metrics_{stage}.csv")
