@@ -55,13 +55,13 @@ def verify(root, seed):
                     np.testing.assert_array_equal(center, np.zeros(6))
                     np.testing.assert_array_equal(scale, np.ones(6))
                 active = (days==day) & np.isfinite(cell.inputs[:,0])
-                if row.first == "constant":
+                if row["first"] == "constant":
                     idx[active] = row.left
                     continue
-                first = stable.FEATURES.index(row.first)
+                first = stable.FEATURES.index(row["first"])
                 x = cell.inputs[active,first]
-                if row.second:
-                    second = stable.FEATURES.index(row.second)
+                if row["second"]:
+                    second = stable.FEATURES.index(row["second"])
                     x = (x-center[first])/scale[first] + row.sign*(cell.inputs[active,second]-center[second])/scale[second]
                 idx[active] = np.where(x <= row.threshold,row.left,row.right)
             outcomes, traces = {}, {}
