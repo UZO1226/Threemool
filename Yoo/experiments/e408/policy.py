@@ -34,20 +34,27 @@ def selected_front():
     return next(front for front in ("off","both","raise") if count[front]>=4)
 
 
-def load(root,seed,stage,world,front):
-    day,member,code,neutral,options=stages.load_choices(root,seed,stage,world)
-    paths=options[front]
+def signals(path,code):
     ix=np.flatnonzero(code)
     start=6*((code[ix]-1)//3)+12
     x={}
     for method,end in (("before",start-1),("response",start+1)):
-        past=paths[0,ix,end-2,1:].astype(np.float32).astype(float)
-        now=paths[0,ix,end,1:].astype(np.float32).astype(float)
-        air=.25*(paths[0,ix,end-1,0]+paths[0,ix,end,0])
-        x[method]=np.zeros((len(day),3))
+        past=path[ix,end-2,1:].astype(np.float32).astype(float)
+        now=path[ix,end,1:].astype(np.float32).astype(float)
+        air=.25*(path[ix,end-1,0]+path[ix,end,0])
+        x[method]=np.zeros((len(code),3))
         x[method][ix]=np.column_stack((now-past,air))
-        for path in paths[1:]:
-            np.testing.assert_array_equal(path[ix,end],paths[0,ix,end])
+    return x
+
+
+def load(root,seed,stage,world,front):
+    day,member,code,neutral,options=stages.load_choices(root,seed,stage,world)
+    paths=options[front]
+    x=signals(paths[0],code)
+    for path in paths[1:]:
+        other=signals(path,code)
+        for key in x:
+            np.testing.assert_array_equal(x[key],other[key])
     return Case(day,member,code,x,paths,neutral)
 
 
