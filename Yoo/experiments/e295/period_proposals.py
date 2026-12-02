@@ -10,15 +10,18 @@ from scipy.optimize import Bounds, LinearConstraint, milp
 from proposed_schedules import LIMIT, PROJECT, SOURCES, STAGES, WORLDS, by_date, read_tables, save_complete
 
 
-def optimize(cost, volume, allowed):
+def optimize(cost, volume, allowed, *, allow_forced=False):
     # One binary variable per distinct offered schedule on each day, and a shared gain in percent.
-    assert allowed[:,0].all() and (volume > 0).all()
+    assert allowed.any(axis=1).all() and (volume > 0).all()
+    if not allow_forced:
+        assert allowed[:,0].all()
     idx, code = np.nonzero(allowed)
     n = allowed.shape[0]
     choices = len(code)
     sets = np.zeros((n, choices+1))
     sets[idx, np.arange(choices)] = 1
-    bounds = Bounds(np.zeros(choices+1), np.r_[np.ones(choices), np.inf])
+    lower_gain = -np.inf if allow_forced else 0.
+    bounds = Bounds(np.r_[np.zeros(choices), lower_gain], np.r_[np.ones(choices), np.inf])
     limits = []
     upper = []
     for w in range(len(WORLDS)):
@@ -32,6 +35,8 @@ def optimize(cost, volume, allowed):
     result = milp(objective, integrality=np.r_[np.ones(choices),0], bounds=bounds,
                   constraints=[LinearConstraint(sets,1.,1.), LinearConstraint(limits,-np.inf,upper)],
                   options={"mip_rel_gap":0.})
+    if allow_forced and result.status == 2:
+        return None
     if not result.success or result.status != 0:
         raise RuntimeError(result.message)
     x = result.x[:-1]
