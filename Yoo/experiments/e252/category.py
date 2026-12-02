@@ -3,7 +3,15 @@ import sys
 import joblib
 import numpy as np
 import pandas as pd
-from evaluate import DRAWS, CONDITIONS, OUT, HERE, rules, base, p, reference
+from pathlib import Path
+import importlib.util
+
+# Legacy DARROW components also import a module named evaluate.
+spec = importlib.util.spec_from_file_location('e252_evaluation', Path(__file__).with_name('evaluate.py'))
+evaluation = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(evaluation)
+DRAWS, CONDITIONS, OUT, HERE = evaluation.DRAWS, evaluation.CONDITIONS, evaluation.OUT, evaluation.HERE
+rules, base, p, reference = evaluation.rules, evaluation.base, evaluation.p, evaluation.reference
 
 PROB = np.stack([np.load(base.ROOT/f'e251/seed{s}/complete.npz')['probability'][-3:]
                  for s in range(16)]).astype('float64')
