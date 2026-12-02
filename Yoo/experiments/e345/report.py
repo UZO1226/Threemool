@@ -6,6 +6,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from check_tracking import run as tracking_report
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent/"e330"))
 from verify_bound import physical
@@ -75,6 +77,7 @@ def report(root):
     print(seeds.groupby(["arm","seed"]).all().groupby("arm").sum())
     summary=physical_ops.groupby("arm").sum(numeric_only=True)
     print((summary.block_abs_error_sum/summary.blocks).rename("mean_abs_block_error_m3"))
+    tracking_report(root)
 
 
 if __name__=="__main__":

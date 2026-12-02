@@ -6,6 +6,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from phase_air import run as phase_report
+
 HERE=Path(__file__).resolve().parent
 spec=importlib.util.spec_from_file_location("pulse_halves_report",HERE.parent/"e344/report.py")
 halves=importlib.util.module_from_spec(spec)
@@ -72,6 +74,7 @@ def report(root):
     total=paired.query("horizon=='total' and effect=='interaction'")
     print(total[["air_live","air_fixed","nh_live","nh_fixed"]].describe().loc[["min","50%","max"]])
     print(total.query("stage=='fit' and ((seed==10 and world=='refit') or (seed==14 and world=='raw'))").to_string(index=False))
+    phase_report(root)
 
 
 if __name__=="__main__":
