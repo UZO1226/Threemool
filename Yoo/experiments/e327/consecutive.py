@@ -131,6 +131,9 @@ def report(root):
                     np.testing.assert_array_equal(data["code2"], int(name[1])*two)
                     for k in ("member", "day"):
                         np.testing.assert_array_equal(data[k], full[k])
+                for name, data in arms.items():
+                    # The bridge is identical before the next day can issue any order.
+                    np.testing.assert_array_equal(data["values"][:, :96], arms[name[0]+"0"]["values"][:, :96])
                 for mask, names in ((one == 0, ("11","01","10","00")), (two == 0, ("11","10","01","00"))):
                     for x, y in zip(names[::2], names[1::2]):
                         np.testing.assert_array_equal(arms[x]["values"][mask], arms[y]["values"][mask])
@@ -158,8 +161,22 @@ def report(root):
     save_complete(frame, out / "physical.csv")
     save_complete(pd.concat(choices, ignore_index=True), out / "daily.csv")
     paired = frame[frame.arm.isin(["11","additive"])].pivot(index=["seed","stage","world"],columns="arm",values="positive")
+    columns = ["seed", "stage", "world"]
+    actual = frame[frame.arm=="11"].set_index(columns)
+    additive = frame[frame.arm=="additive"].set_index(columns)
+    comparison = pd.DataFrame(index=actual.index)
+    for name, limits in (("actual", actual), ("additive", additive)):
+        comparison[name] = limits.positive.astype(bool)
+        comparison[name+"_air"] = limits.saving_pct > 0
+        comparison[name+"_nh"] = limits.nh <= 0
+        comparison[name+"_do"] = limits["do"] <= 0
+        comparison[name+"_mean_nh4"] = limits.mean_nh4 <= .05
+    comparison["flipped"] = comparison.actual != comparison.additive
+    save_complete(comparison.reset_index(), out / "paired.csv")
+    by_seed = paired.groupby("seed").all()
+    save_complete(by_seed.reset_index(), out / "by_seed.csv")
     print(paired.value_counts().to_string())
-    print(paired.groupby("seed").all().sum().to_string())
+    print(by_seed.sum().to_string())
 
 
 if __name__ == "__main__":
