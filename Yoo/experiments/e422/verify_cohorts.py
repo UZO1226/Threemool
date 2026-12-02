@@ -8,9 +8,10 @@ import sys
 import numpy as np
 import pandas as pd
 
-import evaluate
-
 HERE = Path(__file__).resolve().parent
+spec = importlib.util.spec_from_file_location("expanded_cost_policy", HERE / "evaluate.py")
+evaluate = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(evaluate)
 sys.path.insert(0, str(HERE.parent / "e421"))
 import veto
 
