@@ -44,6 +44,7 @@ def bank(cond,draw):
     for t in range(95):
         if t<84 and t%12==0:
             cat=np.where(env.state[:,0]<=.3,0,1 if t==0 else 2)
+            np.testing.assert_array_equal(cat,encode(env.obs(),t==0).argmax(1))
             action=tables[np.arange(len(cat)),cat]
         scale=T.p.LEVELS[action,int(t%12>=6)]+common[:,t//12] if t<84 else 1.
         trace.append(T.p.advance(env,model,scale,floor)[1])
