@@ -7,14 +7,15 @@ import pandas as pd
 COLUMNS = ("air", "nh", "do", "mean_nh4")
 
 
-def daily(path):
+def daily(path, *, baseline=False):
     with np.load(path) as r:
         dates = np.unique(r["day"])
         n = len(dates)
         np.testing.assert_array_equal(r["day"], np.repeat(dates, 5))
         np.testing.assert_array_equal(r["member"], np.tile(np.arange(5), n))
-        codes = r["code"][::5]
-        np.testing.assert_array_equal(r["code"], np.repeat(codes, 5))
+        codes = np.zeros(n, dtype=int) if baseline else r["code"][::5]
+        if not baseline:
+            np.testing.assert_array_equal(r["code"], np.repeat(codes, 5))
         air, nh, oxygen = [r[k].reshape(n, 5, 95) for k in ("air","nh4","max_do")]
         return dates, codes, np.column_stack((.25 * air.sum(axis=2).mean(axis=1),
             15 * (nh > 4).sum(axis=2).mean(axis=1), 15 * (oxygen > 2).sum(axis=2).mean(axis=1),

@@ -53,8 +53,12 @@ def load_history(root, seed):
 SIGNALS = {method: method for method in METHODS}
 
 
+def encode_rule(rule):
+    return [rule.fixed, rule.start, rule.high, rule.profile, *rule.threshold]
+
+
 def operate(root, stage, seed, *, project=PROJECT, signals=SIGNALS, history_loader=load_history,
-            planner=rules_for_dates):
+            planner=rules_for_dates, encode=encode_rule, controller=FirstCrossing, replay=verify_stream):
     if stage in ("early", "late") and not historical_gate(root, project, next(iter(signals))):
         raise ValueError("historical gate failed")
     study = HistoricalStudy(seed, root / project)
@@ -69,7 +73,7 @@ def operate(root, stage, seed, *, project=PROJECT, signals=SIGNALS, history_load
         assert set(rules) == set(signals)
         locked = {"day": dates, "training_days": history["day"]}
         for method, group in rules.items():
-            locked[method] = np.array([[r.fixed, r.start, r.high, r.profile, *r.threshold] for r in group])
+            locked[method] = np.array([encode(r) for r in group])
         dest = study.out / f"rules_{stage}.npz"
         if not dest.exists():
             publish(dest, **locked)
@@ -84,7 +88,7 @@ def operate(root, stage, seed, *, project=PROJECT, signals=SIGNALS, history_load
             for method in signals:
                 path = cell / (method + ".npz")
                 if not path.exists():
-                    selector = FirstCrossing(rules[method], signals[method])
+                    selector = controller(rules[method], signals[method])
                     trace = evaluate(study, study.envs[world], episodes, method, None, select_profile=selector)
                     publish(path, **trace, readings=np.stack(selector.received, axis=1),
                             code=np.repeat(selector.codes, 5))
@@ -94,7 +98,7 @@ def operate(root, stage, seed, *, project=PROJECT, signals=SIGNALS, history_load
             base = baseline(root, seed, stage, world)
             choices = options(table["delta"])
             for method in signals:
-                expected = verify_stream(rules[method], signals[method], observed)
+                expected = replay(rules[method], signals[method], observed)
                 with np.load(study.out / stage / world / (method + ".npz")) as trace:
                     np.testing.assert_array_equal(trace["readings"], observed)
                     np.testing.assert_array_equal(trace["code"], expected)
@@ -106,7 +110,8 @@ def operate(root, stage, seed, *, project=PROJECT, signals=SIGNALS, history_load
         return frame
 
 
-def main(project=PROJECT, signals=SIGNALS, history_loader=load_history, planner=rules_for_dates, validate=None):
+def main(project=PROJECT, signals=SIGNALS, history_loader=load_history, planner=rules_for_dates, validate=None,
+         **policy_options):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root", type=Path)
     p.add_argument("action", choices=("operate", "historical", "all"))
@@ -117,7 +122,7 @@ def main(project=PROJECT, signals=SIGNALS, history_loader=load_history, planner=
         if args.stage is None or args.seed is None:
             p.error("operate requires stage and seed")
         table = operate(args.root, args.stage, args.seed, project=project, signals=signals,
-                        history_loader=history_loader, planner=planner)
+                        history_loader=history_loader, planner=planner, **policy_options)
         if validate is not None:
             validate(args.root, args.stage, args.seed)
         print(table.to_string(index=False), flush=True)
