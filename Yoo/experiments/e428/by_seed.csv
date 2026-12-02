@@ -1,0 +1,11 @@
+seed,family,fit,check,separate_periods,common_profiles
+10,common,False,False,False,0
+10,separate,False,True,False,0
+11,common,False,False,False,0
+11,separate,False,False,False,0
+12,common,False,True,False,0
+12,separate,False,True,False,0
+13,common,False,True,False,0
+13,separate,False,True,False,0
+14,common,False,True,False,0
+14,separate,False,True,False,0
