@@ -17,7 +17,7 @@ PROJECT = "e399_trained_magnitude"
 CUT = NAMES.index("cut")
 
 
-def training_data(root,seed,days,world,edges):
+def training_data(root,seed,days,world,edges,cutpoint=None):
     labels,active,costs,bases = [],[],[],[]
     for day in days:
         file = Path(f"s{seed}")/world/(day+".npz")
@@ -30,7 +30,11 @@ def training_data(root,seed,days,world,edges):
             actual = obs["response"][:,0]
             neutral = first["authority"][:,0]
             assert np.all(actual[on] <= neutral[on])
-            labels.extend(mag.encode(obs["response"][:,1:],actual<neutral,edges)["magnitude"])
+            state = mag.encode(obs["response"][:,1:],actual<neutral,edges)["magnitude"]
+            if cutpoint is not None:
+                nh4 = old["x"][:,0]+obs["response"][:,1]
+                state += 50*(nh4>cutpoint)
+            labels.extend(state)
             active.extend(on)
             costs.append(obs["cost"][IDS].swapaxes(0,1))
             bases.append(old["cost"][0])
@@ -42,15 +46,15 @@ def training_data(root,seed,days,world,edges):
     return np.array(labels),np.array(active),scaled/len(base),diff,base
 
 
-def train(root,seed,edges):
+def train(root,seed,edges,cutpoint=None):
     with np.load(root/"e324_interleaved_starts"/f"s{seed}"/"rules_check.npz") as f:
         days = f["training_days"][:-1]
         assert len(days)==83 and pd.Timestamp(str(days[-1]))+pd.Timedelta(days=1)<pd.Timestamp(str(min(f["day"])))
-    cells = {w:training_data(root,seed,days,w,edges) for w in pi.WORLDS}
+    cells = {w:training_data(root,seed,days,w,edges,cutpoint) for w in pi.WORLDS}
     states = np.unique(np.concatenate([z[on] for z,on,*_ in cells.values()]))
     group = [np.stack([c[on&(z==i)].sum(0) for i in states]) for z,on,c,_,_ in cells.values()]
     _,optimum,picks = capacity.optimize(np.concatenate(group,axis=2))
-    table = np.full(50,CUT,int)
+    table = np.full(50 if cutpoint is None else 100,CUT,int)
     if picks is not None:
         table[states] = IDS[picks]
     train_scores = []
@@ -65,7 +69,7 @@ def train(root,seed,edges):
     return table,states,optimum
 
 
-def replay(study,world,day,codes,edges,table,labels,expected,paths):
+def replay(study,world,day,codes,edges,table,labels,expected,paths,cutpoint=None):
     start = np.where(codes,6*((codes-1)//3)+12,120)
     pre = np.zeros((len(day),3))
     picks = np.zeros(len(day),int)
@@ -79,6 +83,9 @@ def replay(study,world,day,codes,edges,table,labels,expected,paths):
         if len(rows):
             now = np.column_stack((obs[rows,0],obs[rows,2:5].max(axis=1))).astype(float)
             labels_now = mag.encode(now-pre[rows,:2],log[-1][rows,0]<pre[rows,2],edges)["magnitude"]
+            if cutpoint is not None:
+                np.testing.assert_array_equal((now-pre[rows,:2])[:,0]+pre[rows,0],now[:,0])
+                labels_now += 50*(now[:,0]>cutpoint)
             np.testing.assert_array_equal(labels_now,labels[rows])
             picks[rows] = table[labels_now]
             visits[rows,1] += 1
@@ -92,10 +99,10 @@ def replay(study,world,day,codes,edges,table,labels,expected,paths):
     return trace
 
 
-def run(root,seed):
+def run(root,seed,*,cutpoint=None,project=PROJECT):
     edges,_ = mag.boundaries(root,seed)
-    table,states,opt = train(root,seed,edges)
-    study = pi.HistoricalStudy(seed,root/PROJECT)
+    table,states,opt = train(root,seed,edges,cutpoint)
+    study = pi.HistoricalStudy(seed,root/project)
     rules = [dict(seed=seed,cell=i,seen=i in states,choice=NAMES[a],training_optimum=opt)
              for i,a in enumerate(table)]
     metrics, decisions = [],[]
@@ -103,8 +110,17 @@ def run(root,seed):
         day,member,codes,_ = mag.observed.directions.load(root,seed,"check",world)
         active,labels,_,paths,neutral = mag.read(root,seed,"check",world,edges)
         z = labels["magnitude"]
+        if cutpoint is not None:
+            rows = np.flatnonzero(active)
+            t = 6*((codes[rows]-1)//3)+12
+            z[rows] += 50*(paths[0,rows,t,1].astype(np.float32).astype(float)>cutpoint)
+            with np.load(root/PROJECT/f"s{seed}"/(world+".npz")) as old:
+                old_rules = pd.read_csv(HERE/"rules.csv").query("seed==@seed").sort_values("cell")
+                labels_old = np.array([NAMES.index(a) for a in old_rules.choice])
+                np.testing.assert_array_equal(np.where(active,labels_old[z%50],0),old["action"])
+                assert opt is not None and opt>=old_rules.training_optimum.iloc[0]-1e-7
         picks = np.where(active,table[z],0)
-        trace = replay(study,world,day,codes,edges,table,z,picks,paths)
+        trace = replay(study,world,day,codes,edges,table,z,picks,paths,cutpoint)
         pi.publish(study.out/(world+".npz"),day=day,member=member,code=codes,action=picks,trace=trace)
         decisions.extend(dict(seed=seed,world=world,day=d,member=m,active=on,cell=i,seen=i in states,
                               choice=NAMES[a]) for d,m,on,i,a in zip(day,member,active,z,picks))
@@ -126,10 +142,10 @@ def run(root,seed):
     print(seed,"verified",flush=True)
 
 
-def summarize(root):
+def summarize(root,*,project=PROJECT,out=HERE):
     for name in ("rules","metrics","decisions"):
-        df = pd.concat([pd.read_csv(root/PROJECT/f"s{s}"/(name+".csv")) for s in range(10,15)])
-        df.to_csv(HERE/(name+".csv"),index=False)
+        df = pd.concat([pd.read_csv(root/project/f"s{s}"/(name+".csv")) for s in range(10,15)])
+        df.to_csv(out/(name+".csv"),index=False)
         if name=="metrics":
             fixed = pd.read_csv(HERE.parent/"e392/fixed.csv").query("prefix=='cut' and stage=='check'")
             new = df[df.method.isin(mag.MENU)].merge(fixed,left_on=["seed","world","end","method"],
@@ -137,7 +153,7 @@ def summarize(root):
             assert len(new)==60
             for col in ("saving_pct","safe","half"):
                 np.testing.assert_allclose(new[col+"_x"],new[col+"_y"],atol=1e-8,rtol=0)
-            df.groupby(["method","seed"]).half.all().to_csv(HERE/"by_seed.csv")
+            df.groupby(["method","seed"]).half.all().to_csv(out/"by_seed.csv")
 
 
 if __name__=="__main__":
