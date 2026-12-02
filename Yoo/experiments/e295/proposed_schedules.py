@@ -90,7 +90,7 @@ def evaluate(root, seed, stage):
     return metrics, detail.iloc[keep]
 
 
-def report(root, stage, seeds):
+def report(root, stage, seeds, calendar_output=None):
     folder = root/PROJECT
     seeds = sorted(seeds)
     metrics = pd.concat([pd.read_csv(folder/f"s{s}"/f"proposal_metrics_{stage}.csv") for s in seeds])
@@ -121,7 +121,17 @@ def report(root, stage, seeds):
         rows.append(dict(stage=stage,pool=pool,seed_count=len(seeds),seed_days=len(days),useful_days=int(count.sum()),
                          mean_daily_min_pct=measured.mean_daily_min_pct.mean(),
                          joint_pass=int(passed.sum()),joint_seeds=" ".join(map(str,passed[passed].index))))
-    return pd.DataFrame(rows)
+    summary = pd.DataFrame(rows)
+    if calendar_output is not None:
+        dates = sorted(days.index.get_level_values("day").unique())
+        assert len(dates) == (20 if stage in ("early","late") else 12)
+        grid = pd.MultiIndex.from_product([seeds,dates],names=keys)
+        pd.testing.assert_index_equal(days.index,grid)
+        coverage = (days[by_method]>0).groupby(level="day").sum()
+        np.testing.assert_array_equal(coverage.sum(),summary.set_index("pool").loc[by_method,"useful_days"])
+        assert (coverage.three_proposals <= coverage.all_schedules).all()
+        save_complete(coverage.assign(stage=stage,seed_count=len(seeds)).reset_index(),calendar_output)
+    return summary
 
 
 if __name__ == "__main__":
@@ -135,7 +145,8 @@ if __name__ == "__main__":
         parser.error("duplicate seeds")
     probe()
     if args.report:
-        table = report(args.root, args.stage, args.seeds)
+        calendar = args.root/PROJECT/f"proposal_calendar_{args.stage}.csv" if len(args.seeds)==5 else None
+        table = report(args.root, args.stage, args.seeds, calendar_output=calendar)
         if len(args.seeds) == 5:
             save_complete(table, args.root/PROJECT/f"proposal_summary_{args.stage}.csv")
         print(table.to_string(index=False))
