@@ -1,0 +1,32 @@
+{
+  "all": {
+    "sign_cells": 6,
+    "threshold_cells": 0,
+    "contrast_cells": [
+      6,
+      6
+    ],
+    "direction": true,
+    "policy_candidate": false
+  },
+  "original": {
+    "sign_cells": 6,
+    "threshold_cells": 0,
+    "contrast_cells": [
+      6,
+      6
+    ],
+    "direction": true,
+    "policy_candidate": false
+  },
+  "new": {
+    "sign_cells": 6,
+    "threshold_cells": 0,
+    "contrast_cells": [
+      6,
+      5
+    ],
+    "direction": true,
+    "policy_candidate": false
+  }
+}
