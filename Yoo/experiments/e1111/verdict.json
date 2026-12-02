@@ -1,0 +1,7 @@
+{
+  "eligible_late_daily": 0,
+  "policy_candidate": false,
+  "below_threshold_late": 4,
+  "encoder_gain_cells": 3,
+  "late_degradation": true
+}
