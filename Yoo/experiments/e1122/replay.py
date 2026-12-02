@@ -28,14 +28,14 @@ def periods():
 
 def verify_inputs(daily, dates):
     first = pd.Timestamp(pd.read_csv(ONLINE,sep='\t',usecols=['DATETIME'],nrows=1).iloc[0,0])
-    end = pd.Timestamp(dates[-1])+pd.Timedelta(hours=23,minutes=57)
+    end = pd.Timestamp(str(dates[-1]))+pd.Timedelta(hours=23,minutes=57)
     count = int((end-first)/pd.Timedelta(minutes=15))+1
     frame = pd.read_csv(ONLINE,sep='\t',nrows=count,parse_dates=['DATETIME']).set_index('DATETIME')
     cols=['NH4','NO3','DO_1','DO_2','DO_3']
     zones=[f'Q_air_{i}' for i in range(1,6)]
     for day in dates:
         g=frame.loc[day]
-        idx=pd.date_range(pd.Timestamp(day)+pd.Timedelta(minutes=12),periods=96,freq='15min')
+        idx=pd.date_range(pd.Timestamp(str(day))+pd.Timedelta(minutes=12),periods=96,freq='15min')
         np.testing.assert_array_equal(g.index,idx)
         src=daily.day_data[day]
         for key, names in [('state',cols),('zone',zones)]:
