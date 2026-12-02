@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 from sklearn.linear_model import Ridge
 from sklearn.preprocessing import StandardScaler
-from prepare import HERE, OUT
+from daily_inputs import HERE, OUT
 
 GROUPS = np.repeat(np.arange(1,6), [27,27,27,27,34])
 MODELS = ('constant','raw','frozen','full')
