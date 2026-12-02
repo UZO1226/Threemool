@@ -136,9 +136,9 @@ if __name__ == "__main__":
     a = p.parse_args()
     study = HistoricalStudy(a.seed, a.root/PROJECT)
     model, donors = library(a.root,study)
-    with (study.out/".collection.lock").open("a") as lock:
-        fcntl.flock(lock,fcntl.LOCK_EX)
-        for w in a.worlds:
+    for w in a.worlds:
+        with (study.out/f".collection_{w}.lock").open("a") as lock:
+            fcntl.flock(lock,fcntl.LOCK_EX)
             history(a.root,study,w,model["day"],a.probe)
             if a.probe:
                 print("forecast verified", scenario(a.root,study,w,study.dates["fit"][0],"fit",donors,model,True),flush=True)

@@ -12,6 +12,7 @@ from profile_results import report
 from run_common import read_tables
 from run_stopping import baseline, check_path, options
 from verify_common import choose
+from verify_physical import verify
 
 SOURCES = {m:PARENT if m == "current_start" else PROJECT for m in METHODS}
 
@@ -87,9 +88,18 @@ def operate_stage(root,study,stage,model,donors):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root",type=Path)
-    p.add_argument("seed",type=int,choices=range(10,15))
+    p.add_argument("seed",nargs="?",type=int,choices=range(10,15))
+    p.add_argument("--report",action="store_true",help="Aggregate completed physical runs and audit their verdicts")
     p.add_argument("--stages",nargs="+",choices=STAGES,default=STAGES)
     a = p.parse_args()
+    if a.report:
+        seeds = [a.seed] if a.seed is not None else list(range(10,15))
+        report(a.root,seeds,a.stages,WORLDS,PROJECT,SOURCES)
+        if tuple(a.stages)==tuple(STAGES):
+            verify(a.root,seeds,("e296",))
+        raise SystemExit
+    if a.seed is None:
+        p.error("provide a seed to operate, or use --report")
     study = HistoricalStudy(a.seed,a.root/PROJECT)
     model,donors = library(a.root,study)
     with (study.out/".operation.lock").open("a") as lock:
@@ -98,3 +108,4 @@ if __name__ == "__main__":
             operate_stage(a.root,study,stage,model,donors)
         if tuple(a.stages)==tuple(STAGES):
             report(a.root,[a.seed],STAGES,WORLDS,PROJECT,SOURCES)
+            verify(a.root,[a.seed],("e296",))

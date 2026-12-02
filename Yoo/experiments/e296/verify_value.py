@@ -52,8 +52,17 @@ def real_probe(study,world):
     for name,d in LEARNED.items():
         expected = during + x[...,:d].sum(axis=-1)
         np.testing.assert_allclose(result[name][:,1:],expected.reshape(20,21),rtol=0,atol=1e-12)
+    # Code 11 and the first archived date are the prespecified physical replay fixture.
+    with np.load(study.out/"history"/world/f"{day}.npz") as history:
+        short = history["during"][:,3,1]
+        after = history["tail"][:,3,1]
+    with np.load(study.out.parent.parent/"e292_calendar_coverage"/f"s{study.seed}"/"training"/world/f"{day}.npz") as archived:
+        total = archived["outcomes"][:,11,0]
+    np.testing.assert_allclose(short+after,total,atol=1e-9,rtol=0)
     return dict(seed=study.seed,world=world,day=day,paths=len(states),slots=states.shape[1],
-                adjusted_profiles=3,checked_terminal_pairs=x.size//75,sensor_features=11,full_features=75)
+                adjusted_profiles=3,checked_terminal_pairs=x.size//75,sensor_features=11,full_features=75,
+                history_code=11,history_members=len(short),history_during_m3=short.mean(),
+                history_after_m3=after.mean(),history_total_m3=total.mean())
 
 
 if __name__ == "__main__":

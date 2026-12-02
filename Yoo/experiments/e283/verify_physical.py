@@ -51,11 +51,13 @@ def verify(results, seeds, experiments=("e281", "e283")):
         "e290": "e290_single_profile", "e291": "e291_common_schedule",
         "e292": "e292_calendar_coverage", "e293": "e293_initial_state_scenarios",
         "e294": "e294_paired_change", "e295": "e295_three_hour_inflow",
+        "e296": "e296_terminal_value",
     }
     arms_by_experiment = {
         "e281": ("executed", "nominal"), "e283": ("executed", "cumulative", "last"),
         "e284": ("cumulative", "paired", "unconditional"), "e285": ("estimated", "both", "ammonia"),
         "e286": ("soft_actor", "hard_actor", "soft_raw", "constant"),
+        "e296": ("paired_fcsrl", "paired_sensor", "frozen_reward", "during_only", "current_start"),
         "e295": ("updated_inflow", "opening_inflow", "uniform_late", "current_start"),
         "e294": ("paired_change", "current_start", "donor_start", "archived_cost"),
         "e293": ("current_start", "donor_start", "archived_cost"),
@@ -67,6 +69,7 @@ def verify(results, seeds, experiments=("e281", "e283")):
         "e287": ("neutral_short", "neutral_day", "visited_short", "visited_day", "soft_actor"),
     }
     saved_controls = {
+        ("e296", "current_start"): ("e293", "current_start"),
         ("e295", "current_start"): ("e293", "current_start"),
         **{("e294", name): ("e293", name) for name in ("current_start", "donor_start", "archived_cost")},
         ("e283", "executed"): ("e281", "executed"),
@@ -128,7 +131,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("results", type=Path)
     parser.add_argument("--seed", type=int, choices=range(10, 15))
-    parser.add_argument("--experiments", nargs="+", choices=("e281", "e283", "e284", "e285", "e286", "e287", "e288", "e289", "e290", "e291", "e292", "e293", "e294", "e295"),
+    parser.add_argument("--experiments", nargs="+", choices=("e281", "e283", "e284", "e285", "e286", "e287", "e288", "e289", "e290", "e291", "e292", "e293", "e294", "e295", "e296"),
                         default=("e281", "e283"))
     args = parser.parse_args()
     verify(args.results, [args.seed] if args.seed is not None else list(range(10, 15)), args.experiments)
