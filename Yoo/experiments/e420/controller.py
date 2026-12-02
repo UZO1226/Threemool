@@ -41,7 +41,7 @@ def verify():
     assert not policy.decide(2, prefixes, obs, actions).any()
 
 
-def replay(study, stage, world, case, policies, assignments):
+def replay(study, stage, world, case, policies, assignments, *, on_start=None):
     n = len(case.day)
     prefix = np.zeros(n, int)
     visits = np.zeros((n, 4), int)
@@ -53,6 +53,9 @@ def replay(study, stage, world, case, policies, assignments):
         if not len(rows):
             return use
         slots = t - start[rows] - 2
+        opening = rows[slots == 0]
+        if on_start is not None and len(opening):
+            assignments[opening] = on_start(t, opening, log)
         node = (1 << slots) - 1 + prefix[rows]
         feasible = np.where(accepted, candidate, base)
         low, high = np.minimum(base, feasible), np.maximum(base, feasible)

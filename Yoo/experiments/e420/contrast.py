@@ -116,15 +116,18 @@ def reachable(actions, slot, prefix):
     return allowed
 
 
-def fit(cases, keep, water):
-    observations = [c.sensors[:, keep] for c in cases.values()]
-    actions = [c.actions[:, keep] for c in cases.values()]
+def fit(cases, keep, water, *, response_world=None):
     values = [physical(c.paths[:, keep]) for c in cases.values()]
     neutral = [physical(c.neutral[keep]) for c in cases.values()]
     prices = fit_prices(values, neutral, water)
     policy = Policy(prices, {})
     if prices is None:
         return policy
+    if response_world is not None:
+        values = [values[list(cases).index(response_world)]]
+        cases = {response_world: cases[response_world]}
+    observations = [c.sensors[:, keep] for c in cases.values()]
+    actions = [c.actions[:, keep] for c in cases.values()]
     rows = np.arange(keep.sum())
     leaves = [np.broadcast_to(np.arange(16)[:, None], (16, len(rows))).copy() for _ in cases]
     for slot in reversed(range(4)):
