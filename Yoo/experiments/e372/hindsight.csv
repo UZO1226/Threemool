@@ -1,0 +1,11 @@
+seed,stage,fold,method,worst_pct,start_variable,start_cut,start_low,continue_variable,continue_cut,continue_low
+10,pooled,all,air_per_kg,0.5435191201330212,max_do,0.6909934282302856,True,change_do,0.00046879053115844727,True
+10,pooled,all,load_kg,0.5435191201330212,max_do,0.6909934282302856,True,change_do,0.00046879053115844727,True
+11,pooled,all,air_per_kg,0.08820541340182715,requested_change,112.29848667979229,False,correction_volume,367.95701645314693,True
+11,pooled,all,load_kg,0.08820541340182715,requested_change,112.29848667979229,False,correction_volume,367.95701645314693,True
+12,pooled,all,air_per_kg,0.15885383143095252,nh4_change,-0.11515581607818604,True,change_do,-0.000250011682510376,False
+12,pooled,all,load_kg,0.15885383143095252,nh4_change,-0.11515581607818604,True,change_do,-0.000250011682510376,False
+13,pooled,all,air_per_kg,0.8352175272277644,requested_change,-224.1342526674273,True,change_do,0.02936011552810669,False
+13,pooled,all,load_kg,0.8352175272277644,requested_change,-224.1342526674273,True,change_do,0.02936011552810669,False
+14,pooled,all,air_per_kg,2.4689720432423288,nh4,3.713338851928711,True,end_do,0.7081713974475861,True
+14,pooled,all,load_kg,2.4689720432423288,nh4,3.713338851928711,True,end_do,0.7081713974475861,True

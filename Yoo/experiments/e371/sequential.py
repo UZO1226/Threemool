@@ -53,8 +53,10 @@ def predicate(rule,values):
     return np.full(len(values),low,bool) if j<0 else (values[:,j]<=cut)==low
 
 
-def candidates(values):
-    rows=list(s.rules(values[None,:,:],np.ones((1,len(values)),bool)))
+def candidates(values,features=None):
+    indices=list(range(values.shape[1])) if features is None else list(features)
+    local=s.rules(values[:,indices][None,:,:],np.ones((1,len(values)),bool))
+    rows=[(indices[j] if j>=0 else -1,cut,low) for j,cut,low in local]
     return rows,np.array([predicate(r,values) for r in rows],dtype=float)
 
 
@@ -64,7 +66,7 @@ def outcomes(total,air_sum,counts):
     return np.where(permitted.all(axis=-1),(-100*total[...,0]/air_sum).min(axis=-1),-np.inf)
 
 
-def search(cases):
+def search(cases, *, start_features=None, continue_features=None):
     pre,post,short,extra,air,counts=[],[],[],[],[],[]
     n_groups=len(cases)*2
     for stage,(item,keep) in enumerate(cases):
@@ -85,8 +87,8 @@ def search(cases):
     extra=np.concatenate(extra)
     air=np.asarray(air)
     counts=np.asarray(counts)
-    start_rules,start=candidates(np.concatenate(pre))
-    continue_rules,cont=candidates(np.concatenate(post))
+    start_rules,start=candidates(np.concatenate(pre),start_features)
+    continue_rules,cont=candidates(np.concatenate(post),continue_features)
     best=-np.inf
     always=-np.inf
     # Batch the product of activation and continuation masks to bound working memory.
