@@ -11,9 +11,11 @@ PROJECT = "e391_member_paths"
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root", type=Path)
-    p.add_argument("seeds", nargs="*", type=int, choices=range(10,15))
+    p.add_argument("seeds", nargs="*", type=int)
     p.add_argument("--report", action="store_true")
     args = p.parse_args()
+    if any(s not in range(10,15) for s in args.seeds):
+        p.error("seeds must be in 10..14")
     if args.report:
         from report import report
         report(args.root, list(range(10,15)), HERE, project_name=PROJECT)

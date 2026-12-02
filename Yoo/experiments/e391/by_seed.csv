@@ -1,0 +1,16 @@
+method,seed,half
+day,10,False
+day,11,False
+day,12,False
+day,13,False
+day,14,False
+history,10,False
+history,11,False
+history,12,False
+history,13,False
+history,14,False
+six,10,False
+six,11,False
+six,12,True
+six,13,False
+six,14,False
