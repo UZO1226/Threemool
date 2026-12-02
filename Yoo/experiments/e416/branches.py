@@ -13,6 +13,35 @@ gate, policy, pi = deviation.gate, deviation.policy, deviation.pi
 PROJECT = "e416_four_flow_choices"
 
 
+def simulate_mask(study, world, dates, codes, mask, actions, sensors, following=None):
+    active = codes > 0
+    start = np.where(active, 6*((codes-1)//3)+12, 120)
+
+    def choose(t, obs, log, base, goal, candidate, accepted):
+        use = (t == start) & (candidate < base)
+        rows = np.flatnonzero(active & (start+2 <= t) & (t < start+6))
+        if not len(rows):
+            return use
+        slot = t-start[rows]-2
+        width = 1 << slot
+        node = width-1+(mask & (width-1))
+        feasible = np.where(accepted, candidate, base)
+        low, high = np.minimum(base,feasible), np.maximum(base,feasible)
+        state = study.agent.encoder.zs(study.agent._t(study.agent.obs_normalizer(obs)))
+        low_score = gate.risk(study.agent, state, low, False)
+        high_score = gate.risk(study.agent, state, high, False)
+        measured = np.column_stack((low, high, low_score, high_score, base))[rows]
+        known = np.isfinite(actions[node,rows,0])
+        np.testing.assert_array_equal(actions[node[known],rows[known]],measured[known])
+        np.testing.assert_array_equal(sensors[node[known],rows[known]],obs[rows[known]])
+        actions[node,rows] = measured
+        sensors[node,rows] = obs[rows]
+        use[rows] = np.where((mask & width) != 0, candidate[rows] > base[rows], candidate[rows] < base[rows])
+        return use
+    return pi.simulate(study,world,dates,codes,"both",
+                       initial_pulse=False,recovery_switch=choose,following=following)[0]
+
+
 def run_cell(root, study, seed, stage, world):
     case = policy.load(root, seed, stage, world, "off")
     reference = case.paths[policy.model.mag.MENU.index("cut")]
@@ -32,34 +61,9 @@ def run_cell(root, study, seed, stage, world):
             actions[(1 << slot)-1] = d["actions"]
             sensors[(1 << slot)-1] = d["sensors"]
 
-    def simulate(mask):
-        def choose(t, obs, log, base, goal, candidate, accepted):
-            use = (t == start) & (candidate < base)
-            rows = np.flatnonzero(active & (start+2 <= t) & (t < start+6))
-            if not len(rows):
-                return use
-            slot = t-start[rows]-2
-            width = 1 << slot
-            node = width-1+(mask & (width-1))
-            feasible = np.where(accepted, candidate, base)
-            low, high = np.minimum(base,feasible), np.maximum(base,feasible)
-            state = study.agent.encoder.zs(study.agent._t(study.agent.obs_normalizer(obs)))
-            low_score = gate.risk(study.agent, state, low, False)
-            high_score = gate.risk(study.agent, state, high, False)
-            measured = np.column_stack((low, high, low_score, high_score, base))[rows]
-            known = np.isfinite(actions[node,rows,0])
-            np.testing.assert_array_equal(actions[node[known],rows[known]],measured[known])
-            np.testing.assert_array_equal(sensors[node[known],rows[known]],obs[rows[known]])
-            actions[node,rows] = measured
-            sensors[node,rows] = obs[rows]
-            use[rows] = np.where((mask & width) != 0, candidate[rows] > base[rows], candidate[rows] < base[rows])
-            return use
-        return pi.simulate(study,world,study.dates[stage],case.code,"both",
-                           initial_pulse=False,recovery_switch=choose)[0]
-
     for mask in range(1,16):
         if mask.bit_count() >= 2:
-            paths[mask] = simulate(mask)
+            paths[mask] = simulate_mask(study, world, study.dates[stage], case.code, mask, actions, sensors)
             print(seed,stage,world,"simulated flow sequence",mask,flush=True)
     assert np.isfinite(actions[:,active]).all() and np.isfinite(sensors[:,active]).all()
     assert np.isnan(actions[:,~active]).all() and np.isnan(sensors[:,~active]).all()
