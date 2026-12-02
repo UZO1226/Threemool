@@ -9,6 +9,7 @@ from inflow_update import (ALLOWED, CHANNELS, METHODS, PARENT, PROJECT, STAGES, 
                            HistoricalStudy, InflowSchedule, archived_inflow, await_path, decide, donor_weights,
                            evaluate, morning, park)
 from profile_results import report, save_complete
+from remaining_schedules import compare as compare_opportunities
 from run_common import read_tables
 from run_stopping import baseline, check_path, options
 from verify_common import choose
@@ -141,6 +142,7 @@ def score(root, seed, stages, wait):
                                                     effective_paths=1 / sum(w*w)))
                         else:
                             np.testing.assert_array_equal(stage_codes[method], codes[::5])
+            compare_opportunities(root, seed, stage, tables)
     if tuple(stages) == tuple(STAGES):
         save_complete(pd.DataFrame(records), out / "choices.csv")
     report(root, [seed], stages, WORLDS, PROJECT, SOURCES)
@@ -164,4 +166,7 @@ if __name__ == "__main__":
             rows = pd.concat([pd.read_csv(args.root / PROJECT / f"s{s}" / "choices.csv") for s in seeds])
             save_complete(rows, args.root / PROJECT / "choices.csv")
             report(args.root, seeds, STAGES, WORLDS, PROJECT, SOURCES)
+            opportunities = pd.concat([pd.read_csv(args.root / PROJECT / f"s{s}" / f"opportunity_{t}.csv")
+                                       for s in seeds for t in STAGES])
+            save_complete(opportunities, args.root / PROJECT / "opportunities.csv")
             verify(args.root, seeds, ("e295",))
