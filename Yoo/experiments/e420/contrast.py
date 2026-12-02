@@ -120,6 +120,10 @@ def fit(cases, keep, water, *, response_world=None):
     values = [physical(c.paths[:, keep]) for c in cases.values()]
     neutral = [physical(c.neutral[keep]) for c in cases.values()]
     prices = fit_prices(values, neutral, water)
+    return fit_response(cases, keep, values, prices, response_world=response_world)
+
+
+def fit_response(cases, keep, values, prices, *, response_world=None):
     policy = Policy(prices, {})
     if prices is None:
         return policy
