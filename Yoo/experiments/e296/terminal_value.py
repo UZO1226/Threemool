@@ -1,9 +1,13 @@
 """Fit paired finite-day volume values and compare their precommitted air estimates."""
+import fcntl
 from pathlib import Path
+
 import numpy as np
 import torch
 
 from branches import PROJECT, HistoricalStudy, WORLDS, library, publish
+from profile_results import save_complete
+from value_errors import date_errors, evaluate_omitted, summarize
 
 LEARNED = {"paired_fcsrl":75, "paired_sensor":11}
 METHODS = (*LEARNED, "frozen_reward", "during_only", "current_start")
@@ -60,6 +64,26 @@ def load_training(study, world, days):
     return np.stack(features),np.stack(targets)
 
 
+def score_fixed(study,world):
+    rows = []
+    for day in study.dates["fit"]:
+        with np.load(study.out/"history"/world/f"{day}.npz") as history:
+            assert history["day"].item() == day
+            np.testing.assert_array_equal(history["member"],np.arange(5))
+            _,frozen = differences(study.agent,history["terminal"])
+            actual = history["tail"].reshape(5,21)
+            # Verify the physical outcome independently of the value estimates.
+            archive = study.out.parent.parent/"e292_calendar_coverage"/f"s{study.seed}"/"training"/world
+            with np.load(archive/f"{day}.npz") as full:
+                np.testing.assert_allclose(actual+history["during"].reshape(5,21),
+                                           full["outcomes"][:,1:,0],atol=1e-9,rtol=0)
+            for name,change in (("frozen_reward",frozen.reshape(5,21)),("during_only",np.zeros_like(actual))):
+                rows.extend(date_errors(study,world,day,name,change,actual))
+    _,summary = summarize(rows,2)
+    save_complete(summary,study.out/f"fixed_error_{world}.csv")
+    return summary
+
+
 def fit_models(study, world, days):
     x,y = load_training(study,world,days)
     assert len(days)==len(set(days))==84
@@ -72,6 +96,7 @@ def fit_models(study, world, days):
         train_y = y[include].reshape(-1,7,3)
         coefficients = {name:fit_linear(train_x[...,:d],train_y) for name,d in LEARNED.items()}
         publish(folder/f"{omit}.npz",days=days[include],**coefficients)
+    return evaluate_omitted(study,world,days,x,y,forecasts,LEARNED)
 
 
 def forecasts(agent, observations, during, models):
@@ -90,10 +115,17 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root",type=Path)
     p.add_argument("seed",type=int,choices=range(10,15))
+    p.add_argument("--fixed-only",action="store_true",help="Score the two pre-existing controls on observed terminal states")
     p.add_argument("--worlds",nargs="+",choices=WORLDS,default=WORLDS)
     a = p.parse_args()
     study = HistoricalStudy(a.seed,a.root/PROJECT)
     model,_ = library(a.root,study)
     for world in a.worlds:
-        fit_models(study,world,model["day"])
+        if a.fixed_only:
+            print(score_fixed(study,world).to_string(index=False),flush=True)
+            continue
+        with (study.out/f".fit_{world}.lock").open("a") as lock:
+            fcntl.flock(lock,fcntl.LOCK_EX)
+            summary = fit_models(study,world,model["day"])
+        print(summary.to_string(index=False),flush=True)
         print(a.seed,world,"13 date-specific training sets verified",flush=True)

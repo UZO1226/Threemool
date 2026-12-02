@@ -7,7 +7,8 @@ import pandas as pd
 
 from branches import HistoricalStudy, PROJECT, WORLDS
 from profile_results import save_complete
-from terminal_value import LEARNED, differences, fit_linear, forecasts
+from terminal_value import LEARNED, differences, fit_linear, forecasts, load_training
+from value_errors import independent_tail
 
 
 def ridge_probe():
@@ -65,14 +66,42 @@ def real_probe(study,world):
                 history_after_m3=after.mean(),history_total_m3=total.mean())
 
 
+def fitted_probe(study,world):
+    # This small check compares solvers, without scoring or choosing an operating schedule.
+    days = np.array(study.dates["fit"])
+    x,y = load_training(study,world,days)
+    train_x = x[1:].reshape(-1,7,3,75)
+    train_y = y[1:].reshape(-1,7,3)
+    with np.load(study.out/"history"/world/f"{days[0]}.npz") as hold:
+        states = hold["terminal"]
+    weights = {name:fit_linear(train_x[...,:d],train_y) for name,d in LEARNED.items()}
+    output = forecasts(study.agent,states,np.zeros_like(y[0]),weights)
+    rows = []
+    for name,d in LEARNED.items():
+        reference = independent_tail(x[1:,...,:d],y[1:],x[0,...,:d]).reshape(5,21)
+        result = output[name][:,1:]
+        np.testing.assert_allclose(result,reference,rtol=1e-10,atol=1e-7)
+        rows.append(dict(seed=study.seed,world=world,method=name,numerical_fit_days=len(days)-1,
+                         held_date=days[0],predictions=result.size,
+                         max_solver_difference_m3=float(np.abs(result-reference).max())))
+    return rows
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root",type=Path)
     p.add_argument("seed",type=int,choices=range(10,15))
+    p.add_argument("--fitted-probe",action="store_true")
     p.add_argument("--worlds",nargs="+",choices=WORLDS,default=WORLDS)
     a = p.parse_args()
     ridge_probe()
     study = HistoricalStudy(a.seed,a.root/PROJECT)
+    if a.fitted_probe:
+        table = pd.DataFrame([row for w in a.worlds for row in fitted_probe(study,w)])
+        print(table.to_string(index=False))
+        if tuple(a.worlds)==tuple(WORLDS):
+            save_complete(table,study.out/"fitted_readout_verification.csv")
+        raise SystemExit
     rows = [real_probe(study,w) for w in a.worlds]
     out = pd.DataFrame(rows)
     print(out.to_string(index=False))

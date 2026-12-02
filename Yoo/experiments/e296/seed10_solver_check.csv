@@ -1,0 +1,5 @@
+seed,world,method,numerical_fit_days,held_date,predictions,max_solver_difference_m3
+10,raw,paired_fcsrl,11,2021-05-06,105,5.820766091346741e-10
+10,raw,paired_sensor,11,2021-05-06,105,8.412825991399586e-12
+10,refit,paired_fcsrl,11,2021-05-06,105,4.374669515527785e-10
+10,refit,paired_sensor,11,2021-05-06,105,7.275957614183426e-12
