@@ -87,7 +87,7 @@ def learn(samples, rows):
     fixed = Rule(left=int(IDS[a]), right=int(IDS[a]))
     selected = fixed
     x = [s.x[rows] for s in samples]
-    for f in range(len(FEATURES)):
+    for f in range(x[0].shape[1]):
         values = np.unique(np.concatenate([v[:, f] for v in x]))
         thresholds = values[np.isfinite(values)][:-1]
         if not len(thresholds):
