@@ -1,0 +1,10 @@
+mode,source,positive,half
+fresh,check,0,0
+fresh,fit,2,2
+fresh,shared,5,2
+opening,check,1,0
+opening,fit,2,2
+opening,shared,5,2
+proposals,check,1,0
+proposals,fit,2,2
+proposals,shared,5,2

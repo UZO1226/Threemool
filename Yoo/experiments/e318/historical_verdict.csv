@@ -1,0 +1,5 @@
+method,fit,check,all_periods,joint_seeds
+fresh,0,1,0,
+opening,0,1,0,
+proposals,0,1,0,
+stale,1,1,0,

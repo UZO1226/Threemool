@@ -1,0 +1,11 @@
+seed,stage,days,bound,after_opening,executed,executed_after_binding,different_stale_choice,different_stale_schedule,different_opening_schedule
+10,fit,12,11,1,0,0,0,0,0
+10,check,12,12,0,5,5,4,3,0
+11,fit,12,12,12,0,0,0,0,0
+11,check,12,12,12,0,0,0,0,0
+12,fit,12,12,12,4,1,2,2,3
+12,check,12,12,12,0,0,0,0,0
+13,fit,12,12,12,11,5,1,1,2
+13,check,12,12,12,12,3,9,0,3
+14,fit,12,10,10,0,0,0,0,0
+14,check,12,12,12,0,0,0,0,0
