@@ -1,0 +1,5 @@
+pool,check,fit,both
+may_cancel,4,4,4
+profiles_and_timing,4,1,1
+profiles_same_slot,3,0,0
+timing_only,3,0,0
