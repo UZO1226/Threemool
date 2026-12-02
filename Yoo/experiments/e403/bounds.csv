@@ -1,0 +1,16 @@
+seed,menu,worst_pct,half
+10,immediate,,False
+10,free_when_zero,,False
+10,all,0.6891394243687914,True
+11,immediate,,False
+11,free_when_zero,0.15833513189306658,False
+11,all,0.16184690948205604,False
+12,immediate,0.5065709825811944,True
+12,free_when_zero,0.5515218819820996,True
+12,all,0.6276280552582493,True
+13,immediate,0.6956979269971392,True
+13,free_when_zero,0.6956979269971392,True
+13,all,0.8058683008139773,True
+14,immediate,,False
+14,free_when_zero,,False
+14,all,1.06422008372657,True
