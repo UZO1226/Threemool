@@ -380,6 +380,8 @@ e74까지의 학습 결과 (11월 21일). **누적 NH4 예산 비용 (e68 ~ e72)
 
 **e75 진단 완료 (2026-11-21):** e74 고정 모델에서 미래 입력을 아는 행동열 탐색으로 ABAC 대비 비용 감소를 확인했다(CEM 비용 목적,12일씩의 부분집합에서 dev33.7%, val14.5%, 공기 절감2.35%/0.70%). 전역 상한이나 온라인 제어 성과는 아니다. 다른 구성원에 고정 행동열을 옮기면 원 ABAC도 크게 악화해 모델 차이와 피드백 부재를 구분해야 한다. 16조건 및 독립 검산 완료. [결과와 해석](experiments/e75/README.md).
 
+[e1100 기간 비교](experiments/e1100/README.md)에서 아침 관측의 구간 4 대 5 분류 균형 정확도는 88.9%였다. 관측 거리를 맞춘 22쌍에서도 폭기 감량의 모의 NH4 대가 차이가 +0.0656 mg/L 남았다.
+
 ## 연구 범위와 목표
 
 - 본 실험은 [Kaggle DARROW 원자료](https://www.kaggle.com/competitions/dynamic-modeling-of-wastewater-treatment-process/data)만 사용한다. Avedore와 BSM1은 과거 기록이며 현재 대표 성과로 사용하지 않는다.
