@@ -50,7 +50,7 @@ def run(root,seed):
 
 def summarize(root):
     expected = pd.read_csv(HERE.parent/"e405/cases.csv").query("policy=='cut' and extra==1").set_index(["seed","stage","world"])
-    records,metrics,witness = [],[],[]
+    records,metrics,witness,opportunities = [],[],[],[]
     for seed,stage in product(range(10,15),("fit","check")):
         cells = {}
         for world in model.pi.WORLDS:
@@ -60,6 +60,24 @@ def summarize(root):
                 for k,v in (("day",day),("member",member),("code",codes)):
                     np.testing.assert_array_equal(f[k],v)
             cells[world] = (day,member,paths,arms["off"],capacity.contributions(paths,arms["off"]))
+            with np.load(root/"e392_single_step_probe"/f"s{seed}"/stage/world/"cut.npz") as f:
+                old = f["paths"][model.mag.IDS]
+            starts = np.where(codes,6*((codes-1)//3)+12,120)
+            committed = np.arange(120)<starts[:,None]+2
+            compatible = np.all((old[:,:,:,0]==paths[0,:,:,0])|~committed,axis=2)
+            assert np.all(compatible[0])
+            old_movable = (compatible & np.any(old!=paths[:1],axis=(2,3))).any(axis=0)
+            new_movable = np.any(paths!=paths[:1],axis=(0,2,3))
+            assert np.all(~old_movable|new_movable)
+            assert old_movable.sum()==expected.loc[seed,stage,world].distinct_future
+            new_path = np.zeros(len(day),bool)
+            for candidate in paths:
+                matches = compatible & np.all(old==candidate,axis=(2,3))
+                new_path |= ~matches.any(axis=0)
+            assert not new_path[codes==0].any()
+            opportunities.append(dict(seed=seed,stage=stage,world=world,active=int((codes>0).sum()),
+                                      old_movable=int(old_movable.sum()),new_movable=int(new_movable.sum()),
+                                      newly_distinct=int(new_path.sum())))
         shared_rows = []
         for group,subset in (("paired",cells),*((w,{w:data}) for w,data in cells.items())):
             b,win,met,mins = [],[],[],[]
@@ -85,7 +103,7 @@ def summarize(root):
                             half=minimum is not None and minimum>=.5-1e-8))
     df = pd.DataFrame(records)
     df.groupby(["group","seed"]).half.all().to_csv(HERE/"by_seed.csv")
-    for name,table in (("bounds",df),("metrics",metrics),("witness",witness)):
+    for name,table in (("bounds",df),("metrics",metrics),("witness",witness),("opportunities",opportunities)):
         pd.DataFrame(table).to_csv(HERE/(name+".csv"),index=False)
 
 
