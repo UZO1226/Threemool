@@ -70,6 +70,17 @@ def score(trace,neutral):
                 saving_pct=gain,positive=bool(safe and gain>0),half=bool(safe and gain>=.5))
 
 
+def publish_rollout(path,study,world,dates,selector,long_days,following):
+    actual=simulate_control(study,world,dates,selector,following=following)
+    long_rows=np.isin(actual["day"],long_days)
+    record={k:actual[k] for k in ("day","member","code","readings")}
+    record.update({k:actual[k][:,:95] for k in (*COST_KEYS,"scale")})
+    record.update({f"tail_{k}":actual[k][long_rows,95:] for k in COST_KEYS})
+    record.update(tail_day=actual["next_day"][long_rows],tail_member=actual["member"][long_rows])
+    np.testing.assert_array_equal(actual["scale"][:,95:],1000)
+    publish(path,**record)
+
+
 def operate(root,seed,stage):
     dev=stage in ("early","late")
     if dev and joint_count(root)<4:
@@ -110,14 +121,7 @@ def operate(root,seed,stage):
                 path=folder/(m+".npz")
                 if not path.exists():
                     selector=(lambda slot,sensors: np.zeros(len(sensors),int)) if m=="neutral" else Selector(plans[m])
-                    actual=simulate_control(study,world,dates,selector,following=following)
-                    long_rows=np.isin(actual["day"],long_days)
-                    record={k:actual[k] for k in ("day","member","code","readings")}
-                    record.update({k:actual[k][:,:95] for k in (*COST_KEYS,"scale")})
-                    record.update({f"tail_{k}":actual[k][long_rows,95:] for k in COST_KEYS})
-                    record.update(tail_day=actual["next_day"][long_rows],tail_member=actual["member"][long_rows])
-                    np.testing.assert_array_equal(actual["scale"][:,95:],1000)
-                    publish(path,**record)
+                    publish_rollout(path,study,world,dates,selector,long_days,following)
                 with np.load(path) as f:
                     data=dict(f)
                 np.testing.assert_array_equal(data["day"],np.repeat(dates,5))
