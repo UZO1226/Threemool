@@ -1,0 +1,4 @@
+method,fit,check,all_periods,joint_seeds
+flat,1,1,1,10
+half,1,2,1,10
+original,1,1,1,10

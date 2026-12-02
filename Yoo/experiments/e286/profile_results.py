@@ -14,7 +14,7 @@ PROFILE_PROJECT = "e286_paired_profiles"
 DEFAULT_SOURCES = {method: PROFILE_PROJECT for method in METHODS}
 
 
-def stage_results(root, seed, stage, world, sources=DEFAULT_SOURCES):
+def stage_results(root, seed, stage, world, sources=DEFAULT_SOURCES, *, profiles=PROFILES):
     rel = Path(f"s{seed}")/stage/world
     dev = stage in ("early","late")
     n = 200 if dev else 60
@@ -35,7 +35,7 @@ def stage_results(root, seed, stage, world, sources=DEFAULT_SOURCES):
             np.testing.assert_array_equal(a[k],base[k])
         ids = a["profile"]
         assert ids.shape == (n,7) and ids.dtype.kind in "iu" and ((ids >= 0) & (ids < 4)).all()
-        first = np.repeat(PROFILES[ids], 6, axis=2).reshape(n,84)
+        first = np.repeat(profiles[ids], 6, axis=2).reshape(n,84)
         np.testing.assert_array_equal(a["scale"],np.column_stack([first,np.full((n,11),1000)]))
         neutral = (ids == 0).all(axis=1)
         for k in ("air","nh4","max_do"):

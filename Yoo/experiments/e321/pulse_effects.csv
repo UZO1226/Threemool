@@ -1,0 +1,9 @@
+method,stage,world,asymmetric,air_changed,air_delta
+flat,check,raw,9,9,-9698.055053409553
+flat,check,refit,9,9,-798.5332325886702
+flat,fit,raw,16,16,1078.289561392739
+flat,fit,refit,16,16,-2817.9268049891107
+half,check,raw,9,9,-1054.03867476889
+half,check,refit,9,9,-1115.4698762453336
+half,fit,raw,16,16,-3792.9975334147457
+half,fit,refit,16,16,6184.33477973449

@@ -18,10 +18,10 @@ STARTS = tuple(range(0, 84, 12))
 METHODS = ("soft_actor", "hard_actor", "soft_raw", "constant")
 
 
-def rates(ids, step):
+def rates(ids, step, profiles=PROFILES):
     if step >= 84:
         return np.full(len(ids), 1000)
-    return PROFILES[ids, int(step % 12 >= 6)]
+    return profiles[ids, int(step % 12 >= 6)]
 
 
 def physical_step(study, env, guard, scale):
@@ -165,7 +165,7 @@ def learn(results, study):
 
 @torch.no_grad()
 def evaluate(study, env, episodes, method, head, limit=None, select_profile=None, *,
-             observe_prefix=None, prefix_length=0):
+             observe_prefix=None, prefix_length=0, profiles=PROFILES):
     env.reset(episodes)
     guard = recovery_brake(study.forecast)
     decisions, trace, factors = [], [], []
@@ -185,7 +185,7 @@ def evaluate(study, env, episodes, method, head, limit=None, select_profile=None
                 x = features(data, method)
                 ids = choose(head,x)
             decisions.append(ids)
-        factor = rates(ids,t)
+        factor = rates(ids,t,profiles)
         factors.append(factor)
         trace.append(physical_step(study,env,guard,factor))
     air, nh4, oxygen = np.stack(trace, axis=1).transpose(2,0,1)
