@@ -45,19 +45,28 @@ def verify_stream(rules, method, inputs):
     return np.repeat(codes, 5)
 
 
-def operate(root, stage, seed):
-    if stage in ("early", "late") and not historical_gate(root, PROJECT, METHODS[0]):
+def load_history(root, seed):
+    with np.load(root / "e292_calendar_coverage" / f"s{seed}" / "model_all_84.npz") as archive:
+        return {k: archive[k] for k in ("day", "obs", "cost", "volume")}
+
+
+SIGNALS = {method: method for method in METHODS}
+
+
+def operate(root, stage, seed, *, project=PROJECT, signals=SIGNALS, history_loader=load_history,
+            planner=rules_for_dates):
+    if stage in ("early", "late") and not historical_gate(root, project, next(iter(signals))):
         raise ValueError("historical gate failed")
-    study = HistoricalStudy(seed, root / PROJECT)
+    study = HistoricalStudy(seed, root / project)
     with (study.out / ".run.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        with np.load(root / "e292_calendar_coverage" / f"s{seed}" / "model_all_84.npz") as archive:
-            history = {k: archive[k] for k in ("day", "cost", "volume")}
+        history = history_loader(root, seed)
         assert len(history["day"]) == 84
         assert (np.diff(history["day"].astype("datetime64[D]")) == np.timedelta64(1, "D")).all()
         windows = np.stack([slot_inputs(study.days[d]) for d in history["day"]])
         dates = np.asarray(study.dates[stage])
-        rules = rules_for_dates(history, windows, dates, stage)
+        rules = planner(history, windows, dates, stage)
+        assert set(rules) == set(signals)
         locked = {"day": dates, "training_days": history["day"]}
         for method, group in rules.items():
             locked[method] = np.array([[r.fixed, r.start, r.high, r.profile, *r.threshold] for r in group])
@@ -72,10 +81,10 @@ def operate(root, stage, seed):
         for world in WORLDS:
             cell = study.out / stage / world
             cell.mkdir(parents=True, exist_ok=True)
-            for method in METHODS:
+            for method in signals:
                 path = cell / (method + ".npz")
                 if not path.exists():
-                    selector = FirstCrossing(rules[method], method)
+                    selector = FirstCrossing(rules[method], signals[method])
                     trace = evaluate(study, study.envs[world], episodes, method, None, select_profile=selector)
                     publish(path, **trace, readings=np.stack(selector.received, axis=1),
                             code=np.repeat(selector.codes, 5))
@@ -84,20 +93,20 @@ def operate(root, stage, seed):
         for world, table in zip(WORLDS, read_tables(root, seed, stage, False), strict=True):
             base = baseline(root, seed, stage, world)
             choices = options(table["delta"])
-            for method in METHODS:
-                expected = verify_stream(rules[method], method, observed)
+            for method in signals:
+                expected = verify_stream(rules[method], signals[method], observed)
                 with np.load(study.out / stage / world / (method + ".npz")) as trace:
                     np.testing.assert_array_equal(trace["readings"], observed)
                     np.testing.assert_array_equal(trace["code"], expected)
                     np.testing.assert_array_equal(check_path(trace, table, base, choices), expected)
-            metrics, _ = stage_results(root, seed, stage, world, dict.fromkeys(METHODS, PROJECT))
+            metrics, _ = stage_results(root, seed, stage, world, dict.fromkeys(signals, project))
             rows.extend(metrics)
         frame = pd.DataFrame(rows)
         save_complete(frame, study.out / f"metrics_{stage}.csv")
         return frame
 
 
-if __name__ == "__main__":
+def main(project=PROJECT, signals=SIGNALS, history_loader=load_history, planner=rules_for_dates, validate=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root", type=Path)
     p.add_argument("action", choices=("operate", "historical", "all"))
@@ -107,11 +116,19 @@ if __name__ == "__main__":
     if args.action == "operate":
         if args.stage is None or args.seed is None:
             p.error("operate requires stage and seed")
-        print(operate(args.root, args.stage, args.seed).to_string(index=False), flush=True)
+        table = operate(args.root, args.stage, args.seed, project=project, signals=signals,
+                        history_loader=history_loader, planner=planner)
+        if validate is not None:
+            validate(args.root, args.stage, args.seed)
+        print(table.to_string(index=False), flush=True)
     else:
         stages = ("fit", "check") if args.action == "historical" else STAGES
-        metrics, verdict = summarize(args.root, stages, project=PROJECT, methods=METHODS)
+        metrics, verdict = summarize(args.root, stages, project=project, methods=tuple(signals))
         prefix = "historical_" if args.action == "historical" else ""
         for name, table in (("metrics", metrics), ("verdict", verdict)):
-            save_complete(table, args.root / PROJECT / (prefix + name + ".csv"))
+            save_complete(table, args.root / project / (prefix + name + ".csv"))
         print(verdict.to_string(index=False), flush=True)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,5 @@
+method,fit,check,all_periods,joint_seeds
+ammonium,0,2,0,
+fixed,0,1,0,
+flow,0,1,0,
+load,0,2,0,
