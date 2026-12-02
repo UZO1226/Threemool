@@ -1,0 +1,5 @@
+method,fit,check,all_periods,joint_seeds
+fixed_first,0,2,0,
+joint_constant,1,1,1,10
+joint_new,0,2,0,
+joint_old,2,1,1,10
