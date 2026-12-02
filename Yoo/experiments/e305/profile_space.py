@@ -66,6 +66,19 @@ def probe():
     assert optimize(cost,volume,forced,allow_forced=True) is None
 
 
+def replay_optimum(study, root, seed, stage, pool, tables, ids, pct, water):
+    for w,world in enumerate(WORLDS):
+        tracefile=physical_run(study,stage,world,pool,None,np.repeat(ids,5))
+        base=baseline(root,seed,stage,world)
+        with np.load(tracefile) as trace:
+            actual=check_path(trace,tables[w],base,options(tables[w]["delta"]))
+            np.testing.assert_array_equal(actual,np.repeat(ids,5))
+            f,h,o=trace["air"],trace["nh4"],trace["max_do"]
+            measured=[100*(1-f.sum()/base["air"].sum()),15*((h>4).sum()-(base["nh4"]>4).sum())/len(h),
+                      15*((o>2).sum()-(base["max_do"]>2).sum())/len(o),h.mean()-base["nh4"].mean()]
+            np.testing.assert_allclose(measured,[pct[w],*water[w]],atol=1e-9,rtol=0)
+
+
 def run(root, seed, stage):
     study=HistoricalStudy(seed,root/PROJECT)
     tables=read_tables(root,seed,stage,False)
@@ -95,16 +108,7 @@ def run(root, seed, stage):
             np.testing.assert_array_equal(allowed[np.arange(len(days)),ids],True)
             if pool=="timing_only":
                 np.testing.assert_allclose(bound,known.best_common_pct,atol=1e-7)
-            for w,world in enumerate(WORLDS):
-                tracefile=physical_run(study,stage,world,pool,None,np.repeat(ids,5))
-                base=baseline(root,seed,stage,world)
-                with np.load(tracefile) as trace:
-                    actual=check_path(trace,tables[w],base,options(tables[w]["delta"]))
-                    np.testing.assert_array_equal(actual,np.repeat(ids,5))
-                    f,h,o=trace["air"],trace["nh4"],trace["max_do"]
-                    measured=[100*(1-f.sum()/base["air"].sum()),15*((h>4).sum()-(base["nh4"]>4).sum())/len(h),
-                              15*((o>2).sum()-(base["max_do"]>2).sum())/len(o),h.mean()-base["nh4"].mean()]
-                    np.testing.assert_allclose(measured,[pct[w],*water[w]],atol=1e-9,rtol=0)
+            replay_optimum(study, root, seed, stage, pool, tables, ids, pct, water)
             row.update(best_common_pct=pct.min(),raw_pct=pct[0],refit_pct=pct[1],passed=bool(pct.min()>0))
             calendar.extend(dict(seed=seed,stage=stage,pool=pool,day=d,anchor=int(a),selected=int(i))
                             for d,a,i in zip(days,anchor[0],ids,strict=True))
