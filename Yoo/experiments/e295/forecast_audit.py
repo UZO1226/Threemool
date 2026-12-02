@@ -138,8 +138,11 @@ def audit(root, seed, stage, wait=False):
                         np.testing.assert_array_equal(run["day"], np.repeat(days,5))
                         base_path = root / "e281_flow_memory" / rel / stage / world / "baseline.npz"
                         with np.load(base_path) as baseline:
-                            phases.extend(partition(run, baseline, available[selected], days, keep,
-                                                    seed, stage, world, method))
+                            segments = partition(run, baseline, available[selected], days, keep,
+                                                 seed, stage, world, method)
+                            np.testing.assert_allclose([s["total_m3"] for s in segments], result[j,keep,0],
+                                                       rtol=0, atol=1e-9)
+                            phases.extend(segments)
                     k, values = physical(path,stage)
                     keys, base = physical(root / "e281_flow_memory" / rel / stage / world / "baseline.npz",stage)
                     pd.testing.assert_index_equal(k, keys)
