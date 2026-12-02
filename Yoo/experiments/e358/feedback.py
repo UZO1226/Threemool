@@ -40,7 +40,7 @@ def request_for(wanted, base, dtype):
 
 
 @torch.no_grad()
-def simulate(study, world, dates, codes, arm, *, check_candidate=None, oxygen_target=None, initial_pulse=True):
+def simulate(study, world, dates, codes, arm, *, check_candidate=None, oxygen_target=None, initial_pulse=True, recovery_switch=None):
     env = study.envs[world]
     env.reset(old.all_episodes(dates,5))
     guard = recovery_brake(study.forecast)
@@ -73,6 +73,8 @@ def simulate(study, world, dates, codes, arm, *, check_candidate=None, oxygen_ta
             alternate,_ = guard(obs,proposed,env)
             candidate = old.action_to_air(alternate)
             choose = allowed & inside(candidate-base,wanted-base)
+            if recovery_switch is not None:
+                choose &= recovery_switch(t, obs, values, base, goal, candidate, choose)
             if check_candidate is not None and choose.any():
                 choose = check_candidate(t, env, obs, command, alternate, choose)
             command[choose] = alternate[choose]

@@ -70,7 +70,7 @@ def switches(rule,x,active):
 def rules(x,active):
     yield -1,0.,False
     yield -1,0.,True
-    for j in range(len(FEATURES)):
+    for j in range(x.shape[-1]):
         values=np.unique(x[:,:,j][active])
         for left,right in zip(values[:-1],values[1:]):
             midpoint=left+(right-left)*.5
@@ -120,11 +120,11 @@ def evaluate(data,picks,seed,stage,rows):
                                  positive=safe and saving>0,half=safe and saving>=.5))
 
 
-def run(root):
+def run(root, *, loader=load, features=FEATURES, output=HERE):
     metrics,choices,decisions=[],[],[]
     for seed in range(10,15):
-        train=load(root,seed,"fit")
-        check=load(root,seed,"check")
+        train=loader(root,seed,"fit")
+        check=loader(root,seed,"check")
         weeks=pd.DatetimeIndex(train.day).to_period("W").astype(str).to_numpy()
         assert len(set(weeks))==len(set(train.day))==12
         assert max(train.day)<min(check.day)
@@ -140,7 +140,7 @@ def run(root):
                 picks[:,target]=switches(rule,data.x[:,target],data.active[:,target])
                 assigned[target]+=1
                 j,threshold,low=rule
-                choices.append(dict(seed=seed,stage=stage,fold=fold,feature=FEATURES[j] if j>=0 else "constant",
+                choices.append(dict(seed=seed,stage=stage,fold=fold,feature=features[j] if j>=0 else "constant",
                                     threshold=threshold,low_on=low,train_worst_pct=score,
                                     train_dates=" ".join(np.unique(train.day[fitting]))))
             np.testing.assert_array_equal(assigned,np.ones(len(data.day),int))
@@ -157,10 +157,10 @@ def run(root):
     for k in (*MEASURES,"saving_pct","half"):
         np.testing.assert_allclose(ref[k+"_x"],ref[k+"_y"],atol=1e-8,rtol=0)
     seeds=m.groupby(["seed","stage","arm"])[["positive","half"]].all()
-    m.to_csv(HERE/"metrics.csv",index=False)
-    seeds.to_csv(HERE/"by_seed.csv")
-    pd.DataFrame(choices).to_csv(HERE/"rules.csv",index=False)
-    pd.DataFrame(decisions).to_csv(HERE/"decisions.csv",index=False)
+    m.to_csv(output/"metrics.csv",index=False)
+    seeds.to_csv(output/"by_seed.csv")
+    pd.DataFrame(choices).to_csv(output/"rules.csv",index=False)
+    pd.DataFrame(decisions).to_csv(output/"decisions.csv",index=False)
     print(seeds.groupby(["seed","arm"]).half.all().groupby("arm").sum())
     print(m.groupby(["arm","end"])[["positive","half"]].sum())
 
