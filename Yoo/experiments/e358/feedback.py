@@ -40,7 +40,7 @@ def request_for(wanted, base, dtype):
 
 
 @torch.no_grad()
-def simulate(study, world, dates, codes, arm, *, check_candidate=None, oxygen_target=None, initial_pulse=True, recovery_switch=None, recovery_weight=None):
+def simulate(study, world, dates, codes, arm, *, check_candidate=None, oxygen_target=None, initial_pulse=True, recovery_switch=None, recovery_weight=None, following=None):
     env = study.envs[world]
     env.reset(old.all_episodes(dates,5))
     guard = recovery_brake(study.forecast)
@@ -51,7 +51,7 @@ def simulate(study, world, dates, codes, arm, *, check_candidate=None, oxygen_ta
     values = []
     for t in range(120):
         if t == 95:
-            env = continue_env(env,study.days)
+            env = continue_env(env,study.days,following=following)
         obs = env.obs()
         nh = obs[:,0].astype(float)
         oxygen = obs[:,2:5].max(axis=1).astype(float) if oxygen_target is not None else None
