@@ -16,6 +16,9 @@ mkdir -p "$log"
 export root stages py exp phase log
 printf '%s\n' 10 11 12 13 14 | xargs -P 2 -n 1 bash -c '
   set -e
+  if [ "$phase" = historical ]; then
+    nice -n 19 "$py" -u "$exp/training.py" "$root" --seed "$1" > "$log/training_s$1.log" 2>&1
+  fi
   for stage in $stages; do
     nice -n 19 "$py" -u "$exp/control_horizons.py" "$root" operate --stage "$stage" --seed "$1"
   done > "$log/${phase}_s$1.log" 2>&1
