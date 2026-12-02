@@ -56,7 +56,7 @@ def main():
                     'neutral':neutral[:,:,h-1],'morning_replay':free[:,t-1]}
             errs={k:np.abs(v-truth).mean(1) for k,v in models.items()}
             for k,v in errs.items():store(label,k,v)
-            for k in models.keys()-{'recorded'}:
+            for k in ('persistence','clock','neutral','morning_replay'):
                 _,lo,hi=store(label,k+'_minus_recorded',errs[k]-errs['recorded'])
                 if k=='persistence':
                     verdict[period][label]='기록 재생 우세' if lo>0 else '지속 우세' if hi<0 else '미결'
