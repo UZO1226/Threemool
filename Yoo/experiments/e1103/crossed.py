@@ -39,7 +39,7 @@ def fit_path(variant,seed,days):
     path=folder/'surrogate.pkl'
     if not path.exists():
         dataset=pd.read_pickle(PREP/'data.pkl')
-        train=dataset['data'].loc[days].copy()
+        train=pd.concat([dataset['data'].loc[day] for day in days])
         assert len(days)==108 and len(train)==96*108
         trainer=T.base.f.park.choices.folds.train_gbm
         temp=folder/'fit.part.pkl'
