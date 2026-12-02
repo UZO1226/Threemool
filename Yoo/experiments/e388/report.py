@@ -34,12 +34,22 @@ def report(root, seeds, out):
             assert np.all(picks[code == 0] == 0)
             actual_day = np.stack([value.physical(arms[a], 95)[:, 0] for a in value.NAMES], axis=1)
             actual_day -= actual_day[:, :1].copy()
+            time = np.arange(95)[None, :]
+            trial_mask = (time >= starts[:, None]) & (time < starts[:, None] + 6)
+            after_mask = time >= starts[:, None] + 6
+            def zone_delta(mask):
+                volumes = np.column_stack([np.where(mask, arms[a][:, :95, 0], 0.).sum(1) * .25
+                                           for a in value.NAMES])
+                return volumes - volumes[:, :1]
+            actual_trial, actual_after = zone_delta(trial_mask), zone_delta(after_mask)
+            np.testing.assert_allclose(actual_trial + actual_after, actual_day, atol=1e-8, rtol=0)
             query = value.features(arms["off"], starts)[:, use] / scale[use]
             for i in np.flatnonzero(code):
                 h = value.estimate(x[k], y[k], query[i], True)[:, 0, 0]
                 for a, action in enumerate(value.NAMES[1:], 1):
                     row = dict(seed=seed, world=world, day=day[i], member=member[i], action=action,
-                               actual=actual_day[i, a], history=h[a]-h[0],
+                               actual=actual_day[i, a], actual_trial=actual_trial[i, a],
+                               actual_after=actual_after[i, a], history=h[a]-h[0],
                                six=projection[i, a, 0]-projection[i, 0, 0],
                                day_forecast=projection[i, a, 1]-projection[i, 0, 1])
                     errors.append(row)

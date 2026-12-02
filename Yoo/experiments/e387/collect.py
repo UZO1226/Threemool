@@ -8,8 +8,6 @@ import sys
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "e380"))
-import archive
 
 PROJECT = "e387_day_phases"
 
@@ -26,6 +24,9 @@ def split_volume(path, codes):
 
 
 def collect(root, seed):
+    sys.path.insert(0, str(HERE.parent / "e380"))
+    import archive
+
     study = archive.pi.HistoricalStudy(seed, root / PROJECT)
     source = root / archive.PROJECT / f"s{seed}"
     with (study.out / ".lock").open("a") as lock:
