@@ -1,0 +1,44 @@
+{
+  "train": {
+    "counts": {
+      "low": 129,
+      "mid": 221,
+      "high": 55
+    },
+    "controls": true,
+    "low_direction": false,
+    "high_direction": false,
+    "monotone": false,
+    "magnitude": false,
+    "direction_candidate": false,
+    "magnitude_candidate": false
+  },
+  "held": {
+    "counts": {
+      "low": 49,
+      "mid": 70,
+      "high": 16
+    },
+    "controls": false,
+    "low_direction": false,
+    "high_direction": false,
+    "monotone": false,
+    "magnitude": false,
+    "direction_candidate": false,
+    "magnitude_candidate": false
+  },
+  "dev_raw": {
+    "counts": {
+      "low": 102,
+      "mid": 25,
+      "high": 8
+    },
+    "controls": false,
+    "low_direction": true,
+    "high_direction": false,
+    "monotone": false,
+    "magnitude": true,
+    "direction_candidate": false,
+    "magnitude_candidate": false
+  }
+}

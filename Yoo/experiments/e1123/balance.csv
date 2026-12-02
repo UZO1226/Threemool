@@ -1,0 +1,4 @@
+period,start_nh_smd,inflow_smd,trigger,eligible,matched,days,distinct_controls,post_nh_smd,post_inflow_smd,residual_diff
+train,-0.42177147062692394,-0.04609761395192423,False,129,0,0,0,,,
+held,-0.21846428067385448,-0.0903851305026566,False,49,0,0,0,,,
+dev_raw,0.2761342963084754,-0.02597901914496057,False,102,0,0,0,,,
