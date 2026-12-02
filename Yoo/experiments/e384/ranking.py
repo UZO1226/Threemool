@@ -52,7 +52,7 @@ def test():
     assert vote(wins,np.array([True,False,False,False]))==(0,1)
 
 
-def run(root):
+def run(root, *, extra_inputs=None, out=HERE):
     test()
     baseline=pd.read_csv(weighted.HERE/"decisions.csv").query("method=='learned'").set_index(["seed","sample","world","day","member"])
     rows,metrics=[],[]
@@ -82,16 +82,26 @@ def run(root):
             yg=-100*(y[...,0]-y[:,:,:,0:1,:,0])/base[:,None,None,None,:]
             check=np.einsum("wdmah,wh->dma",yg,w.reshape(2,2)).reshape(-1,4)
             np.testing.assert_allclose(train_score,check,rtol=0,atol=1e-8)
-            center=x.mean(axis=(0,1,2))
-            models={m:fit_pairs(x-center,train_score,m=="cost_weighted") for m in ("cost_weighted","equal")}
+            specs=({"cost_weighted":(True,None,None), "equal":(False,None,None)} if extra_inputs is None
+                   else extra_inputs(root,seed,dates,tests))
+            models={}
+            centers={}
+            for name,(cost_weight,added,_) in specs.items():
+                inputs=x if added is None else np.concatenate((x,added),axis=-1)
+                centers[name]=inputs.mean(axis=(0,1,2))
+                models[name]=fit_pairs(inputs-centers[name],train_score,cost_weight)
             targets=-100*(actual-actual[:,:,0:1,:])/base[:,:,None,None]
             paired=np.einsum("whan,wh->na",targets,w.reshape(2,2))
-            for world,data in zip(value.WORLDS,tests):
+            for world_index,(world,data) in enumerate(zip(value.WORLDS,tests)):
                 day,member,codes,arms=data
                 query=value.features(arms["off"],np.where(codes>0,6*((codes-1)//3)+12,120))[:,use]/scale[use]
-                votes={m:np.column_stack([np.full(len(day),model) if isinstance(model,bool) else model.predict(query-center)
-                                          for model in ensemble]) for m,ensemble in models.items()}
-                choices={m:np.zeros(len(day),int) for m in ("cost_weighted","equal","regression")}
+                votes={}
+                for name,ensemble in models.items():
+                    added=specs[name][2]
+                    inputs=query if added is None else np.column_stack((query,added[world_index]))
+                    votes[name]=np.column_stack([np.full(len(day),model) if isinstance(model,bool)
+                        else model.predict(inputs-centers[name]) for model in ensemble])
+                choices={m:np.zeros(len(day),int) for m in (*specs,"regression")}
                 for i in np.flatnonzero(codes):
                     pred=np.stack([value.estimate(ox,oy,query[i],True) for ox,oy in zip(x,y)])
                     admissible=((pred-pred[:,0:1])[...,1:]<=[0.,0.,.05]).all(axis=(0,2,3))
@@ -121,9 +131,9 @@ def run(root):
                                             saving_pct=pct,half=safe and pct>=.5,hurt_water=(diff[:,1:]>[0.,0.,.05]).any(1).sum(),
                                             **dict(zip(value.directions.old.scores.MEASURES,mean))))
     metrics=pd.DataFrame(metrics)
-    metrics.to_csv(HERE/"metrics.csv",index=False)
-    metrics.groupby(["sample","method","seed"]).half.all().to_csv(HERE/"by_seed.csv")
-    pd.DataFrame(rows).to_csv(HERE/"decisions.csv",index=False)
+    metrics.to_csv(out/"metrics.csv",index=False)
+    metrics.groupby(["sample","method","seed"]).half.all().to_csv(out/"by_seed.csv")
+    pd.DataFrame(rows).to_csv(out/"decisions.csv",index=False)
 
 
 if __name__=="__main__":
