@@ -9,7 +9,7 @@ import torch
 
 EXP = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(EXP/"e292"))
-from calendar_dates import HistoricalStudy, WORLDS, date_row, evaluate, park, publish
+from calendar_dates import HistoricalStudy, WORLDS, evaluate, options, park, publish
 from run_stopping import collect, costs, physical_step, recovery_brake
 from profiles import PROFILES
 
@@ -97,7 +97,15 @@ def prepare(root, seed):
                 raw=collect(study,"intermediate",world,base,starts=ODD)
                 direct=rollout(study,world,batch,lambda slot,x: np.full(len(x),42 if slot==13 else 0))
                 for day in missing:
-                    row=date_row(raw,day)
+                    idx=np.flatnonzero(raw["day"]==day)
+                    np.testing.assert_array_equal(raw["member"][idx],np.arange(5))
+                    sensors=raw["obs"][:,idx][:,:,[5,9]]
+                    np.testing.assert_array_equal(sensors,np.repeat(sensors[:,:1],5,axis=1))
+                    recorded=np.asarray(study.days[day]["exo"])[list(ODD)][:,[0,4]]
+                    expected=np.asarray(recorded/[1000.,50.],dtype=np.float32)
+                    np.testing.assert_array_equal(sensors[:,0],expected)
+                    row=dict(day=np.array(day),member=raw["member"][idx],readings=expected,
+                             volume=raw["volume"][idx],outcomes=options(raw["delta"][:,idx]))
                     with np.load(parent/"training"/world/f"{day}.npz") as old:
                         np.testing.assert_array_equal(row["member"],old["member"])
                         np.testing.assert_allclose(row["volume"],old["volume"],atol=1e-9,rtol=0)
