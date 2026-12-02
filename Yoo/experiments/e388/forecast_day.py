@@ -20,7 +20,7 @@ METHODS = ("history", "six", "day")
 
 
 @torch.no_grad()
-def forecast(agent, dyn, guard, obs, exo, frac, prev_zone, first, steps):
+def forecast(agent, dyn, guard, obs, exo, frac, prev_zone, first, steps, *, exo_path=None, frac_path=None):
     """Return the four arms' total projected volume up to six steps and until today ends."""
     n, members = len(obs), dyn.n_members
     assert steps > 0 and first.shape == (n, 4)
@@ -35,9 +35,22 @@ def forecast(agent, dyn, guard, obs, exo, frac, prev_zone, first, steps):
     volume = np.zeros_like(flow, dtype=float)
     context = SimpleNamespace(t=0, member=np.tile(np.arange(members), n * 4),
                               x={"exo": covariates[:, None, :], "frac": fraction[:, None, :]})
+    if exo_path is not None:
+        np.testing.assert_array_equal(exo_path[:, 0], exo)
+        assert exo_path.shape == (n, steps, exo.shape[-1])
+    if frac_path is not None:
+        np.testing.assert_array_equal(frac_path[:, 0], frac)
+        assert frac_path.shape == (n, steps, frac.shape[-1])
     for h in range(steps):
         nh = state[:, 0].astype(float)
         if h:
+            if exo_path is not None:
+                covariates[:] = np.repeat(exo_path[:, h], copies, axis=0)
+                state[:, 5] = covariates[:, 0] / 1000.
+                state[:, 6] = covariates[:, 1] / 10.
+                state[:, 9] = covariates[:, 4] / 50.
+            if frac_path is not None:
+                fraction[:] = np.repeat(frac_path[:, h], copies, axis=0)
             clock = angle + 2 * np.pi * h / 96
             covariates[:, 2] = np.sin(clock)
             covariates[:, 3] = np.cos(clock)
