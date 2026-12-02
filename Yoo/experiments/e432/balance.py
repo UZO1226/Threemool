@@ -25,12 +25,12 @@ def difference(values, neutral):
     return delta/UNIT
 
 
-def choose(scores):
+def choose(scores, masks=IDS):
     violation = np.maximum(scores.max(axis=(1,2)),0)
     ids = np.flatnonzero(violation<=violation.min()+1e-10)
     air = scores[ids,:,0].max(axis=1)
     tied = ids[air<=air.min()+1e-10]
-    return min(tied,key=lambda i:(int(IDS[i]).bit_count(),IDS[i]))
+    return min(tied,key=lambda i:(int(masks[i]).bit_count(),masks[i]))
 
 
 def bank(root,seed):
