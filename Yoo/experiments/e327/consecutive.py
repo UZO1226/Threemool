@@ -43,12 +43,19 @@ def load_plans(root, seed, stage, dates):
 
 
 @torch.no_grad()
-def pair_rollout(study, world, dates, plans, first_enabled, second_enabled):
+def pair_rollout(study, world, dates, plans, first_enabled, second_enabled, *, memory=None):
     guard = recovery_brake(study.forecast)
     def off(slot, sensors):
         return np.zeros(len(sensors), int)
 
-    first = rollout(study, world, dates, Selector(plans) if first_enabled else off, guard=guard)
+    first_decision = Selector(plans) if first_enabled else off
+    def remember(slot, sensors):
+        order = first_decision(slot, sensors)
+        if memory is not None:
+            memory.observe_first(np.repeat(order, 5), study.envs[world].obs())
+        return order
+
+    first = rollout(study, world, dates, remember, guard=guard)
     env = continue_env(study.envs[world], study.days)
     for key in ("exo", "frac"):
         remaining = np.stack([study.days[successor(d)][key][25:] for d, _ in env.episodes])
@@ -66,12 +73,18 @@ def pair_rollout(study, world, dates, plans, first_enabled, second_enabled):
             sensors = env.obs()[:, [5, 9]]
             np.testing.assert_array_equal(sensors, np.repeat(reads[:, step // 6], 5, axis=0))
             order = np.repeat(decision(step // 6, sensors[::5]), 5)
+            if memory is not None:
+                order = memory.screen_second(order, env.obs())
             assert not (codes[order > 0] > 0).any()
             codes[order > 0] = order[order > 0]
         extra.append(physical_step(study, env, guard, factor(codes, step)))
     assert env.t == env.T
     expected = replay(plans, reads) if second_enabled else np.zeros(len(dates), int)
-    np.testing.assert_array_equal(codes, np.repeat(expected, 5))
+    proposed = np.repeat(expected, 5)
+    if memory is None:
+        np.testing.assert_array_equal(codes, proposed)
+    else:
+        assert ((codes == 0) | (codes == proposed)).all()
     volume = np.concatenate((np.stack([first[k] for k in KEYS], axis=2),
                              np.stack(extra, axis=1)), axis=1)
     return dict(day=first["day"], member=first["member"], code1=first["code"], code2=codes,
