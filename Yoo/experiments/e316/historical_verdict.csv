@@ -1,0 +1,5 @@
+method,fit,check,all_periods,joint_seeds
+both,0,1,0,
+clock_only,0,1,0,
+neither,1,1,1,10
+response_only,0,1,0,
