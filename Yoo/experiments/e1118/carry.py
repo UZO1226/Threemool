@@ -30,7 +30,7 @@ def replay(fit, condition, smoke):
             a, b = (daily.day_data[d] for d in dates[i:i + 2])
             pair_data[dates[i]] = {key: np.concatenate([a[key], b[key]]) for key in a}
             # sin and cos identify the recorded quarter-hour at both ends of the bridge.
-            angle = 2 * np.pi * np.arange(192) / 96
+            angle = 2 * np.pi * (12 + 15 * np.arange(192)) / 1440
             np.testing.assert_allclose(pair_data[dates[i]]["exo"][:, 2:4],
                                        np.column_stack([np.sin(angle), np.cos(angle)]), atol=1e-6)
         env = type(daily)(pair_data, dynamics)
