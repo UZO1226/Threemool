@@ -73,7 +73,7 @@ def run():
                 continue
             assert not np.intersect1d(fit_ids,test).size
             if method=='forward':
-                assert dates[fit_ids].max()<dates[test].min()
+                assert dates[fit_ids[-1]] < dates[test[0]]
             fit = cube[:,fit_ids].mean(1)
             folds.extend(member_scores(method,g,'raw',fit,cube[:,test].mean(1)))
             if g==5:
