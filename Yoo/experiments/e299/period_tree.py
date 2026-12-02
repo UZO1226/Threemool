@@ -20,7 +20,7 @@ class Rule:
         return np.where(rows[:, self.column] <= self.threshold, self.left, self.right)
 
 
-def best_rule(x, cost, volume, method):
+def best_rule(x, cost, volume, method, *, repeat_weeks=()):
     """cost[plant,day,schedule] has saved air and three increases in water costs."""
     if method not in METHODS:
         raise ValueError(method)
@@ -31,6 +31,10 @@ def best_rule(x, cost, volume, method):
     total_volume = volume.sum(axis=1)
     amounts = cost.sum(axis=1)
     allowed = (amounts[:, :, 1:] <= n * LIMIT).all(axis=(0, 2))
+    for week in repeat_weeks:
+        n_week = int(week.sum())
+        extra = cost[:, week, :, 1:].sum(axis=1)
+        allowed &= (amounts[..., 1:] + extra <= (n + n_week) * LIMIT).all(axis=(0, 2))
     savings = (100 * amounts[:, :, 0] / total_volume[:, None]).min(axis=0)
     action = int(np.where(allowed, savings, -np.inf).argmax())
     best = Rule(-1, 0., action, action, float(savings[action]))
@@ -48,6 +52,11 @@ def best_rule(x, cost, volume, method):
             right = cost[:, ~mask].sum(axis=1)
             combined = left[:, :, None] + right[:, None, :]
             feasible = (combined[..., 1:] <= n * LIMIT).all(axis=(0, 3))
+            for week in repeat_weeks:
+                extra_left = cost[:, mask & week, :, 1:].sum(axis=1)
+                extra_right = cost[:, ~mask & week, :, 1:].sum(axis=1)
+                stressed = combined[..., 1:] + extra_left[:, :, None] + extra_right[:, None, :]
+                feasible &= (stressed <= (n + week.sum()) * LIMIT).all(axis=(0, 3))
             if method == "leaf_fcsrl":
                 left_ok = (left[..., 1:] <= count * LIMIT).all(axis=(0, 2))
                 right_ok = (right[..., 1:] <= (n - count) * LIMIT).all(axis=(0, 2))
@@ -62,7 +71,7 @@ def best_rule(x, cost, volume, method):
     return best
 
 
-def plans(training, features, dates, query, stage):
+def plans(training, features, dates, query, stage, *, methods=METHODS, tree_fit=None):
     days = training["day"]
     cuts = np.arange(len(days)) // 7
     assert len(days) == 84 and features.shape == (84, 12) and query.shape == (len(dates), 12)
@@ -76,12 +85,13 @@ def plans(training, features, dates, query, stage):
         assert np.all(dates > days[-1])
         folds = np.full(len(dates), -1)
     out = dict(day=dates, training_days=days, opening=query[:, :11], feasibility=query[:, 11], excluded_week=folds)
-    for method in METHODS:
+    for method in methods:
         codes = np.zeros(len(dates), dtype=int)
         rules = np.empty((len(dates), 5))
         for fold in np.unique(folds):
             keep, test = cuts != fold, folds == fold
-            rule = best_rule(features[keep], training["cost"][:, keep], training["volume"][:, keep], method)
+            args = features[keep], training["cost"][:, keep], training["volume"][:, keep], method
+            rule = best_rule(*args) if tree_fit is None else tree_fit(*args, cuts[keep])
             codes[test] = rule.prescribe(query[test])
             rules[test] = [rule.column, rule.threshold, rule.left, rule.right, rule.saving]
         out[method] = codes
