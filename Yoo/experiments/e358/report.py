@@ -15,7 +15,7 @@ ARMS=("original","both","cut","raise")
 MEASURES=("air","nh","do","mean_nh4")
 
 
-def cell(root,seed,stage,world,events):
+def cell(root,seed,stage,world,events, *, arm_files=None):
     key=dict(seed=seed,stage=stage,world=world)
     cell_path=Path(f"s{seed}")/stage/world
     archive=root/"e325_overnight"/cell_path
@@ -28,11 +28,13 @@ def cell(root,seed,stage,world,events):
     ix=pd.MultiIndex.from_arrays([day,member],names=["day","member"])
     np.testing.assert_array_equal(ix.isin(groups.index),codes>0)
     loss=ix.isin(groups.index[(groups.crossed)&(groups.final_saving<=0.)])
-    metrics,operations,subgroups=[],[],[]
-    for arm in ARMS:
+    metrics,operations,subgroups,responses=[],[],[],[]
+    if arm_files is None:
+        arm_files={arm:root/PROJECT/cell_path/(arm+".npz") for arm in ARMS[1:]}
+    for arm in ("original", *arm_files):
         trace=original
         if arm!="original":
-            with np.load(root/PROJECT/cell_path/(arm+".npz")) as f:
+            with np.load(arm_files[arm]) as f:
                 for k,v in (("day",day),("member",member),("code",codes)):
                     np.testing.assert_array_equal(f[k],v)
                 trace,audit=f["trace"],f["audit"]
@@ -44,6 +46,14 @@ def cell(root,seed,stage,world,events):
                 local_up_m3=.25*np.maximum(change,0).sum()/len(day),
                 local_down_m3=-.25*np.minimum(change,0).sum()/len(day)))
         for horizon,stop in (("day",95),("total",120)):
+            if arm != "original":
+                local = .25 * change[:,:stop].sum(axis=1)
+                same_state_base = np.where(active, base, original[:,:,0])
+                response = .25 * (same_state_base[:,:stop]-original[:,:stop,0]).sum(axis=1)
+                net = .25 * (trace[:,:stop,0]-original[:,:stop,0]).sum(axis=1)
+                np.testing.assert_allclose(local+response, net, atol=1e-8, rtol=0)
+                responses.append(dict(**key,arm=arm,horizon=horizon,local=local.mean(),
+                                      response=response.mean(),net=net.mean()))
             b=physical(neutral,stop)
             delta=physical(trace,stop)-b
             means=delta.mean(axis=0)
@@ -58,18 +68,18 @@ def cell(root,seed,stage,world,events):
                 subgroups.append(dict(**key,arm=arm,horizon=horizon,group=name,paths=int(mask.sum()),
                     air_saved_paths=int((delta[mask,0]<0.).sum()),**dict(zip(MEASURES,v))))
             np.testing.assert_allclose(sum(parts),means,atol=1e-8,rtol=0)
-    return metrics,operations,subgroups
+    return metrics,operations,subgroups,responses
 
 
 def run(root):
     events=pd.read_csv(root/"e357_savings_crossings"/"events.csv")
-    tables=([],[],[])
+    tables=([],[],[],[])
     for seed in range(10,15):
         for stage in ("fit","check"):
             for world in ("raw","refit"):
                 for target,rows in zip(tables,cell(root,seed,stage,world,events)):
                     target.extend(rows)
-    metrics,activity,subgroups=map(pd.DataFrame,tables)
+    metrics,activity,subgroups,responses=map(pd.DataFrame,tables)
     loss=subgroups.query("arm=='original' and group=='original_final_loss' and horizon=='total'")
     assert loss.paths.sum()==305 and loss.air_saved_paths.sum()==0
     ref=pd.read_csv(HERE.parent/"e354/metrics.csv").query("arm=='original'")
@@ -80,7 +90,7 @@ def run(root):
     seeds=metrics.groupby(["arm","seed","stage"])[["positive","half"]].all().reset_index()
     six=pd.read_csv(HERE.parent/"e330/six_conditions.csv")[["seed","world"]].merge(
         metrics.query("stage=='fit' and horizon=='total'"),on=["seed","world"],validate="one_to_many")
-    for name,frame in (("metrics",metrics),("by_seed",seeds),("activity",activity),("groups",subgroups),("six_conditions",six)):
+    for name,frame in (("metrics",metrics),("by_seed",seeds),("activity",activity),("groups",subgroups),("six_conditions",six),("response",responses)):
         frame.to_csv(HERE/(name+".csv"),index=False)
     print(metrics.groupby(["arm","horizon"])[["positive","half"]].sum())
     print(seeds.groupby(["arm","seed"]).half.all().groupby("arm").sum())

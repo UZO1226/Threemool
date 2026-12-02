@@ -40,7 +40,7 @@ def request_for(wanted, base, dtype):
 
 
 @torch.no_grad()
-def simulate(study, world, dates, codes, arm):
+def simulate(study, world, dates, codes, arm, *, check_candidate=None):
     env = study.envs[world]
     env.reset(old.all_episodes(dates,5))
     guard = recovery_brake(study.forecast)
@@ -68,6 +68,8 @@ def simulate(study, world, dates, codes, arm):
             alternate,_ = guard(obs,proposed,env)
             candidate = old.action_to_air(alternate)
             choose = allowed & inside(candidate-base,wanted-base)
+            if check_candidate is not None and choose.any():
+                choose = check_candidate(t, env, obs, command, alternate, choose)
             command[choose] = alternate[choose]
             audit[active,t] = np.column_stack((base,goal,candidate))[active]
         _,_,_,_,info = env.step(command)
