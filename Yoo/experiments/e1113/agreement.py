@@ -8,7 +8,12 @@ from scipy.stats import rankdata
 from refit_paths import CONDITIONS, FITS, HERE, OUT, SOURCE
 import sys
 sys.path.insert(0, str(HERE.parent / "e1112"))
-from report import MODELS, estimates, extract
+from importlib.util import module_from_spec, spec_from_file_location
+
+report_spec = spec_from_file_location('paired_report', HERE.parent/'e1112/report.py')
+paired_report = module_from_spec(report_spec)
+report_spec.loader.exec_module(paired_report)
+MODELS, estimates, extract = paired_report.MODELS, paired_report.estimates, paired_report.extract
 
 PAIRS = list(combinations(range(8), 2))
 HALVES = [(0, *other) for other in combinations(range(1,8),3)]
