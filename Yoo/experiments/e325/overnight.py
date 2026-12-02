@@ -1,4 +1,4 @@
-"""Follow a frozen daily aeration intervention to 06:00 without resetting the plant or controller."""
+"""Follow a frozen daily aeration intervention to 06:12 without resetting the plant or controller."""
 import argparse
 from copy import copy
 from datetime import date, timedelta
@@ -27,6 +27,22 @@ ANCHORS = {f"t{step}_{name}":3*(step//6)+profile
 
 def successor(day):
     return (date.fromisoformat(str(day)) + timedelta(days=1)).isoformat()
+
+
+def calendar_windows(study,stages):
+    index=pd.read_pickle(study.prep/"data.pkl")["data"].index
+    rows=[]
+    for stage in stages:
+        for d in study.dates[stage]:
+            start=pd.Timestamp(d)
+            period=index[(index>=start)&(index<start+pd.Timedelta(days=2))]
+            expected=pd.date_range(start+pd.Timedelta(minutes=12),periods=192,freq="15min")
+            np.testing.assert_array_equal(period.to_numpy(),expected.to_numpy())
+            assert period[96].date().isoformat()==successor(d)
+            rows.append(dict(stage=stage,day=d,start=period[0],coarse_late=period[72],
+                             shifted_late=period[78],day_end=period[95],next_start=period[96],
+                             total_end=period[120]))
+    return pd.DataFrame(rows)
 
 
 def continue_env(env, records):
@@ -130,6 +146,7 @@ def compare(trace,base):
 
 def run(root,seed,phase,stages=STAGES):
     study=HistoricalStudy(seed,root/PROJECT)
+    calendar_windows(study,stages)
     methods=("neutral","coarse",*ANCHORS) if phase=="fixed" else ("neutral","interleaved")
     with (study.out/".run.lock").open("a") as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
