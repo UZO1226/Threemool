@@ -9,3 +9,4 @@ for seed in 10 11 12 13 14; do
     nice -n 19 "$runner" -u "$here/controller.py" "$results" --seed "$seed"
 done
 nice -n 19 "$runner" "$here/controller.py" "$results"
+nice -n 19 "$runner" "$here/verify_replays.py" "$results"
