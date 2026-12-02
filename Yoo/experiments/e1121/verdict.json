@@ -1,0 +1,22 @@
+{
+  "held_last_0": {
+    "F_cells": 0,
+    "F_candidate": false,
+    "M_candidate": false
+  },
+  "held_last_1": {
+    "F_cells": 0,
+    "F_candidate": false,
+    "M_candidate": false
+  },
+  "dev_raw_last_0": {
+    "F_cells": 0,
+    "F_candidate": false,
+    "M_candidate": false
+  },
+  "dev_raw_last_1": {
+    "F_cells": 0,
+    "F_candidate": false,
+    "M_candidate": false
+  }
+}
