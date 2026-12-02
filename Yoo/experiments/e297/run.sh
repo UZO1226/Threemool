@@ -15,8 +15,10 @@ printf '%s\n' 10 11 12 13 14 | xargs -P 2 -n 1 bash -c '
     seed=$1
     {
         nice -n 19 "$py" -u "$exp/pair_fit.py" "$root" "$seed"
+        nice -n 19 "$py" -u "$exp/verify_objective.py" "$root" "$seed"
         for stage in fit check; do
             nice -n 19 "$py" -u "$exp/run_pair.py" "$root" "$seed" "$stage"
         done
     } > "$log/seed_$seed.log" 2>&1
 ' _
+nice -n 19 "$py" -u "$exp/historical_results.py" "$root"
