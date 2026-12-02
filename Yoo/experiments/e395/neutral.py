@@ -1,5 +1,6 @@
 """Train on neutral-first data and choose the remaining direction after one observed transition."""
 import argparse
+import importlib.util
 from pathlib import Path
 import sys
 
@@ -7,7 +8,10 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "e393"))
 import choose
 import collect
-import report
+
+report_spec = importlib.util.spec_from_file_location("probe_report", HERE.parent / "e393/report.py")
+report = importlib.util.module_from_spec(report_spec)
+report_spec.loader.exec_module(report)
 
 COSTS = "e395_neutral_costs"
 POLICY = "e395_neutral_policy"
