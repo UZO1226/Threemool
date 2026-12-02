@@ -73,13 +73,17 @@ def load_cell(root, seed, stage, world):
         np.testing.assert_array_equal(member, data["member"])
         neutral = np.stack([data[k] for k in ("air", "nh4", "max_do")], axis=-1)
     assert len(set(zip(day, member))) == 60 and paths.shape == (5, 60, 120, 3)
-    contributions = []
+    return day, member, paths, neutral, contributions(paths, neutral)
+
+
+def contributions(paths, neutral):
+    values = []
     for end in ENDS:
         base = report.physical(neutral, end)
         delta = report.physical(paths, end) - base
         delta[..., 0] *= 100 / base[:, 0].mean()
-        contributions.append(delta.transpose(1, 0, 2) / len(day))
-    return day, member, paths, neutral, np.stack(contributions, axis=2)
+        values.append(delta.transpose(1, 0, 2) / len(neutral))
+    return np.stack(values, axis=2)
 
 
 def evaluate(cells, mode, key, tables):
@@ -89,7 +93,7 @@ def evaluate(cells, mode, key, tables):
         np.testing.assert_array_equal(day, data[0])
         np.testing.assert_array_equal(member, data[1])
     _, groups = np.unique(day, return_inverse=True)
-    if mode == "free":
+    if mode in ("free", "paired_member"):
         groups = np.arange(len(day))
     by_world = []
     for world, data in cells.items():
