@@ -1,0 +1,11 @@
+seed,method,check,fit
+10,pre,False,False
+10,projected,False,False
+11,pre,False,False
+11,projected,False,False
+12,pre,False,False
+12,projected,False,False
+13,pre,False,False
+13,projected,False,False
+14,pre,False,False
+14,projected,True,False

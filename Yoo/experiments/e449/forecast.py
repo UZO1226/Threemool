@@ -58,18 +58,23 @@ def build(case):
     return Bank(sample.days[rows],np.stack(features,axis=1),remainder,sample.neutral[rows,:,0])
 
 
+def neighbors_for(bank, keep, query, bit, width):
+    hist = bank.features[keep,bit,:width]
+    scale = hist.std(axis=0)
+    scale[scale<1e-8]=1
+    distance = np.square((hist-query[bit,:width])/scale).sum(axis=1)
+    nearest = keep[np.argsort(distance,kind="stable")]
+    _, first = np.unique(bank.day[nearest],return_index=True)
+    neighbors = nearest[np.sort(first)[:5]]
+    assert len(np.unique(bank.day[neighbors]))==len(neighbors)
+    return neighbors
+
+
 def estimate(bank, keep, query, cost, width):
     delta = np.empty((len(direct.IDS),2,4))
     reference = np.empty((len(direct.IDS),2))
     for bit in range(2):
-        hist = bank.features[keep,bit,:width]
-        scale = hist.std(axis=0)
-        scale[scale<1e-8]=1
-        distance = np.square((hist-query[bit,:width])/scale).sum(axis=1)
-        nearest = keep[np.argsort(distance,kind="stable")]
-        _, first = np.unique(bank.day[nearest],return_index=True)
-        neighbors = nearest[np.sort(first)[:5]]
-        assert len(np.unique(bank.day[neighbors]))==len(neighbors)
+        neighbors = neighbors_for(bank,keep,query,bit,width)
         chosen = FIRST==bit
         delta[chosen] = bank.remainder[neighbors].mean(0)[chosen]+cost[bit]
         reference[chosen] = bank.air_base[neighbors].mean(0)
@@ -90,7 +95,7 @@ def select(banks, eligible, query, cost, method):
     return int(direct.IDS[i]), differences
 
 
-def live(study, case, stage, world, dyn, banks, method):
+def live(study, case, stage, world, dyn, banks, method, selector=select):
     start = np.where(case.code,12+6*((case.code-1)//3),120)
     dates = case.day.astype("datetime64[D]")
     dates_used = np.unique(dates)
@@ -123,7 +128,7 @@ def live(study, case, stage, world, dyn, banks, method):
             terms = immediate(flow,predicted)
             for j,r in enumerate(rows):
                 query = np.column_stack((np.broadcast_to(x[j],(2,6)),[t,t],flow[j],predicted[j]-x[j,3:5]))
-                picks[r], costs = select(banks,candidates[dates[r]],query,terms[j],method)
+                picks[r], costs = selector(banks,candidates[dates[r]],query,terms[j],method)
                 count[r] += 1
                 if costs is not None:
                     predictions[r] = costs
