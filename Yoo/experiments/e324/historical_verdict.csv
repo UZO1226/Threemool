@@ -1,0 +1,5 @@
+method,fit,check,all_periods,joint_seeds
+coarse,0,2,0,
+interleaved,0,3,0,
+phase,0,4,0,
+shifted,1,2,0,
