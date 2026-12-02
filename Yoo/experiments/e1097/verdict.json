@@ -1,0 +1,15 @@
+{
+  "verdict": "미결",
+  "passes": 3,
+  "extra": 3,
+  "joint": 0,
+  "baseline": 4,
+  "baseline_sensitive": false,
+  "majority_mismatches": [
+    3
+  ],
+  "fine_max_extra": {
+    "raw": 0.10321731949509161,
+    "refit": 0.3024910917113246
+  }
+}
