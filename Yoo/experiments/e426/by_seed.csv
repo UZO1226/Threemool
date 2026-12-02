@@ -1,0 +1,16 @@
+seed,method,check,fit
+10,closed_loop,False,False
+10,initial_feedback,False,False
+10,uniform,False,False
+11,closed_loop,False,False
+11,initial_feedback,False,False
+11,uniform,False,False
+12,closed_loop,True,False
+12,initial_feedback,True,False
+12,uniform,True,False
+13,closed_loop,False,False
+13,initial_feedback,False,False
+13,uniform,False,False
+14,closed_loop,False,False
+14,initial_feedback,False,False
+14,uniform,False,False
