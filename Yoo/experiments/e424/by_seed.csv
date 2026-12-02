@@ -1,0 +1,16 @@
+plan,seed,feasible,actual_pass,additive_pass
+actual,10,True,True,False
+actual,11,True,True,False
+actual,12,True,True,False
+actual,13,True,True,False
+actual,14,True,True,False
+additive,10,False,False,False
+additive,11,False,False,False
+additive,12,True,False,True
+additive,13,True,False,True
+additive,14,False,False,False
+intersection,10,False,False,False
+intersection,11,False,False,False
+intersection,12,True,True,True
+intersection,13,True,True,True
+intersection,14,False,False,False
