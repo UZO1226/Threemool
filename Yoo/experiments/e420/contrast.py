@@ -123,7 +123,7 @@ def fit(cases, keep, water, *, response_world=None):
     return fit_response(cases, keep, values, prices, response_world=response_world)
 
 
-def fit_response(cases, keep, values, prices, *, response_world=None):
+def fit_response(cases, keep, values, prices, *, response_world=None, target_factors=None):
     policy = Policy(prices, {})
     if prices is None:
         return policy
@@ -137,12 +137,14 @@ def fit_response(cases, keep, values, prices, *, response_world=None):
     for slot in reversed(range(4)):
         width = 1 << slot
         xs, ys = [], []
-        for obs, action, outcome, leaf in zip(observations, actions, values, leaves):
+        for wi, (obs, action, outcome, leaf) in enumerate(zip(observations, actions, values, leaves)):
             for prefix in range(width):
                 node = width - 1 + prefix
                 valid = reachable(action, slot, prefix) & (action[node, :, 1] > action[node, :, 0])
                 x = features(obs[node], action[node], slot, np.full(len(rows), prefix))
                 difference = outcome[leaf[prefix + width], rows] - outcome[leaf[prefix], rows]
+                if target_factors is not None:
+                    difference = difference * target_factors[wi]
                 xs.append(x[valid])
                 ys.append(difference.reshape(len(rows), 8)[valid])
         policy.models[slot] = regress(np.concatenate(xs), np.concatenate(ys))
