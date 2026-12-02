@@ -97,7 +97,7 @@ def report(root, seeds):
             individual = alternatives.query('mode=="free"')
             assert individual.feasible.all() and individual.exact.min() >= paired.exact-1e-7
     result = dict(events=pd.DataFrame(events), fixed=metrics, bounds=bounds, witness=pd.DataFrame(tables[1]),
-                  metrics=pd.DataFrame(tables[2]))
+                  metrics=pd.DataFrame(tables[2]), minima=pd.DataFrame(tables[3]))
     grouped = bounds.groupby(["mode","stage","seed"]).half.all()
     result["by_seed"] = grouped.rename("half").reset_index()
     print(grouped.groupby(["mode","stage"]).sum().to_string(), flush=True)
