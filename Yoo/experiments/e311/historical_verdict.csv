@@ -1,0 +1,5 @@
+method,fit,check,all_periods,joint_seeds
+constant,1,1,1,10
+first_reading,1,1,1,10
+new_reading,0,2,0,
+retain,1,1,1,10

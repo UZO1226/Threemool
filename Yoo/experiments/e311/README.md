@@ -8,3 +8,9 @@
 bash Yoo/experiments/e311/run.sh /home/jio/fcsrl_src/results historical
 ~~~
 운전 코드 14a876a. 결과 경로 /home/jio/fcsrl_src/results/e311_second_observation.
+
+## 실험 58 결과
+
+둘째 판단 가능일은 적합 42건, 확인 38건이었다. 새 측정으로 원래 선택을 바꾼 6건과 8건은 전부 처음에 취소한 날에 새로 개입한 경우였다. 원래 약속한 폭기를 취소하거나 프로파일을 교체한 사례는 없었다. 첫 측정만 쓰는 대조와 비교하면 전체 일정은 각각 10건, 8건 달랐다. [실행 전환 집계](second_choices.csv)
+
+새 관측 방식이 수질과 공기 절감을 함께 달성한 시드는 적합 0/5, 확인 2/5(10, 14), 두 기간 공동 0/5였다. 첫 관측 대조, 단일 반응, 원 결정 유지 방식은 모두 시드 10에서만 공동 통과했다. 새로 얻은 측정으로 취소한 날의 결정을 바꿀 수 있었으나 개발 기준은 충족하지 못했다. [공정별 물리 지표](historical_metrics.csv), [기간 공동 판정](historical_verdict.csv)
