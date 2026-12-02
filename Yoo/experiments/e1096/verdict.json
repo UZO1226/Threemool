@@ -1,0 +1,12 @@
+{
+  "selected": {
+    "train": 0.8,
+    "held": 1.5
+  },
+  "monotone": [
+    true,
+    true
+  ],
+  "outcome": "학습에서 선택한 문턱의 NH4 한도 전이 실패",
+  "simultaneous": false
+}
