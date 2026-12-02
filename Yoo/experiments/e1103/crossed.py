@@ -108,6 +108,7 @@ def run(variant,seed,smoke):
         if variant=='A' and seed in [0,198]:
             verify_archive(seed,draw,codes,values,np.arange(len(left)),SELECT[:len(right)])
         metrics.append(values)
+        print(variant, seed, int(draw), "verified draw", flush=True)
     if not smoke:
         tmp=dest.with_suffix('.part.npz')
         np.savez_compressed(tmp,metrics=metrics,codes=codes,day=days,train=train,draw=draws,
