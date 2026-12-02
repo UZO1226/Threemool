@@ -1,5 +1,5 @@
 """Measure the date-specific opportunities retained after deferring the first intervention slot."""
-from pathlib import Path
+import fcntl
 
 import numpy as np
 import pandas as pd
@@ -53,5 +53,7 @@ def compare(root, seed, stage, tables):
                              saving_pct=pct, nh_minutes=nh, do_minutes=oxy, mean_nh4=level,
                              strong=bool(air_pass and nh<=0 and oxy<=0 and level<=.05)))
     frame = pd.DataFrame(rows)
-    save_complete(frame, out / f"opportunity_{stage}.csv")
+    with (out / ".opportunity.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        save_complete(frame, out / f"opportunity_{stage}.csv")
     return frame
