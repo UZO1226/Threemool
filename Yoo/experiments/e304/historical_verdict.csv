@@ -1,0 +1,5 @@
+method,fit,check,all_periods,joint_seeds
+always_wait,0,3,0,
+immediate,0,2,0,
+load_change,0,2,0,
+slot_only,0,2,0,

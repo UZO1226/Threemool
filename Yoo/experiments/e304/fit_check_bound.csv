@@ -1,0 +1,11 @@
+seed,stage,days,movable,combinations,water_feasible,best_common_pct,passed
+10,fit,12,3,8,0,,False
+10,check,12,5,32,0,,False
+11,fit,12,3,8,8,-0.09356225505511613,False
+11,check,12,5,32,32,1.0839891191251054,True
+12,fit,12,9,512,0,,False
+12,check,12,5,32,16,0.8116495383017153,True
+13,fit,12,12,4096,0,,False
+13,check,12,12,4096,4096,1.8831630158763393,True
+14,fit,12,1,2,0,,False
+14,check,12,0,1,1,0.0,False
