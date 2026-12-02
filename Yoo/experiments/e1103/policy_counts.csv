@@ -1,0 +1,5 @@
+group,arm,included,excluded,gained,lost
+4,frozen,12,0,0,12
+4,full,12,1,1,12
+5,frozen,11,12,1,0
+5,full,13,12,0,1
