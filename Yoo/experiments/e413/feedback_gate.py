@@ -33,7 +33,9 @@ def risk(agent, state, flow, inspect):
     return score
 
 
-def simulate(study, stage, world, case, method):
+def simulate(study, stage, world, case, method, *, direction=None):
+    if direction not in (None, "cut", "raise"):
+        raise ValueError(f"Unknown flow direction {direction}")
     start = np.where(case.code, 6*((case.code-1)//3)+12, 120)
     audit = np.full((len(start), 4, 4), np.nan)
     visits = np.zeros((len(start), 4), int)
@@ -60,6 +62,10 @@ def simulate(study, stage, world, case, method):
         np.testing.assert_array_equal(baseline[actual == base], proposal[actual == base])
         change = proposal[rows] - baseline[rows]
         take = change < 0 if method == "lower" else change > 0
+        if direction == "cut":
+            take &= feasible < base[rows]
+        elif direction == "raise":
+            take &= feasible > base[rows]
         allowed[rows] = take
         audit[rows, slot] = np.column_stack((base[rows], feasible, change, take))
         return allowed
