@@ -9,3 +9,5 @@ bash Yoo/experiments/e326/run.sh /home/jio/fcsrl_src/results historical
 ~~~
 
 원시 저장 위치는 /home/jio/fcsrl_src/results/e326_joint_horizons 다.
+
+저장된 학습 비용도 다섯 시드와 양 공정에서 별도로 검산했다. 12개 적합일과 다섯 공정 구성원, 총 600개 짝지은 경로에서 저녁 여섯 고정 행동의 당일 및 30시간 비용이 e325의 별도 운전과 절대 오차 1e-9 이내에서 일치했다. [보관 비용의 독립 검산](check_archive.py)
