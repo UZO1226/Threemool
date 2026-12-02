@@ -113,5 +113,8 @@ if __name__ == '__main__':
         for condition in CONDITIONS:
             evaluate(0, condition, smoke=True)
     else:
-        for condition in CONDITIONS:
+        conditions = [sys.argv[2]] if len(sys.argv) == 3 else CONDITIONS
+        for condition in conditions:
+            if condition not in CONDITIONS:
+                raise ValueError(f"Unknown evaluation period {condition}")
             evaluate(int(sys.argv[1]), condition)
