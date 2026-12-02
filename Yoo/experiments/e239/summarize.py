@@ -3,7 +3,7 @@ from itertools import combinations
 
 import numpy as np
 import pandas as pd
-from compensation import HERE, OUT, ARMS, STEPS
+from compensation import HERE, OUT, ARMS, it
 
 METRICS=["save","nh","nh_min","do_min"]
 
@@ -39,7 +39,7 @@ def main():
                 for k,v in [("day",days),("member",members),("split",splits)]:
                     np.testing.assert_array_equal(z[k],v)
                 for execution in (ARMS if arm in ARMS else ["cut"]):
-                    for step in (STEPS if arm in ARMS else [0]):
+                    for step in (it.STEPS if arm in ARMS else [0]):
                         v=z[f"{execution}_{step}"]
                         assert v.shape==(3,len(days),4) and np.isfinite(v).all()
                         diff=v-ref
