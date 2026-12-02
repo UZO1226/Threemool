@@ -13,3 +13,4 @@ for seed in {0..7}; do
     for world in raw refit; do echo "$world $seed"; done
 done | xargs -P8 -n2 "$py" probe.py
 "$py" report.py
+"$py" effects.py
