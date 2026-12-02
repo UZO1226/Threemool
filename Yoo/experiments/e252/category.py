@@ -1,5 +1,7 @@
 """Replay e251's saved categorical probabilities under the e252 execution protocol."""
 import sys
+from repeated_states import reuse_identical_predictions
+
 import joblib
 import numpy as np
 import pandas as pd
@@ -22,6 +24,7 @@ def run(cond, draw):
     if dest.exists():
         return
     tr, dev, env, floor = base.world('refit' if cond == 'dev_refit' else 'raw')
+    reuse_identical_predictions(env)
     days = tr[81:] if cond == 'held' else dev
     eps = [(d, m) for d in days for m in range(5)]
     n = len(eps)

@@ -2,6 +2,8 @@
 from pathlib import Path
 import sys
 
+from repeated_states import reuse_identical_predictions
+
 import joblib
 import numpy as np
 import pandas as pd
@@ -39,6 +41,7 @@ def evaluate(seed, condition, smoke=False):
     if path.exists() and not smoke:
         return
     tr, dev, env, floor = base.world('refit' if condition == 'dev_refit' else 'raw')
+    reuse_identical_predictions(env)
     days = tr[81:] if condition == 'held' else dev
     eps = [(d, m) for d in days for m in range(5)]
     model = joblib.load(base.ROOT/'e225/feedback.joblib')
