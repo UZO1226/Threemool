@@ -136,6 +136,23 @@ def evaluate(root, seed, stage):
     return pd.DataFrame(rows), detail
 
 
+def compare_pools(root, stage, metrics):
+    folder = root/PROJECT
+    seeds = sorted(metrics.seed.unique())
+    upper = metrics.query("pool=='three_proposals' and world=='raw'").set_index("seed")
+    rows = []
+    for seed in seeds:
+        oracle = pd.read_csv(folder/f"s{seed}"/f"opportunity_{stage}.csv").query("options=='full'")
+        np.testing.assert_array_equal(sorted(oracle.world),sorted(WORLDS))
+        rows.append(dict(seed=seed,stage=stage,
+                         proposal_optimum_pct=upper.loc[seed,"worst_pct"],
+                         proposal_upper_pct=upper.loc[seed,"solver_upper_pct"],
+                         proposal_pass=upper.loc[seed,"both_pass"],
+                         full_daily_witness_pct=oracle.saving_pct.min(),
+                         full_daily_pass=bool(oracle.strong.all())))
+    return pd.DataFrame(rows)
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root",type=Path)
@@ -159,3 +176,5 @@ if __name__ == "__main__":
                       args.root/PROJECT/f"period_proposal_metrics_{args.stage}.csv")
         save_complete(pd.concat(schedules).sort_values(["seed","day"]),
                       args.root/PROJECT/f"period_proposal_days_{args.stage}.csv")
+        save_complete(compare_pools(args.root,args.stage,pd.concat(periods)),
+                      args.root/PROJECT/f"period_proposal_comparison_{args.stage}.csv")
