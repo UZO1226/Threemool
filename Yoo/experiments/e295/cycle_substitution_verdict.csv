@@ -1,0 +1,13 @@
+method,mode,fit,check,early,late,all_periods,joint_seeds
+current_start,both_known,5,5,5,5,5,10 11 12 13 14
+current_start,known_air,4,3,5,1,1,13
+current_start,known_water,2,2,1,1,0,
+current_start,operated,2,2,0,0,0,
+paired_change,both_known,5,5,5,5,5,10 11 12 13 14
+paired_change,known_air,4,4,5,2,1,13
+paired_change,known_water,0,2,1,2,0,
+paired_change,operated,2,3,0,0,0,
+updated_inflow,both_known,5,5,5,5,5,10 11 12 13 14
+updated_inflow,known_air,4,4,5,1,1,13
+updated_inflow,known_water,2,0,1,0,0,
+updated_inflow,operated,0,1,0,0,0,

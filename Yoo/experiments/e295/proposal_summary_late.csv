@@ -1,0 +1,6 @@
+stage,pool,seed_count,seed_days,useful_days,mean_daily_min_pct,joint_pass,joint_seeds
+late,current_start,5,100,11,0.07302151270482385,0,
+late,paired_change,5,100,11,0.05769484401928514,0,
+late,updated_inflow,5,100,13,0.08217798057185284,0,
+late,three_proposals,5,100,18,0.12997610288133504,0,
+late,all_schedules,5,100,84,1.5499696142023474,5,10 11 12 13 14

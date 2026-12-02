@@ -1,0 +1,56 @@
+experiment,method,stage,passing_worlds,joint_count,joint_seeds
+e293,current_start,fit,5,2,13 14
+e293,current_start,check,7,2,13 14
+e293,current_start,early,2,0,
+e293,current_start,late,1,0,
+e293,current_start,all,15,0,
+e293,donor_start,fit,1,0,
+e293,donor_start,check,5,2,10 11
+e293,donor_start,early,1,0,
+e293,donor_start,late,0,0,
+e293,donor_start,all,7,0,
+e293,archived_cost,fit,1,0,
+e293,archived_cost,check,5,2,10 11
+e293,archived_cost,early,0,0,
+e293,archived_cost,late,0,0,
+e293,archived_cost,all,6,0,
+e294,paired_change,fit,5,2,13 14
+e294,paired_change,check,8,3,12 13 14
+e294,paired_change,early,1,0,
+e294,paired_change,late,2,0,
+e294,paired_change,all,16,0,
+e294,current_start,fit,5,2,13 14
+e294,current_start,check,7,2,13 14
+e294,current_start,early,2,0,
+e294,current_start,late,1,0,
+e294,current_start,all,15,0,
+e294,archived_cost,fit,1,0,
+e294,archived_cost,check,5,2,10 11
+e294,archived_cost,early,0,0,
+e294,archived_cost,late,0,0,
+e294,archived_cost,all,6,0,
+e294,donor_start,fit,1,0,
+e294,donor_start,check,5,2,10 11
+e294,donor_start,early,1,0,
+e294,donor_start,late,0,0,
+e294,donor_start,all,7,0,
+e295,updated_inflow,fit,4,0,
+e295,updated_inflow,check,6,1,12
+e295,updated_inflow,early,1,0,
+e295,updated_inflow,late,0,0,
+e295,updated_inflow,all,11,0,
+e295,opening_inflow,fit,1,0,
+e295,opening_inflow,check,8,3,12 13 14
+e295,opening_inflow,early,0,0,
+e295,opening_inflow,late,0,0,
+e295,opening_inflow,all,9,0,
+e295,uniform_late,fit,3,0,
+e295,uniform_late,check,6,1,14
+e295,uniform_late,early,1,0,
+e295,uniform_late,late,0,0,
+e295,uniform_late,all,10,0,
+e295,current_start,fit,5,2,13 14
+e295,current_start,check,7,2,13 14
+e295,current_start,early,2,0,
+e295,current_start,late,1,0,
+e295,current_start,all,15,0,
