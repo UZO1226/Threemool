@@ -139,6 +139,8 @@ def run(root,seed,stage,historical,records,smoke):
                     for l,i in enumerate(rows):
                         records["routes"].append(dict(**tag,day=str(day[i]),member=member,mask=IDS[ids[l]],
                                                       **{f"prior_{key}_{end}":start[l,j,k]
+                                                         for j,end in enumerate(ENDS) for k,key in enumerate(NAMES)},
+                                                      **{f"settled_{key}_{end}":finish[l,j,k]
                                                          for j,end in enumerate(ENDS) for k,key in enumerate(NAMES)}))
                 assert (chosen>=0).all()
                 trace=case.paths[IDS[chosen],np.arange(len(day))]

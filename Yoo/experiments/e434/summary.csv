@@ -1,0 +1,17 @@
+reveal,check,fit,joint,minimal,exact
+0,4,0,0,False,none
+1,4,3,2,False,air
+2,4,0,0,False,nh
+3,4,2,2,False,"air,nh"
+4,4,0,0,False,do
+5,4,3,2,False,"air,do"
+6,4,0,0,False,"nh,do"
+7,4,2,2,False,"air,nh,do"
+8,5,0,0,False,mean_nh4
+9,5,3,3,False,"air,mean_nh4"
+10,5,0,0,False,"nh,mean_nh4"
+11,5,4,4,True,"air,nh,mean_nh4"
+12,5,0,0,False,"do,mean_nh4"
+13,5,3,3,False,"air,do,mean_nh4"
+14,5,0,0,False,"nh,do,mean_nh4"
+15,5,4,4,False,"air,nh,do,mean_nh4"
