@@ -1,5 +1,6 @@
 """Tabulate e293–295 against every registered comparator after their physical evaluations."""
 import argparse
+from contextlib import redirect_stdout
 from pathlib import Path
 import sys
 
@@ -56,7 +57,8 @@ if __name__=="__main__":
     p.add_argument("root",type=Path)
     a=p.parse_args()
     seeds=list(range(10,15))
-    verify(a.root,seeds,tuple(name[:4] for name in EXPERIMENTS))
+    with redirect_stdout(sys.stderr):
+        verify(a.root,seeds,tuple(name[:4] for name in EXPERIMENTS))
     tables={name:pd.read_csv(a.root/name/"metrics.csv") for name in EXPERIMENTS}
     summary=tabulate(tables,STAGES,seeds)
     for name,(primary,controls) in EXPERIMENTS.items():
