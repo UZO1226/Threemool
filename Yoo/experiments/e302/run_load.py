@@ -90,7 +90,10 @@ def operate(root, stage, seed, *, project=PROJECT, signals=SIGNALS, history_load
                 path = cell / (method + ".npz")
                 if not path.exists():
                     selector = controller(rules[method], signals[method])
-                    trace = evaluate(study, study.envs[world], episodes, method, None, select_profile=selector)
+                    observe = getattr(selector, "observe_step", None)
+                    env = study.envs[world]
+                    trace = evaluate(study, env, episodes, method, None, select_profile=selector,
+                                     observe_prefix=observe, prefix_length=env.T if observe is not None else 0)
                     publish(path, **trace, readings=np.stack(selector.received, axis=1),
                             code=np.repeat(selector.codes, 5),
                             **(controller_records(selector) if controller_records else {}))
