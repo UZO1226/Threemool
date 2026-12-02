@@ -14,4 +14,5 @@ for stage in "$@"; do
     printf '%s\n' 10 11 12 13 14 | xargs -P 2 -n1 bash -c '
         exec nice -n 19 "$py" -u "$exp/replay_air_forecast.py" "$r" --seed "$1" --stage "$stage"
     ' _
+    nice -n 19 "$py" -u "$exp/report_air_forecast.py" "$r" --stage "$stage"
 done
