@@ -27,11 +27,12 @@ def factor(codes, step):
 
 
 @torch.no_grad()
-def rollout(study, world, dates, selector):
+def rollout(study, world, dates, selector, *, guard=None):
     episodes=park.choices.old.all_episodes(dates,5)
     env=study.envs[world]
     env.reset(episodes)
-    guard=recovery_brake(study.forecast)
+    if guard is None:
+        guard=recovery_brake(study.forecast)
     codes=np.zeros(len(episodes),int)
     values, factors, signals=[],[],[]
     for step in range(env.T):
