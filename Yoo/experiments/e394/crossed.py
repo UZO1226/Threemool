@@ -45,7 +45,7 @@ def replay_neutral(study,world,day,member,codes,starts,learned,expected,paths):
 def run(root,seed,out):
     study = pi.HistoricalStudy(seed,root/PROJECT)
     learned = choose.learn(root,seed)
-    metrics,counts,decisions = [],[],[]
+    metrics,counts,decisions,responses = [],[],[],[]
     for world in value.WORLDS:
         day,member,codes,arms = value.directions.load(root,seed,"check",world)
         starts = np.where(codes,6*((codes-1)//3)+12,120)
@@ -74,6 +74,12 @@ def run(root,seed,out):
         sensed = (after["off"]!=after["cut"]).any(1)
         changed = choice["off"][rows]!=choice["cut"][rows]
         assert not (sensed & ~moved).any() and not (changed & ~sensed).any()
+        for j,i in enumerate(rows):
+            responses.append(dict(seed=seed,world=world,day=day[i],member=member[i],
+                                  first_flow_delta=paths["cut"][0,i,t[j],0]-paths["off"][0,i,t[j],0],
+                                  nh4_delta=after["cut"][j,0]-after["off"][j,0],
+                                  do_delta=after["cut"][j,1]-after["off"][j,1],
+                                  choice_changed=changed[j]))
         counts.append(dict(seed=seed,world=world,active=len(rows),different_air=moved.sum(),
                            different_sensor=sensed.sum(),different_choice=changed.sum()))
         replay_neutral(study,world,day,member,codes,starts,learned,choice["off"],paths["off"])
@@ -91,13 +97,13 @@ def run(root,seed,out):
                                         saving_pct=pct,safe=safe,half=safe and pct>=.5,
                                         **dict(zip(value.directions.old.scores.MEASURES,delta))))
     out.mkdir(parents=True,exist_ok=True)
-    for name,records in (("metrics",metrics),("changes",counts),("decisions",decisions)):
+    for name,records in (("metrics",metrics),("changes",counts),("decisions",decisions),("sensor_response",responses)):
         pd.DataFrame(records).to_csv(out/(name+".csv"),index=False)
 
 
 def summarize(root):
     raw = root/PROJECT
-    for name in ("metrics","changes","decisions"):
+    for name in ("metrics","changes","decisions","sensor_response"):
         df = pd.concat([pd.read_csv(raw/f"s{s}"/(name+".csv")) for s in range(10,15)],ignore_index=True)
         df.to_csv(HERE/(name+".csv"),index=False)
     metrics = pd.read_csv(HERE/"metrics.csv")

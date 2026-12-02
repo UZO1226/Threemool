@@ -25,8 +25,15 @@ def run(root,seeds,out):
                 paths=f["paths"]
             np.testing.assert_array_equal(paths[picks[:,1],np.arange(len(day))],trace)
             assert not picks[~active].any() and not picks[available==0].any()
+            pre_path=paths[picks[:,0],np.arange(len(day))]
+            changed=picks[:,0]!=picks[:,1]
+            changed_path=(trace!=pre_path).any(axis=(1,2))
+            assert not (changed_path & ~changed).any()
+            air_difference=value.physical(trace,120)[:,0]-value.physical(pre_path,120)[:,0]
             support.append(dict(seed=seed,world=world,active=active.sum(),no_admissible=(available[active]==0).sum(),
-                                at_least_two=(available[active]>=2).sum(),changed=(picks[:,0]!=picks[:,1]).sum()))
+                                at_least_two=(available[active]>=2).sum(),changed=changed.sum(),
+                                changed_path=changed_path.sum(),less_air=(air_difference < -1e-8).sum(),
+                                more_air=(air_difference > 1e-8).sum(),mean_air_change_m3=air_difference.mean()))
             methods={"pre":picks[:,0],"response":picks[:,1]}
             methods.update((name,np.where(active,j,0)) for j,name in enumerate(value.NAMES))
             for name,actions in methods.items():
