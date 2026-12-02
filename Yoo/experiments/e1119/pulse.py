@@ -9,6 +9,8 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "e1116"))
 import feedback as prior
+sys.path.insert(0, str(HERE.parent / "e241"))
+import branches
 
 OUT = prior.ROOT / "e1119"
 ARMS = ("neutral", "copy", "small_feedback", "small_replay", "large_feedback",
@@ -33,14 +35,14 @@ def replay(fit, cond, smoke):
             scale[6] = .999
         if START <= t < START + 12:
             scale[7] = .9
-        flow = prior.T.p.cp.it.limited(controller, env.state, env.x["exo"][:, t],
+        flow = branches.cp.it.limited(controller, env.state, env.x["exo"][:, t],
                                        scale.ravel(), floor).reshape(len(ARMS), n)
         if t == START:
             flow[2:4] = .999 * flow[0]
             flow[4:6] = .9 * flow[0]
         elif t > START:
             flow[[3, 5]] = flow[0]
-        _, _, _, _, info = env.step(prior.T.p.base.f.park.air_to_action(flow.ravel()))
+        _, _, _, _, info = env.step(branches.base.f.park.air_to_action(flow.ravel()))
         trace[:, :, t] = np.column_stack([info["air"], env.state[:, 0],
                                           env.state[:, 2:].max(1)]).reshape(len(ARMS), n, 3)
     np.testing.assert_array_equal(trace[[0, 7]], reference)
