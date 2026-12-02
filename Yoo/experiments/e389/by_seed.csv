@@ -1,0 +1,16 @@
+method,seed,half
+calibrated,10,False
+calibrated,11,False
+calibrated,12,True
+calibrated,13,False
+calibrated,14,False
+full,10,False
+full,11,False
+full,12,True
+full,13,False
+full,14,False
+zero,10,False
+zero,11,False
+zero,12,True
+zero,13,False
+zero,14,False
