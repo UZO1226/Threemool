@@ -58,17 +58,25 @@ def plan(root,study,model,donors,day,stage):
     return result
 
 
-def operate_stage(root,study,stage,model,donors):
+def prepare_plans(root,study,stage,model,donors,available_only=False):
     decisions = []
     folder = study.out/"plans"/stage
     folder.mkdir(exist_ok=True,parents=True)
     for day in study.dates[stage]:
         path = folder/f"{day}.npz"
         if not path.is_file():
+            source = root/PARENT/f"s{study.seed}"/"forecasts"/stage/f"{day}_choice.npz"
+            if available_only and not source.is_file():
+                break
             publish(path,**plan(root,study,model,donors,day,stage))
         with np.load(path) as f:
             assert f["day"].item()==day
             decisions.append(dict(f))
+    return decisions
+
+
+def operate_stage(root,study,stage,model,donors):
+    decisions = prepare_plans(root,study,stage,model,donors)
     for world,table in zip(WORLDS,read_tables(root,study.seed,stage,False)):
         neutral = baseline(root,study.seed,stage,world)
         opts = options(table["delta"])
@@ -89,7 +97,9 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root",type=Path)
     p.add_argument("seed",nargs="?",type=int,choices=range(10,15))
-    p.add_argument("--report",action="store_true",help="Aggregate completed physical runs and audit their verdicts")
+    modes = p.add_mutually_exclusive_group()
+    modes.add_argument("--plan-ready",action="store_true",help="Commit available mornings without using target-day outcomes")
+    modes.add_argument("--report",action="store_true",help="Aggregate completed physical runs and audit their verdicts")
     p.add_argument("--stages",nargs="+",choices=STAGES,default=STAGES)
     a = p.parse_args()
     if a.report:
@@ -105,7 +115,11 @@ if __name__ == "__main__":
     with (study.out/".operation.lock").open("a") as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
         for stage in a.stages:
-            operate_stage(a.root,study,stage,model,donors)
-        if tuple(a.stages)==tuple(STAGES):
+            if a.plan_ready:
+                decisions = prepare_plans(a.root,study,stage,model,donors,available_only=True)
+                print(a.seed,stage,len(decisions),"morning decisions committed",flush=True)
+            else:
+                operate_stage(a.root,study,stage,model,donors)
+        if not a.plan_ready and tuple(a.stages)==tuple(STAGES):
             report(a.root,[a.seed],STAGES,WORLDS,PROJECT,SOURCES)
             verify(a.root,[a.seed],("e296",))
