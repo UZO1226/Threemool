@@ -1,0 +1,12 @@
+{
+  "transfer_candidate": false,
+  "removal_insufficient": true,
+  "low_days": 15,
+  "paired": 16,
+  "gap_delta": -0.015926258821830463,
+  "interval": [
+    -0.03245272219028601,
+    0.0009634782180492674
+  ],
+  "lower_gap": false
+}
