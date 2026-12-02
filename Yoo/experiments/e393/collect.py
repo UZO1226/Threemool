@@ -25,8 +25,10 @@ def response(trace, starts):
     return out
 
 
-def collect(root,seed):
-    study = archive.pi.HistoricalStudy(seed,root/PROJECT)
+def collect(root,seed,*,prefix="cut",project=PROJECT):
+    first_mode = NAMES.index(prefix)
+    assert prefix in ("cut","off")
+    study = archive.pi.HistoricalStudy(seed,root/project)
     with (study.out/".lock").open("a") as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
         for world in archive.pi.WORLDS:
@@ -50,10 +52,10 @@ def collect(root,seed):
                 following = {d:archive.successor(d) if d in codes_by_day else d for d in batch}
                 values = {}
                 first_obs = None
-                for action in ("off","raise","both"):
+                for action in (a for a in NAMES if a != prefix):
                     j = NAMES.index(action)
                     def switch(t, obs, log, base, goal, candidate, available):
-                        mode = np.where(t==starts,1,j)
+                        mode = np.where(t==starts,first_mode,j)
                         take = (((mode&1)>0)&(candidate<base)) | (((mode&2)>0)&(candidate>base))
                         return (t>=starts)&(t<starts+6)&take
                     path,audit = archive.pi.simulate(study,world,batch,codes,"both",initial_pulse=False,
@@ -74,14 +76,20 @@ def collect(root,seed):
                             np.testing.assert_array_equal(initial[field],expected)
                         auth = initial["authority"]
                         delta = auth[:,2]
-                        first = auth[:,0] + np.minimum(delta,0.)
+                        initial_changes = (np.zeros(5),np.minimum(delta,0.),np.maximum(delta,0.),delta)
+                        first_change = initial_changes[first_mode]
+                        first = auth[:,0] + first_change
                         np.testing.assert_array_equal(first,first_obs[rows,0])
                         original = old["cost"]
-                        new = np.stack([original[1] if a=="cut" else values[a][rows] for a in NAMES])
-                        initial_changes = (np.zeros(5),np.minimum(delta,0.),np.maximum(delta,0.),delta)
+                        new = np.stack([original[first_mode] if a==prefix else values[a][rows] for a in NAMES])
                         for j,change in enumerate(initial_changes):
-                            same = change==np.minimum(delta,0.)
+                            same = change==first_change
                             np.testing.assert_array_equal(new[j,same],original[j,same])
+                        if prefix=="off":
+                            with np.load(root/PROJECT/f"s{seed}"/world/(d+".npz")) as cut:
+                                same = first_change==initial_changes[1]
+                                np.testing.assert_array_equal(new[:,same],cut["cost"][:,same])
+                                np.testing.assert_array_equal(first_obs[rows][same],cut["response"][same])
                         archive.pi.publish(dest/(d+".npz"),day=old["day"],member=old["member"],code=codes[rows],
                                            response=first_obs[rows],cost=new)
                 print(seed,world,requested[0],len(requested),"verified",flush=True)

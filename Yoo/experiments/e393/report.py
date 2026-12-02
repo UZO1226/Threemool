@@ -11,17 +11,17 @@ sys.path.insert(0,str(HERE.parent/"e380"))
 import value
 
 
-def run(root,seeds,out):
+def run(root,seeds,out,*,prefix="cut",project="e393_probe_policy"):
     records,choices,support=[],[],[]
     for seed in seeds:
         for world in value.WORLDS:
             day,member,code,arms=value.directions.load(root,seed,"check",world)
             active=code>0
-            with np.load(root/"e393_probe_policy"/f"s{seed}"/(world+".npz")) as f:
+            with np.load(root/project/f"s{seed}"/(world+".npz")) as f:
                 for k,v in (("day",day),("member",member),("code",code)):
                     np.testing.assert_array_equal(f[k],v)
                 picks,trace,available=f["picks"],f["trace"],f["available"]
-            with np.load(root/"e392_single_step_probe"/f"s{seed}"/"check"/world/"cut.npz") as f:
+            with np.load(root/"e392_single_step_probe"/f"s{seed}"/"check"/world/(prefix+".npz")) as f:
                 paths=f["paths"]
             np.testing.assert_array_equal(paths[picks[:,1],np.arange(len(day))],trace)
             assert not picks[~active].any() and not picks[available==0].any()
@@ -57,7 +57,7 @@ def run(root,seeds,out):
                         mixed[active]=np.einsum("a,arm->rm",freq,costs[:,active])
                         record(name+"_random",mixed-ref)
     metrics=pd.DataFrame(records)
-    fixed=pd.read_csv(HERE.parent/"e392/fixed.csv").query("prefix=='cut' and stage=='check' and seed in @seeds")
+    fixed=pd.read_csv(HERE.parent/"e392/fixed.csv").query("prefix==@prefix and stage=='check' and seed in @seeds")
     pairs=metrics[metrics.method.isin(value.NAMES)].merge(fixed,left_on=["seed","world","method","end"],
         right_on=["seed","world","arm","end"],validate="one_to_one")
     assert len(pairs)==len(fixed)

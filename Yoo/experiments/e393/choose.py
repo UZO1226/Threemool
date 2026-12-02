@@ -15,7 +15,7 @@ weighted, value, pi = ranking.weighted, ranking.value, online.pi
 PROJECT = "e393_probe_policy"
 
 
-def learn(root,seed):
+def learn(root,seed,*,cost_project="e393_probe_costs"):
     with np.load(root/"e324_interleaved_starts"/f"s{seed}"/"rules_check.npz") as rules:
         days=rules["training_days"][:-1]
     x,_,scale,use=value.training(root,seed,days)
@@ -26,7 +26,7 @@ def learn(root,seed):
         pre,values=[],[]
         for d in days:
             file=Path(f"s{seed}")/world/(d+".npz")
-            with np.load(root/"e393_probe_costs"/file) as new, np.load(root/"e380_action_values"/file) as old, \
+            with np.load(root/cost_project/file) as new, np.load(root/"e380_action_values"/file) as old, \
                  np.load(root/"e385_start_authority"/file) as auth:
                 for f in (new,auth):
                     for field in ("day","member","code"):
@@ -71,9 +71,11 @@ def decide(pre,change,learned):
     return picks,available
 
 
-def run(root,seed):
-    study=pi.HistoricalStudy(seed,root/PROJECT)
-    learned=learn(root,seed)
+def run(root,seed,*,prefix="cut",cost_project="e393_probe_costs",project=PROJECT):
+    assert prefix in ("cut","off")
+    first_mode=value.NAMES.index(prefix)
+    study=pi.HistoricalStudy(seed,root/project)
+    learned=learn(root,seed,cost_project=cost_project)
     for world in value.WORLDS:
         dest=study.out/(world+".npz")
         if dest.exists():
@@ -94,17 +96,17 @@ def run(root,seed):
             if len(rows):
                 now=np.column_stack((obs[rows,0],obs[rows,2:5].max(1))).astype(float)
                 change[rows]=now-first[rows,:2]
-                np.testing.assert_allclose(log[-1][rows,0], first[rows,6]+np.minimum(first[rows,8],0.),
+                np.testing.assert_allclose(log[-1][rows,0], first[rows,6]+first_mode*np.minimum(first[rows,8],0.),
                                            atol=1e-9,rtol=0)
                 picks[rows],available[rows]=decide(first[rows],change[rows],learned)
                 visits[rows,1]+=1
-            mode=np.where(t==starts,1,picks[:,1])
+            mode=np.where(t==starts,first_mode,picks[:,1])
             take=(((mode&1)>0)&(candidate<base))|(((mode&2)>0)&(candidate>base))
             return (t>=starts)&(t<starts+6)&take
         trace,_=pi.simulate(study,world,study.dates["check"],codes,"both",initial_pulse=False,recovery_switch=switch)
         np.testing.assert_array_equal(visits,np.tile((codes>0)[:,None],(1,2)))
         active=np.flatnonzero(codes)
-        with np.load(root/"e392_single_step_probe"/f"s{seed}"/"check"/world/"cut.npz") as source:
+        with np.load(root/"e392_single_step_probe"/f"s{seed}"/"check"/world/(prefix+".npz")) as source:
             paths=source["paths"]
             np.testing.assert_array_equal(source["code"],codes)
             np.testing.assert_array_equal(trace,paths[picks[:,1],np.arange(len(day))])
