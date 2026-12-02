@@ -12,3 +12,7 @@
 bash Yoo/experiments/e317/screen.sh /home/jio/fcsrl_src/results
 bash Yoo/experiments/e317/run.sh /home/jio/fcsrl_src/results historical
 ~~~
+
+## 실험 64 결과
+
+주 제외 학습으로 배정한 규칙은 적합 60건 중 46건, 확인 60건 중 40건에서 무개입 후보를 직접 골랐다. 실제 개입은 각각 13건, 17건이었다. 전체 날짜 단일 규칙에 비해 실제 일정은 28건, 21건이 달랐다. 확인에서 시드 10만 두 공정을 통과했고 적합에서는 통과 시드가 없어 공동 0/5였다. 단일 전체 날짜 규칙은 시드 10에서 공동 통과했고 같은 날 적합, 주 제외 단일 선택과 원 수질 배정은 모두 0/5였다. 시드 10 적합에서는 단일 규칙 대비 원본에서 공기 절감률이 0.259%p 낮아지고 NH4 초과시간이 하루 1분 늘었으며 재적합에서는 각각 0.506%p, 4분이었다. [실제 선택](daily_selection.csv), [동일 날의 물리 차이](selection_effects.csv), [공동 판정](historical_verdict.csv)

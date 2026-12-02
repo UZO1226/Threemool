@@ -1,0 +1,6 @@
+method,fit,check,all_periods,joint_seeds
+held_constant,0,0,0,
+held_week,0,1,0,
+pooled,1,1,1,10
+ratio,0,1,0,
+same_days,0,1,0,
