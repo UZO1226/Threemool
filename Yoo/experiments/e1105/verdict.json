@@ -1,0 +1,26 @@
+{
+  "rules": {
+    "each": {
+      "dev_raw": 0,
+      "dev_refit": 0
+    },
+    "both": 0,
+    "passes": false
+  },
+  "frozen": {
+    "each": {
+      "dev_raw": 0,
+      "dev_refit": 0
+    },
+    "both": 0,
+    "passes": false
+  },
+  "002": {
+    "each": {
+      "dev_raw": 0,
+      "dev_refit": 0
+    },
+    "both": 0,
+    "passes": false
+  }
+}
