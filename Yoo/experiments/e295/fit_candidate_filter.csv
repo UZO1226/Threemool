@@ -1,0 +1,4 @@
+method,possible,passes_predicted_water,passes_predicted_air_and_water,chosen_useful,active,chosen_water_failure,chosen_air_failure
+current_start,51,33,15,9,35,4,24
+paired_change,51,33,15,8,32,2,23
+updated_inflow,48,30,11,4,30,4,25

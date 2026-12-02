@@ -27,7 +27,9 @@ def selections(pred, pvol, actual, avol):
         cost = np.concatenate([(actual if use_air else pred)[..., :1],
                                (actual if use_water else pred)[..., 1:]], axis=-1)
         volume = avol if use_air else pvol
-        assert np.isfinite(cost).all() and (volume > 0).all()
+        assert np.isfinite(cost).all() and np.isfinite(volume).all()
+        if use_air:
+            assert (volume > 0).all()
         ids = objective(cost, volume)
         np.testing.assert_array_equal(ids, [choose(cost, volume, [i], False) for i in range(len(ids))])
         codes[mode] = ids
@@ -50,6 +52,8 @@ def probe():
     first = selections(real, volumes, real, volumes)["both_known"]
     second = selections(real, volumes, real, np.array([[2.], [1.]]))["both_known"]
     assert first.item() == 2 and second.item() == 1
+    zero_base = selections(real, np.array([[0.], [1.]]), real, volumes)
+    assert zero_base["operated"].item() == zero_base["known_water"].item() == 0
 
 
 def forecasts(root, rel, dates, method, stage):
