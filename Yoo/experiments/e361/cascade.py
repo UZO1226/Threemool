@@ -53,9 +53,9 @@ def verify(trace,audit,codes,original,arm):
     np.testing.assert_array_equal(trace[prefix],original[prefix])
 
 
-def run(root,seed):
+def run(root,seed, *, project=PROJECT, arms=ARMS, controller=goal, verifier=verify):
     probe()
-    study=pi.HistoricalStudy(seed,root/PROJECT)
+    study=pi.HistoricalStudy(seed,root/project)
     pi.calendar_windows(study,("fit","check"))
     with (study.out/".lock").open("a") as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
@@ -70,7 +70,7 @@ def run(root,seed):
                     original=np.stack([f[k] for k in pi.KEYS],axis=-1)
                 folder=study.out/stage/world
                 folder.mkdir(parents=True,exist_ok=True)
-                for arm in ARMS:
+                for arm in arms:
                     dest=folder/(arm+".npz")
                     if dest.exists():
                         with np.load(dest) as f:
@@ -79,9 +79,9 @@ def run(root,seed):
                             trace,audit=f["trace"],f["audit"]
                     else:
                         def target(*args):
-                            return goal(*args,arm)
+                            return controller(*args,arm)
                         trace,audit=pi.simulate(study,world,dates,codes,"both",oxygen_target=target)
-                    verify(trace,audit,codes,original,arm)
+                    verifier(trace,audit,codes,original,arm)
                     if not dest.exists():
                         pi.publish(dest,day=day,member=member,code=codes,trace=trace,audit=audit)
                     print(seed,stage,world,arm,"verified",flush=True)
