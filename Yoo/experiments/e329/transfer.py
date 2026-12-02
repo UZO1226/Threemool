@@ -99,6 +99,20 @@ def verify(data, method, dates, study, ref):
                     np.testing.assert_array_equal(data["tail"][:,:,j],previous[k][:,95:])
 
 
+def compare_windows(dest):
+    with np.load(dest/"rule002.npz") as selected, np.load(dest/"rule012.npz") as reference:
+        low = selected["nh_at"][:,0] <= .3
+        np.testing.assert_array_equal(reference["nh_at"][:,0],selected["nh_at"][:,0])
+        np.testing.assert_array_equal(selected["short"][low],reference["short"][low])
+        long_low = low[np.isin(selected["day"],selected["long_day"])]
+        np.testing.assert_array_equal(selected["tail"][long_low],reference["tail"][long_low])
+        with np.load(dest/"first_only.npz") as first:
+            np.testing.assert_array_equal(first["short"][:,:12],selected["short"][:,:12])
+        with np.load(dest/"neutral.npz") as neutral, np.load(dest/"later_only.npz") as later:
+            np.testing.assert_array_equal(later["short"][:,:12],neutral["short"][:,:12])
+            np.testing.assert_array_equal(reference["short"][~low,:12],neutral["short"][~low,:12])
+
+
 def horizons(data, dates, dev):
     rows = np.isin(data["day"], dates[20:] if dev else dates)
     long_rows = np.isin(data["day"], data["long_day"])
@@ -155,6 +169,7 @@ def run(root, seed, stage):
                     rows.append(dict(seed=seed,stage=stage,world=world,method=method,horizon=horizon,
                                      air=delta[0],nh=delta[1],do=delta[2],mean_nh4=delta[3],saving_pct=pct,
                                      passed=bool(safe and (pct>=.5 if dev else pct>0))))
+            compare_windows(dest)
             print(seed,stage,world,"verified",flush=True)
         save_complete(pd.DataFrame(rows), study.out/f"{stage}.csv")
 
