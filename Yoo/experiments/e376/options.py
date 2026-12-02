@@ -14,10 +14,10 @@ MENUS = {"base": ("timed","latched"), "extend": ("timed","latched","extended"),
          "fade": ("timed","latched","gradual"), "both": ("timed","latched","extended","gradual")}
 
 
-def run(root):
+def run(root, seeds, out):
     old.capacity.test_solver()
     tables = ([],[],[],[])
-    for seed in range(10,15):
+    for seed in seeds:
         for stage in ("fit","check"):
             cells = {menu: {} for menu in MENUS}
             for world in ("raw","refit"):
@@ -51,6 +51,7 @@ def run(root):
     bounds,witness,metrics,minima = map(pd.DataFrame,tables)
     keys = ["seed","stage","mode","worlds"]
     baseline = pd.read_csv(HERE.parent/"e370/bounds.csv").query("menu=='probe' and mode!='calendar'").set_index(keys).exact.sort_index()
+    baseline = baseline[baseline.index.get_level_values("seed").isin(seeds)]
     current = bounds.pivot(index=keys,columns="menu",values="exact").sort_index()
     assert current.index.equals(baseline.index)
     np.testing.assert_allclose(current.base,baseline,rtol=0,atol=1e-7,equal_nan=True)
@@ -63,11 +64,17 @@ def run(root):
     ranks = seeds.pivot(index=["menu","seed","stage"],columns="mode",values="worst").fillna(-np.inf)
     assert (ranks.free+1e-7>=ranks.paired_member).all()
     for name,rows in (("bounds",bounds),("witness",witness),("metrics",metrics),("minima",minima),("by_seed",seeds)):
-        rows.to_csv(HERE/(name+".csv"),index=False)
+        rows.to_csv(out/(name+".csv"),index=False)
     print(seeds.groupby(["menu","mode","seed"]).half.all().groupby(["menu","mode"]).sum())
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("root",type=Path)
-    run(p.parse_args().root)
+    p.add_argument("--seeds", nargs="+", type=int, choices=range(10,15), default=list(range(10,15)))
+    p.add_argument("--out", type=Path, default=HERE)
+    args = p.parse_args()
+    if args.out.resolve()==HERE and sorted(args.seeds)!=list(range(10,15)):
+        p.error("Use a separate output directory for a subset of seeds.")
+    args.out.mkdir(parents=True, exist_ok=True)
+    run(args.root, args.seeds, args.out)

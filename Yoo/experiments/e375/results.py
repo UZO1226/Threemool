@@ -12,7 +12,7 @@ from report import read_cell, physical, MEASURES
 
 
 def evaluate(root):
-    rows, subgroup = [], []
+    rows, subgroup, authority = [], [], []
     events = pd.read_csv(HERE.parent / "e374/events.csv").query("duration == 'timed' and diff_minutes > 0")
     assert len(events) == 18
     for seed in range(10,15):
@@ -28,6 +28,15 @@ def evaluate(root):
                         np.testing.assert_array_equal(f["day"], day)
                         np.testing.assert_array_equal(f["member"],member)
                         paths[arm] = f["trace"]
+                        codes = f["code"]
+                        start = np.where(codes>0, 6*((codes-1)//3)+12, 120)
+                        elapsed = np.arange(120)[None,:] - start[:,None]
+                        window = (elapsed>=6) & (elapsed<12)
+                        correction = .25*(paths[arm][:,:,0][window]-f["audit"][:,:,0][window])
+                        assert np.isfinite(correction).all()
+                        authority.append(dict(seed=seed,stage=stage,world=world,arm=arm,
+                            active=(codes>0).sum(),samples=len(correction),changed=np.count_nonzero(correction),
+                            added_m3=correction[correction>0].sum(),removed_m3=-correction[correction<0].sum()))
                 key = dict(seed=seed,stage=stage,world=world)
                 at_risk = events[(events.seed==seed)&(events.stage==stage)&(events.world==world)]
                 for arm, trace in paths.items():
@@ -53,6 +62,7 @@ def evaluate(root):
         np.testing.assert_allclose(both[k+"_x"],both[k+"_y"],atol=1e-8,rtol=0)
     table.to_csv(HERE/"metrics.csv",index=False)
     table.groupby(["seed","stage","arm"]).half.all().to_csv(HERE/"by_seed.csv")
+    pd.DataFrame(authority).to_csv(HERE/"corrections.csv",index=False)
     pd.DataFrame(subgroup).to_csv(HERE/"subgroup.csv",index=False)
     print(table.groupby(["arm","end"]).half.sum())
 
