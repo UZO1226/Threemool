@@ -14,7 +14,7 @@ ARMS=("repay","protect","uncapped")
 MEASURES=("air","nh","do","mean_nh4")
 
 
-def cell(root,seed,stage,world):
+def cell(root,seed,stage,world, *, arm_files=None):
     cell_path=Path(f"s{seed}")/stage/world
     base_dir=root/"e325_overnight"/cell_path
     with np.load(base_dir/"interleaved.npz") as original, np.load(base_dir/"neutral.npz") as n, \
@@ -26,8 +26,11 @@ def cell(root,seed,stage,world):
             np.testing.assert_array_equal(member,data["member"])
         no_event=source["step"]<0
     rows,ops,subgroups=[],[],[]
-    for arm in ARMS:
-        with np.load(root/"e350_ammonia_recovery"/cell_path/(arm+".npz")) as f:
+    if arm_files is None:
+        folder=root/"e350_ammonia_recovery"/cell_path
+        arm_files={arm:folder/(arm+".npz") for arm in ARMS}
+    for arm,file in arm_files.items():
+        with np.load(file) as f:
             for k,v in (("day",day),("member",member),("code",codes)):
                 np.testing.assert_array_equal(f[k],v)
             trace,ledger=f["trace"],f["ledger"]

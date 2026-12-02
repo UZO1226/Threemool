@@ -1,0 +1,7 @@
+lag,candidate,crossings,only_earlier,only_at_crossing,both
+1,raw_available,58,8,0,1
+1,target_available,58,10,0,5
+2,raw_available,58,5,0,1
+2,target_available,58,9,0,5
+3,raw_available,58,15,1,0
+3,target_available,58,19,1,4

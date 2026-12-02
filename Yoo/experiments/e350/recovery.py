@@ -11,14 +11,15 @@ HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent/"e333"))
 from commands import HistoricalStudy, WORLDS, continue_env, factor, old, publish, recovery_brake, schedule
 from overnight import calendar_windows
+from darrow_env import AIR_MAX
 
 ARMS=("repay","protect","uncapped")
 PROJECT="e350_ammonia_recovery"
 KEYS=("air","nh4","max_do")
 
 
-def signals(nh,previous,oxygen):
-    up=np.maximum(nh,2*nh-previous)>=4.
+def signals(nh,previous,oxygen,lead_steps=1):
+    up=np.maximum(nh,nh+lead_steps*(nh-previous))>=4.
     return up & (oxygen<=2.),(nh<4.) & (nh<previous)
 
 
@@ -43,7 +44,8 @@ def probe():
 
 
 @torch.no_grad()
-def simulate(study,world,dates,codes,arm, *, inspect_candidates=None):
+def simulate(study,world,dates,codes,arm, *, inspect_candidates=None, lead_steps=1, boost_from_delivery=False):
+    assert lead_steps in (1,3)
     env=study.envs[world]
     env.reset(old.all_episodes(dates,5))
     guard=recovery_brake(study.forecast)
@@ -67,7 +69,7 @@ def simulate(study,world,dates,codes,arm, *, inspect_candidates=None):
             base=old.action_to_air(command).copy()
             if inspect_candidates is not None:
                 inspect_candidates(t,env,obs,actor,post,base)
-            up,down=signals(nh,previous,obs[:,2:5].max(axis=1))
+            up,down=signals(nh,previous,obs[:,2:5].max(axis=1),lead_steps)
             up &= post
             down &= post
             if arm=="protect":
@@ -76,6 +78,10 @@ def simulate(study,world,dates,codes,arm, *, inspect_candidates=None):
             for m,k in ((up,1050),(down,950)):
                 if m.any():
                     alternative[m]=old.scale(actor[m],k)
+            if boost_from_delivery and up.any():
+                # Preserve identical action coordinates where Park already passed the actor flow.
+                replace=up & (old.action_to_air(actor)!=base)
+                alternative[replace]=old.air_to_action(np.minimum(AIR_MAX,1.05*base[replace]))
             if (up|down).any():
                 adjusted,_=guard(obs,alternative,env)
                 other=old.action_to_air(adjusted)
@@ -96,7 +102,7 @@ def simulate(study,world,dates,codes,arm, *, inspect_candidates=None):
     return np.stack(values,axis=1),ledger
 
 
-def verify(trace,ledger,codes,ref,arm):
+def verify(trace,ledger,codes,ref,arm,lead_steps=1):
     assert trace.shape==ref.shape==(60,120,3) and np.isfinite(trace).all()
     end=np.where(codes>0,6*((codes-1)//3)+12,120)
     post=np.arange(120)>=end[:,None]
@@ -107,7 +113,7 @@ def verify(trace,ledger,codes,ref,arm):
         nh=trace[i,t-1:-1,1].astype(np.float32).astype(float)
         prev=trace[i,t-2:-2,1].astype(np.float32).astype(float)
         do=trace[i,t-1:-1,2].astype(np.float32)
-        up=((nh>=4.)|(nh+nh-prev>=4.)) & (do<=2.)
+        up=((nh>=4.)|(nh+lead_steps*(nh-prev)>=4.)) & (do<=2.)
         down=(nh<4.) & (prev>nh) & (arm!="protect")
         sign,base,other,balance=ledger[i,t:].T
         np.testing.assert_array_equal(sign,up.astype(int)-down.astype(int))
