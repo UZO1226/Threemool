@@ -1,0 +1,11 @@
+seed,stage,world,endpoint,measure,weight,lower,relaxed_upper,mixed_routes,integer_feasible
+10,fit,raw,day,do_minutes,1.0,0.0,6.002143226879754e-16,8,True
+10,check,raw,day,nh_minutes,1.0,0.0,7.008282842946302e-16,4,True
+11,fit,refit,day,nh_minutes,1.0,0.0,3.920475055707584e-16,7,False
+11,check,raw,water,do_minutes,1.0,0.0,1.214306433183765e-15,7,True
+12,fit,raw,water,do_minutes,1.0,0.0,2.0252896582029223e-16,8,True
+12,check,raw,carry,nh_minutes,1.0,0.0,1.8041124150158798e-15,6,True
+13,fit,refit,day,do_minutes,1.0,-0.0166666666666666,-0.0166666666666662,8,True
+13,check,raw,carry,nh_minutes,1.0,0.0,0.0,4,True
+14,fit,raw,day,do_minutes,1.0,0.0,6.175615574477433e-16,6,True
+14,check,raw,day,do_minutes,1.0,0.0,2.7755575615628914e-16,5,True

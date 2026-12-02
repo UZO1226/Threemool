@@ -1,0 +1,11 @@
+seed,stage,original_changes,original_pass,robust_feasible,robust_changes
+10,fit,5,False,True,7.0
+10,check,5,False,True,6.0
+11,fit,6,False,False,
+11,check,4,True,True,4.0
+12,fit,8,False,True,9.0
+12,check,0,True,True,0.0
+13,fit,3,False,True,4.0
+13,check,2,False,True,3.0
+14,fit,4,False,True,5.0
+14,check,0,False,True,2.0
