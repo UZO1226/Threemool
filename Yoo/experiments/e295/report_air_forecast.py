@@ -36,7 +36,14 @@ def report(root, stage):
             error = predicted - measured
             rows.append(dict(world=world, interval=phase, active=len(error), mean_bias_m3=error.mean(),
                              mean_absolute_error_m3=error.abs().mean()))
-    return pd.DataFrame(rows)
+    result = pd.DataFrame(rows)
+    for _, group in result.groupby("world"):
+        intervals = group.set_index("interval")
+        parts = intervals.loc[["during","after"]]
+        np.testing.assert_allclose(parts.mean_bias_m3.sum(), intervals.at["total","mean_bias_m3"],
+                                   rtol=0, atol=1e-9)
+        assert intervals.at["total","mean_absolute_error_m3"] <= parts.mean_absolute_error_m3.sum() + 1e-9
+    return result
 
 
 if __name__ == "__main__":
