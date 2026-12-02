@@ -40,7 +40,7 @@ def request_for(wanted, base, dtype):
 
 
 @torch.no_grad()
-def simulate(study, world, dates, codes, arm, *, check_candidate=None, oxygen_target=None):
+def simulate(study, world, dates, codes, arm, *, check_candidate=None, oxygen_target=None, initial_pulse=True):
     env = study.envs[world]
     env.reset(old.all_episodes(dates,5))
     guard = recovery_brake(study.forecast)
@@ -56,7 +56,7 @@ def simulate(study, world, dates, codes, arm, *, check_candidate=None, oxygen_ta
         nh = obs[:,0].astype(float)
         oxygen = obs[:,2:5].max(axis=1).astype(float) if oxygen_target is not None else None
         actor = study.agent.act_det(obs)[:,0]
-        original = schedule(actor,factor(codes,t))
+        original = schedule(actor,factor(codes,t)) if initial_pulse else actor.copy()
         command,_ = guard(obs,original,env)
         active = t >= cutoff
         if active.any():
