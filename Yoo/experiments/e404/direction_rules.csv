@@ -1,0 +1,16 @@
+seed,menu,sign,seen,choice,training_optimum
+10,all,-1,True,off,0.0342232103632256
+10,all,0,True,both,0.0342232103632256
+10,all,1,True,both,0.0342232103632256
+11,all,-1,True,cut,
+11,all,0,True,cut,
+11,all,1,True,cut,
+12,all,-1,True,cut,
+12,all,0,True,cut,
+12,all,1,True,cut,
+13,all,-1,True,cut,0.0631113910677786
+13,all,0,True,both,0.0631113910677786
+13,all,1,True,both,0.0631113910677786
+14,all,-1,True,off,-0.4690046527519965
+14,all,0,True,both,-0.4690046527519965
+14,all,1,True,both,-0.4690046527519965
