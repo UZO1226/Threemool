@@ -1,0 +1,11 @@
+seed,day,world,method,code,predicted_saved_m3,measured_saved_m3,nh_minutes,do_minutes,mean_nh4
+10,2021-05-06,raw,paired_fcsrl,0,0.0,0.0,0.0,0.0,0.0
+10,2021-05-06,raw,paired_sensor,0,0.0,0.0,0.0,0.0,0.0
+10,2021-05-06,raw,frozen_reward,0,0.0,0.0,0.0,0.0,0.0
+10,2021-05-06,raw,during_only,0,0.0,0.0,0.0,0.0,0.0
+10,2021-05-06,raw,current_start,0,0.0,0.0,0.0,0.0,0.0
+10,2021-05-06,refit,paired_fcsrl,0,0.0,0.0,0.0,0.0,0.0
+10,2021-05-06,refit,paired_sensor,0,0.0,0.0,0.0,0.0,0.0
+10,2021-05-06,refit,frozen_reward,0,0.0,0.0,0.0,0.0,0.0
+10,2021-05-06,refit,during_only,0,0.0,0.0,0.0,0.0,0.0
+10,2021-05-06,refit,current_start,0,0.0,0.0,0.0,0.0,0.0
