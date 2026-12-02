@@ -37,8 +37,10 @@ class Rule:
 def train(readings, costs, volume, method):
     n, slots, channels = readings.shape
     options = 1 + 3 * slots
-    assert slots > 0 and channels == 2 and costs.shape == (2, n, options, 4)
-    assert volume.shape == (2, n) and (volume > 0).all()
+    scenarios = len(costs)
+    assert scenarios > 0 and slots > 0 and channels == 2
+    assert costs.shape == (scenarios, n, options, 4)
+    assert volume.shape == (scenarios, n) and (volume > 0).all()
     assert all(np.isfinite(a).all() for a in (readings, costs, volume))
     np.testing.assert_array_equal(costs[:, :, 0], 0.)
     rules = [Rule(k) for k in range(options)]

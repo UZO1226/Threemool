@@ -45,12 +45,13 @@ def calendar_windows(study,stages):
     return pd.DataFrame(rows)
 
 
-def continue_env(env, records):
+def continue_env(env, records, *, following=None):
     assert env.t == env.T == 95
     extended=copy(env)
     extended.T=120
     extended.x=env.x.copy()
-    next_records=[records[successor(d)] for d,_ in env.episodes]
+    next_dates=[successor(d) if following is None else following[d] for d,_ in env.episodes]
+    next_records=[records[d] for d in next_dates]
     for key in ("exo","frac"):
         assert env.x[key].shape[1]==96
         after=np.stack([r[key][:25] for r in next_records])
@@ -102,23 +103,34 @@ def verify(trace,codes,dates,reference):
 
 
 @torch.no_grad()
-def simulate(study,world,dates,codes):
+def coast(study,env,guard, *, following=None):
+    extended=continue_env(env,study.days,following=following)
+    neutral=np.full(len(extended.member),1000)
+    tail=np.stack([physical_step(study,extended,guard,neutral) for _ in range(25)],axis=1)
+    assert extended.t==120 and env.t==95
+    return tail
+
+
+@torch.no_grad()
+def simulate_control(study,world,dates,selector, *, following=None):
     guard=recovery_brake(study.forecast)
-    def selector(slot,sensors):
-        return np.where((codes>0)&((codes-1)//3==slot),codes,0)
     ref=rollout(study,world,dates,selector,guard=guard)
-    env=continue_env(study.envs[world],study.days)
+    env=study.envs[world]
     np.testing.assert_array_equal(env.prev_air,ref["air"][:,-1])
     np.testing.assert_array_equal(env.state[:,0],ref["nh4"][:,-1])
     np.testing.assert_array_equal(env.state[:,2:].max(axis=1),ref["max_do"][:,-1])
-    neutral=np.full(len(env.member),1000)
-    tail=np.stack([physical_step(study,env,guard,neutral) for _ in range(25)],axis=1)
-    assert env.t==120 and study.envs[world].t==95
+    tail=coast(study,env,guard,following=following)
     for j,key in enumerate(("air","nh4","max_do")):
         ref[key]=np.concatenate((ref[key],tail[:,:,j]),axis=1)
     ref["scale"]=np.pad(ref["scale"],((0,0),(0,25)),constant_values=1000)
-    ref["next_day"]=np.repeat([successor(d) for d in dates],5)
+    ref["next_day"]=np.repeat([successor(d) if following is None else following[d] for d in dates],5)
     return ref
+
+
+def simulate(study,world,dates,codes):
+    def selector(slot,sensors):
+        return np.where((codes>0)&((codes-1)//3==slot),codes,0)
+    return simulate_control(study,world,dates,selector)
 
 
 def metrics(trace,t):
