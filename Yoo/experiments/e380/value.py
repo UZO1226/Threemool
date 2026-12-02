@@ -82,10 +82,10 @@ def training(root,seed,dates):
     return arr[...,use]/scale[use],np.array(raw_y),scale,use
 
 
-def run(root):
+def run(root,seeds,out):
     test()
     metrics,actions,errors=[],[],[]
-    for seed in range(10,15):
+    for seed in seeds:
         with np.load(root/"e324_interleaved_starts"/f"s{seed}"/"rules_check.npz") as f:
             days=f["training_days"][:-1]
         with np.load(root/"e324_interleaved_starts"/f"s{seed}"/"rules_fit.npz") as f:
@@ -95,7 +95,7 @@ def run(root):
             train=training(root,seed,source)
             for widx,world in enumerate(WORLDS):
                 day,member,codes,arms=directions.load(root,seed,"check",world)
-                assert pd.Timestamp(days[-1])+pd.Timedelta(days=1)<pd.Timestamp(min(day))
+                assert pd.Timestamp(str(days[-1]))+pd.Timedelta(days=1)<pd.Timestamp(str(min(day)))
                 base=arms["off"]
                 starts=np.where(codes>0,6*((codes-1)//3)+12,120)
                 x=features(base,starts)
@@ -128,12 +128,18 @@ def run(root):
                         metrics.append(dict(**key,end=e,**dict(zip(directions.old.scores.MEASURES,diff)),
                                             saving_pct=pct,safe=safe,half=safe and pct>=.5))
     results=pd.DataFrame(metrics)
-    results.groupby(["sample","model","seed"]).half.all().to_csv(HERE/"by_seed.csv")
+    results.groupby(["sample","model","seed"]).half.all().to_csv(out/"by_seed.csv")
     for name,rows in (("metrics",metrics),("decisions",actions),("prediction_errors",errors)):
-        pd.DataFrame(rows).to_csv(HERE/(name+".csv"),index=False)
+        pd.DataFrame(rows).to_csv(out/(name+".csv"),index=False)
 
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("root",type=Path)
-    run(p.parse_args().root)
+    p.add_argument("--seeds",type=int,nargs="+",choices=range(10,15),default=list(range(10,15)))
+    p.add_argument("--out",type=Path,default=HERE)
+    args=p.parse_args()
+    if args.out.resolve()==HERE and sorted(args.seeds)!=list(range(10,15)):
+        p.error("Partial results require a separate output directory.")
+    args.out.mkdir(parents=True,exist_ok=True)
+    run(args.root,args.seeds,args.out)
