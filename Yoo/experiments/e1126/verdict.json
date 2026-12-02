@@ -1,0 +1,66 @@
+{
+  "held_last_1": {
+    "maxima": {
+      "N": {
+        "budget": 2.0,
+        "nh_hi": 0.055193131184109845,
+        "draws": 399
+      },
+      "L": {
+        "budget": 2.0,
+        "nh_hi": 0.0934706147504026,
+        "draws": 399
+      }
+    },
+    "gap": 0.0,
+    "candidate": false
+  },
+  "held_last_0": {
+    "maxima": {
+      "N": {
+        "budget": 1.5,
+        "nh_hi": 0.05695686893846688,
+        "draws": 399
+      },
+      "L": {
+        "budget": 1.5,
+        "nh_hi": 0.12599187157183167,
+        "draws": 399
+      }
+    },
+    "gap": 0.0,
+    "candidate": false
+  },
+  "dev_raw_last_1": {
+    "maxima": {
+      "N": {
+        "budget": 1.5,
+        "nh_hi": 0.08745069715230781,
+        "draws": 399
+      },
+      "L": {
+        "budget": 2.5,
+        "nh_hi": 0.08325646995270661,
+        "draws": 399
+      }
+    },
+    "gap": 1.0,
+    "candidate": false
+  },
+  "dev_raw_last_0": {
+    "maxima": {
+      "N": {
+        "budget": 1.0,
+        "nh_hi": 0.058020969457008485,
+        "draws": 399
+      },
+      "L": {
+        "budget": 2.0,
+        "nh_hi": 0.0822851974548841,
+        "draws": 399
+      }
+    },
+    "gap": 1.0,
+    "candidate": false
+  }
+}
