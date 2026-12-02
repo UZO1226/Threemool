@@ -1,0 +1,38 @@
+{
+  "force2": false,
+  "replace0": false,
+  "002": false,
+  "replicated_override": true,
+  "by_world": [
+    {
+      "split": "dev_raw",
+      "comparison": "force2",
+      "passed": false
+    },
+    {
+      "split": "dev_raw",
+      "comparison": "replace0",
+      "passed": false
+    },
+    {
+      "split": "dev_raw",
+      "comparison": "002",
+      "passed": false
+    },
+    {
+      "split": "dev_refit",
+      "comparison": "force2",
+      "passed": false
+    },
+    {
+      "split": "dev_refit",
+      "comparison": "replace0",
+      "passed": false
+    },
+    {
+      "split": "dev_refit",
+      "comparison": "002",
+      "passed": false
+    }
+  ]
+}
