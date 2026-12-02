@@ -6,4 +6,4 @@
 bash Yoo/experiments/e327/run.sh /home/jio/fcsrl_src/results
 ~~~
 
-원자료는 /home/jio/fcsrl_src/results/e327_consecutive 에 있다. 각 시드·기간·공정 아래 arm00, arm01, arm10, arm11은 첫날 및 둘째 날 조정을 각각 끄거나 켠 운전이다. 일일 규칙을 켠 날에도 발동 조건을 만족하지 않으면 추가 조정하지 않는다.
+원자료는 /home/jio/fcsrl_src/results/e327_consecutive 에 있다. 각 시드, 기간, 공정 아래 arm00, arm01, arm10, arm11은 첫날 및 둘째 날 조정을 각각 끄거나 켠 운전이다. 일일 규칙을 켠 날에도 발동 조건을 만족하지 않으면 추가 조정하지 않는다.
