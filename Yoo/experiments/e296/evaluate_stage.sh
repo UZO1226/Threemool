@@ -21,3 +21,6 @@ exec 9>"$out/.stage_worker.lock"
 flock 9
 nice -n 19 "$py" -u "$exp/run_terminal.py" "$root" "$seed" --stages "$stage"
 nice -n 19 "$py" -u "$exp/stage_outcomes.py" "$root" "$seed" "$stage"
+if [[ "$stage" == fit || "$stage" == check ]]; then
+    nice -n 19 "$py" -u "$exp/schedule_loss.py" "$root" "$seed" "$stage"
+fi
