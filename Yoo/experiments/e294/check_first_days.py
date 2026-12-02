@@ -62,10 +62,26 @@ def check(root, seed, compare_full):
     print(seed, len(rows), "daily physical comparisons. Full trace comparison:", compare_full, flush=True)
 
 
+def summarize(root):
+    frames = [pd.read_csv(root / PROJECT / f"s{seed}" / "first_four_fit.csv") for seed in range(10, 15)]
+    days = pd.concat(frames, ignore_index=True)
+    key = ["seed", "day", "world", "method"]
+    assert len(days) == 160 and not days.duplicated(key).any()
+    measures = ["base_volume", "saved_m3", "nh_minutes", "do_minutes", "mean_nh4"]
+    per_seed = days.groupby(["seed", "world", "method"])[measures].mean()
+    per_seed["saving_pct"] = 100 * per_seed.saved_m3 / per_seed.base_volume
+    average = per_seed.groupby(["world", "method"]).mean().reset_index()
+    save_complete(average, root / PROJECT / "first_four_fit_means.csv")
+    return average
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
-    parser.add_argument("seed", type=int, choices=range(10, 15))
+    parser.add_argument("seed", type=int, nargs="?", choices=range(10, 15))
     parser.add_argument("--compare-full", action="store_true")
     args = parser.parse_args()
-    check(args.root, args.seed, args.compare_full)
+    if args.seed is None:
+        print(summarize(args.root).to_string(index=False))
+    else:
+        check(args.root, args.seed, args.compare_full)
