@@ -13,8 +13,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'e89'))
 from run_e89 import BLOCK_NOTE, SEEDS, ci, daily, load_log, run_chunks, three  # noqa: E402
 from run_e86 import brake  # noqa: E402
-from run_e38 import load  # noqa: E402
-from train_darrow import agent_act  # noqa: E402
+sys.path.insert(0, str(HERE.parent / 'e43'))
+from run_e43 import ppo_default  # noqa: E402
 
 JOBS = [(f'vppob{s}', 'val') for s in SEEDS] + [(f'ppo{s}', 'train') for s in SEEDS] + [(f'ppob{s}', 'train') for s in SEEDS]
 
@@ -22,8 +22,7 @@ JOBS = [(f'vppob{s}', 'val') for s in SEEDS] + [(f'ppo{s}', 'train') for s in SE
 def maker(runs):
     def make(env, dyn, n):
         s = int(n.lstrip('vpob'))
-        g = load(runs, 'ppo', s)
-        return (lambda obs: agent_act(g, obs)), (brake(dyn) if 'ppob' in n else None)
+        return ppo_default(runs, s), (brake(dyn) if 'ppob' in n else None)
     return make
 
 
