@@ -22,7 +22,7 @@ def selected_menu():
     return next(name for name in model.MENUS if counts[name]>=4)
 
 
-def train(root,seed,edges,menu):
+def training_groups(root,seed,edges,menu):
     with np.load(root/"e324_interleaved_starts"/f"s{seed}"/"rules_check.npz") as f:
         days = f["training_days"][:-1]
         assert len(days)==83 and pd.Timestamp(str(days[-1]))+pd.Timedelta(days=1)<pd.Timestamp(str(min(f["day"])))
@@ -40,6 +40,12 @@ def train(root,seed,edges,menu):
         allowed = model.options(sign,menu)
         cost = scaled[np.arange(len(z))[:,None],allowed]
         groups.append((state,on,cost,diff,ref))
+    return groups
+
+
+def fit(groups,menu,seed,*,direction_only=False):
+    if direction_only:
+        groups = [(z-z%50,on,cost,diff,ref) for z,on,cost,diff,ref in groups]
     keys = np.unique(np.concatenate([z[on] for z,on,*_ in groups]))
     grouped = [np.stack([cost[on&(z==i)].sum(0) for i in keys]) for z,on,cost,*_ in groups]
     _,score,picks = capacity.optimize(np.concatenate(grouped,axis=2))
@@ -54,9 +60,11 @@ def train(root,seed,edges,menu):
             assert (d[:,1:]<=capacity.LIMIT[1:]+1e-8).all()
             worst.extend(-100*d[:,0]/ref[:,:,0].mean(0))
         np.testing.assert_allclose(score,min(worst),rtol=0,atol=1e-7)
-    if menu=="all":
+    if menu=="all" and not direction_only:
         baseline = pd.read_csv(base.HERE/"rules.csv").query("seed==@seed").training_optimum.iloc[0]
         assert score is not None and score>=baseline-1e-7
+    if direction_only:
+        table = np.repeat(table[::50],50)
     return table,keys,score
 
 
@@ -102,10 +110,16 @@ def randomized(values,active,actions,strata):
 def run(root,seed):
     menu = selected_menu()
     edges,_ = model.mag.boundaries(root,seed)
-    table,keys,score = train(root,seed,edges,menu)
+    groups = training_groups(root,seed,edges,menu)
+    table,keys,score = fit(groups,menu,seed)
+    simple,simple_keys,simple_score = fit(groups,menu,seed,direction_only=True)
+    if simple_score is not None:
+        assert score is not None and simple_score<=score+1e-7
     study = model.pi.HistoricalStudy(seed,root/PROJECT)
     records = [dict(seed=seed,menu=menu,cell=i,seen=i in keys,choice=base.NAMES[a],training_optimum=score)
                for i,a in enumerate(table)]
+    simple_rules = [dict(seed=seed,menu=menu,sign=i-1,seen=50*i in simple_keys,choice=base.NAMES[simple[50*i]],
+                         training_optimum=simple_score) for i in range(3)]
     decisions,metrics = [],[]
     for world in model.pi.WORLDS:
         on,labels,_,paths,neutral = model.mag.read(root,seed,"check",world,edges)
@@ -117,21 +131,25 @@ def run(root,seed):
         picks = np.where(on,table[z],0)
         trace = replay(study,world,codes,edges,table,z,picks,paths,delta)
         model.pi.publish(study.out/(world+".npz"),day=day,member=member,code=codes,action=picks,trace=trace)
+        simple_picks = np.where(on,simple[z],0)
+        simple_trace = replay(study,world,codes,edges,simple,z,simple_picks,paths,delta)
+        model.pi.publish(study.out/("sign_"+world+".npz"),day=day,member=member,code=codes,action=simple_picks,trace=simple_trace)
         decisions.extend(dict(seed=seed,world=world,day=d,member=m,active=b,sign=s,cell=k,seen=k in keys,
-                              choice=base.NAMES[a]) for d,m,b,s,k,a in zip(day,member,on,sign,z,picks))
+                              choice=base.NAMES[a],direction_choice=base.NAMES[basic]) for d,m,b,s,k,a,basic in zip(day,member,on,sign,z,picks,simple_picks))
         for end in capacity.ENDS:
             ref = capacity.report.physical(neutral,end).mean(0)
             v = capacity.report.physical(paths,end)
             avg = {base.NAMES[a]:v[a].mean(0) for a in model.mag.IDS}
             avg.update(rule=capacity.report.physical(trace,end).mean(0),random=randomized(v,on,picks,np.zeros(len(on))),
                        sign_random=randomized(v,on,picks,sign))
+            avg["direction_only"] = capacity.report.physical(simple_trace,end).mean(0)
             for name,physical in avg.items():
                 d = physical-ref
                 pct = -100*d[0]/ref[0]
                 safe = np.all(d[1:]<=capacity.LIMIT[1:]+1e-9)
                 metrics.append(dict(seed=seed,world=world,method=name,end=end,saving_pct=pct,safe=safe,half=safe and pct>=.5,
                                     **dict(zip(capacity.report.MEASURES,d))))
-    for name,rows in (("metrics",metrics),("decisions",decisions),("rules",records)):
+    for name,rows in (("metrics",metrics),("decisions",decisions),("rules",records),("direction_rules",simple_rules)):
         pd.DataFrame(rows).to_csv(study.out/(name+".csv"),index=False)
     print(seed,"verified",flush=True)
 
@@ -143,5 +161,7 @@ if __name__=="__main__":
     arg=p.parse_args()
     if arg.seed is None:
         base.summarize(arg.root,project=PROJECT,out=HERE)
+        pd.concat([pd.read_csv(arg.root/PROJECT/f"s{s}/direction_rules.csv") for s in range(10,15)]).to_csv(
+            HERE/"direction_rules.csv",index=False)
     else:
         run(arg.root,arg.seed)
