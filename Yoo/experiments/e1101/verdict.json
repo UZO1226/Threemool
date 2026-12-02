@@ -1,0 +1,40 @@
+{
+  "record_nn99": 4.475613038067343,
+  "diagnostic_cutoffs": {
+    "nh_jump": 3.259525830925357,
+    "do_jump": 2.3589819706511803,
+    "member_sd": 0.1564020668308949,
+    "outside_frac": 0.15
+  },
+  "matched_flagged": 37,
+  "matched_mixed_cells": 132,
+  "n_clean": 9,
+  "groups": {
+    "matched": {
+      "group": "matched",
+      "n": 22,
+      "candidate": null
+    },
+    "matched_clean": {
+      "group": "matched_clean",
+      "n": 9,
+      "candidate": null
+    },
+    "tight": {
+      "group": "tight",
+      "n": 8,
+      "candidate": null
+    },
+    "permuted": {
+      "group": "permuted",
+      "n": 22,
+      "candidate": null
+    },
+    "permuted_clean": {
+      "group": "permuted_clean",
+      "n": 6,
+      "candidate": null
+    }
+  },
+  "dominant": null
+}
