@@ -193,6 +193,21 @@ def run(root, seed, smoke):
     print(seed, "verified", flush=True)
 
 
+def six_conditions(metrics):
+    identifiers = ["seed", "world"]
+    prior_six = pd.read_csv(contrast.HERE.parent / "e330" / "six_conditions.csv")
+    names = prior_six[identifiers + ["prior_pct", "prior_nh"]]
+    assert len(names) == 6 and ((names.prior_pct < 0) & (names.prior_nh > 0)).all()
+    fixed = pd.read_csv(contrast.HERE.parent / "e414" / "fixed.csv").query("choice == 0").copy()
+    fixed["method"] = "fixed_low"
+    cols = ["method", "saving_pct", "nh", "do", "mean_nh4", "safe", "half"]
+    all_methods = pd.concat([fixed, metrics]).query('stage == "fit" and end == 120')
+    selected = names.merge(all_methods[identifiers + cols], on=identifiers, validate="one_to_many")
+    assert len(selected) == 18 and not selected.duplicated(identifiers + ["method"]).any()
+    selected["recovered_air_nh"] = (selected.saving_pct > 0) & (selected.nh <= 1e-9)
+    return selected
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
@@ -207,4 +222,5 @@ if __name__ == "__main__":
             all_rows = pd.concat([pd.read_csv(args.root / PROJECT / f"s{s}" / f"{name}.csv") for s in range(10, 15)])
             all_rows.to_csv(contrast.HERE / f"{name}.csv", index=False)
             if name == "metrics":
+                six_conditions(all_rows).to_csv(contrast.HERE / "six_conditions.csv", index=False)
                 all_rows.groupby(["method", "seed", "stage"]).half.all().to_csv(contrast.HERE / "by_seed.csv")

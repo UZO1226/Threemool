@@ -16,3 +16,5 @@ e416과 같은 시드 10~14와 두 모형, 같은 12개 적합일에서 평가 �
 main 9be6759의 Lee/e83, Park/e103, Yoo/e1110 및 PR 292, 446~448, e382, e393, e414~419를 비교했다. [원 논문 3절, 5절](https://proceedings.mlr.press/v97/le19a/le19a.pdf), [저자 비용 결합 코드](https://github.com/clvoloshin/constrained_batch_policy_learning/blob/37ea126556f021046e6db6ea4b7ca994294d14bf/optimization_problem.py), [저자 행동 가치 학습](https://github.com/clvoloshin/constrained_batch_policy_learning/blob/37ea126556f021046e6db6ea4b7ca994294d14bf/fittedq.py), [기존 공기 가중치 실험](../e382/REFERENCES_AND_DESIGN.md)
 
 전체 운전 전, 회귀의 점검량을 정한다. 실제 도달한 상태 중 두 유량이 다르고 예산이 남은 경우에 각 유량을 선택한 뒤 같은 동결 정책을 끝까지 적용한 궤적의 차이를 비교한다. 두 종료점의 항목별 추정 및 실현 차이의 평균, 절대오차와 동일 부호 수를 기록한다. 이 값은 제어 선택이나 채택 기준에 사용하지 않는다.
+
+사용자가 지정한 e325의 적합 여섯 조건은 e330/six_conditions.csv의 시드와 공정으로 동결한다. 30시간 동안 기준 운전보다 공기가 줄고 NH4 초과 시간이 증가하지 않는 조건의 수와 기존 전체 한도를 충족한 수를 따로 표시한다. e420 두 방법과 네 번 모두 낮은 유량을 고른 대조를 같은 중립 운전에 대해 계산한다. 이 여섯 조건으로 새 모델을 고르지 않는다.
