@@ -1,5 +1,6 @@
 """Summarize signed and absolute forecast errors against every selected directly simulated intervention."""
 import argparse
+import fcntl
 from pathlib import Path
 
 import numpy as np
@@ -44,5 +45,8 @@ if __name__ == "__main__":
     p.add_argument("--stage", choices=STAGES, required=True)
     args = p.parse_args()
     result = report(args.root, args.stage)
-    save_complete(result, args.root / PROJECT / f"direct_air_error_{args.stage}.csv")
+    folder = args.root / PROJECT
+    with (folder / ".air_error.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        save_complete(result, folder / f"direct_air_error_{args.stage}.csv")
     print(result.to_string(index=False))
