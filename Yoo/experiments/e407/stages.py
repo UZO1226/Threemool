@@ -63,6 +63,22 @@ def trajectories(root,seed):
         print(seed,stage,world,"verified",flush=True)
 
 
+def load_choices(root,seed,stage,world):
+    day,member,code,arms = model.mag.observed.directions.load(root,seed,stage,world)
+    paths = []
+    for project,name in ((earlier.PROJECT,"branches"),(PROJECT,"raise")):
+        with np.load(root/project/f"s{seed}"/stage/world/(name+".npz")) as f:
+            paths.append(f["paths"])
+            for k,v in (("day",day),("member",member),("code",code)):
+                np.testing.assert_array_equal(f[k],v)
+    a,b = paths
+    with np.load(root/model.PROJECT/f"s{seed}"/(stage+"_"+world+".npz")) as f:
+        sign = np.sign(f["delta"])
+    commands = {"cut":a,"raise":b,"off":np.where((sign<0)[None,:,None,None],b,a),
+                "both":np.where((sign>0)[None,:,None,None],b,a)}
+    return day,member,code,arms["off"],commands
+
+
 def summarize(root):
     bounds,witness,metrics,minima = [],[],[],[]
     previous = pd.read_csv(earlier.HERE/"bounds.csv").query("group=='paired'").set_index(["seed","stage"])
@@ -70,20 +86,9 @@ def summarize(root):
     for seed,stage in product(range(10,15),("fit","check")):
         all_cells = {}
         for world in model.pi.WORLDS:
-            day,member,code,arms = model.mag.observed.directions.load(root,seed,stage,world)
-            paths = []
-            for project,name in ((earlier.PROJECT,"branches"),(PROJECT,"raise")):
-                with np.load(root/project/f"s{seed}"/stage/world/(name+".npz")) as f:
-                    paths.append(f["paths"])
-                    for k,v in (("day",day),("member",member),("code",code)):
-                        np.testing.assert_array_equal(f[k],v)
-            a,b = paths
-            with np.load(root/model.PROJECT/f"s{seed}"/(stage+"_"+world+".npz")) as f:
-                sign = np.sign(f["delta"])
-            commands = {"cut":a,"raise":b,"off":np.where((sign<0)[None,:,None,None],b,a),
-                        "both":np.where((sign>0)[None,:,None,None],b,a)}
+            day,member,_,neutral,commands = load_choices(root,seed,stage,world)
             commands["adaptive"] = np.concatenate([commands[n] for n in FRONT])
-            all_cells[world] = (day,member,arms["off"],commands)
+            all_cells[world] = (day,member,neutral,commands)
         optima = []
         for front in (*FRONT,"adaptive"):
             cells = {w:(day,member,cmd[front],ref,model.capacity.contributions(cmd[front],ref))
