@@ -22,3 +22,6 @@ printf '%s\n' 10 11 12 13 14 | xargs -P 2 -n 1 bash -c '
   done > "$log/${phase}_s$1.log" 2>&1
 ' _
 nice -n 19 "$py" -u "$exp/run_votes.py" "$root" "$report"
+if [[ "$phase" == historical ]]; then
+  nice -n 19 "$py" "$exp/vote_audit.py" "$root"
+fi
