@@ -1,0 +1,21 @@
+{
+  "verdict": "네 시점 통과, 목표 절감 미달",
+  "checks": [
+    {
+      "split": "dev_raw",
+      "robust": true,
+      "low": false,
+      "air": false,
+      "upper_low": true,
+      "water": false
+    },
+    {
+      "split": "dev_refit",
+      "robust": true,
+      "low": false,
+      "air": false,
+      "upper_low": true,
+      "water": false
+    }
+  ]
+}
