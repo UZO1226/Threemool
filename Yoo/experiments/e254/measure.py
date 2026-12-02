@@ -51,7 +51,27 @@ def score(seed, world):
     print(seed, world, 'verified', flush=True)
 
 
+def training_summary():
+    """Pool the last 60 updates by eligible episodes within each seed."""
+    rows = []
+    for seed in range(16):
+        log = np.load(OUT/f'seed{seed}/complete.npz')['log'][-60:]
+        original = np.load(T.OUT/f'seed{seed}/complete.npz')['log'][-60:, 1]
+        for i, arm in enumerate(ARMS):
+            values = log[:, i]
+            rows.append(dict(seed=seed, arm=arm, eligible_episodes=int(values[:,5].sum()),
+                             conditional_nh=float(values[:,0].sum()*32/values[:,5].sum()),
+                             all_nh=float(values[:,4].mean()), saving_m3=float(values[:,1].mean()),
+                             mean_lambda=float(values[:,2].mean()), sd_lambda=float(values[:,2].std())))
+        rows.append(dict(seed=seed, arm='overall', eligible_episodes=60*32,
+                         conditional_nh=float(original[:,0].mean()), all_nh=float(original[:,0].mean()),
+                         saving_m3=float(original[:,1].mean()), mean_lambda=float(original[:,2].mean()),
+                         sd_lambda=float(original[:,2].std())))
+    pd.DataFrame(rows).to_csv(HERE/'training_summary.csv',index=False)
+
+
 def report():
+    training_summary()
     rows=[]
     for world in WORLDS:
         for seed in range(16):
