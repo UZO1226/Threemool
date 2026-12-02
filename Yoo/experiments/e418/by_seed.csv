@@ -1,0 +1,11 @@
+seed,stage,half
+10,check,False
+10,fit,False
+11,check,False
+11,fit,False
+12,check,True
+12,fit,False
+13,check,False
+13,fit,False
+14,check,False
+14,fit,False

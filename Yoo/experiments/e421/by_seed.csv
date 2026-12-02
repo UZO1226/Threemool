@@ -1,0 +1,11 @@
+seed,method,paired,free
+10,steps,True,True
+10,whole,True,True
+11,steps,False,False
+11,whole,False,False
+12,steps,False,False
+12,whole,False,False
+13,steps,False,False
+13,whole,False,False
+14,steps,False,False
+14,whole,False,False
