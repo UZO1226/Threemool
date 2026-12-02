@@ -36,6 +36,7 @@ def summarize():
                     assert not (changes & ~mask).any()
                     rows.append(dict(seed=seed,world=world,arm=arm,**dict(zip(names,rel[i])),
                                      passed=T.rules.physical(rel[i]),outside_pct=100*mask.mean(),
+                                     do_tail_pct=100*outside[:,i,:,:,2:5].any(-1).mean(),
                                      changed_pct=100*changes.mean(),
                                      path_changed_pct=100*(actual[:,i]!=actual[:,0]).mean()))
     tab=pd.DataFrame(rows)
@@ -50,7 +51,7 @@ def summarize():
         for arm,group in g.groupby('arm'):
             group=group.set_index('seed').sort_index()
             row=dict(world=world,arm=arm,passes=group.passed.sum(),
-                     **group[names+['changed_pct','outside_pct','path_changed_pct']].mean().to_dict())
+                     **group[names+['changed_pct','outside_pct','do_tail_pct','path_changed_pct']].mean().to_dict())
             intervals={}
             for name in names:
                 delta=(group[name]-control[name]).to_numpy()
