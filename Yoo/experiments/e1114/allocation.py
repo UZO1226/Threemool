@@ -2,6 +2,7 @@
 from itertools import combinations
 from pathlib import Path
 import argparse
+import json
 
 import numpy as np
 import pandas as pd
@@ -108,7 +109,20 @@ def report():
                     rows.append((cond,q,name,label,v[0],*np.quantile(v[1:],[.025,.975])))
             diff=values[:,i,3,1]-values[:,i,2,1]
             rows.append((cond,q,'F_minus_H','gain',diff[0],*np.quantile(diff[1:],[.025,.975])))
-    pd.DataFrame(rows,columns=['condition','budget','method','metric','point','day_lo','day_hi']).to_csv(HERE/'summary.csv',index=False)
+    table=pd.DataFrame(rows,columns=['condition','budget','method','metric','point','day_lo','day_hi'])
+    table.to_csv(HERE/'summary.csv',index=False)
+    main=table.query("condition=='dev_raw' and metric=='gain'").set_index(['method','budget'])
+    perfect=main.loc['perfect']
+    cross=main.loc['cross_fit']
+    transfer=bool(((cross.point>=.03)&(cross.day_lo>0)).all())
+    candidates=[]
+    for method in ('nh4_F','nh4_tree'):
+        rule=main.loc[method]
+        if transfer and ((rule.point>=.5*cross.point)&(rule.day_lo>0)).all():
+            candidates.append(method)
+    verdict=dict(small_additive_ceiling=bool((perfect.day_hi<.01).all()),
+                 transfer_threshold_met=transfer,closed_loop_candidates=candidates)
+    (HERE/'verdict.json').write_text(json.dumps(verdict,indent=2)+'\n')
 
 
 if __name__=='__main__':
