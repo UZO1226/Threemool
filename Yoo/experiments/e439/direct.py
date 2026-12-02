@@ -133,7 +133,7 @@ def fit_dates(bank, days):
     return models, records
 
 
-def live(study, case, stage, world, models, name):
+def live(study, case, stage, world, models, name, decision_inputs=None):
     sample = extract(case)
     chosen = np.zeros(len(case.day), dtype=int)
     begin = np.where(sample.active, 12+6*((case.code-1)//3), 120)
@@ -146,6 +146,8 @@ def live(study, case, stage, world, models, name):
             x = planner.features(np.stack([step[start] for step in log[-3:]], axis=1),
                                  np.minimum(base, permitted)[start], np.maximum(base, permitted)[start])
             np.testing.assert_array_equal(x, sample.x[start])
+            if decision_inputs is not None:
+                x = decision_inputs(t, obs[start], x)
             for i, row in enumerate(start):
                 chosen[row] = models[sample.days[row]][name].predict(x[i:i+1])[0]
                 visited[row] += 1
