@@ -59,7 +59,7 @@ def encode_rule(rule):
 
 def operate(root, stage, seed, *, project=PROJECT, signals=SIGNALS, history_loader=load_history,
             planner=rules_for_dates, encode=encode_rule, controller=FirstCrossing, replay=verify_stream,
-            read_inputs=slot_inputs):
+            read_inputs=slot_inputs, controller_records=None):
     if stage in ("early", "late") and not historical_gate(root, project, next(iter(signals))):
         raise ValueError("historical gate failed")
     study = HistoricalStudy(seed, root / project)
@@ -92,7 +92,8 @@ def operate(root, stage, seed, *, project=PROJECT, signals=SIGNALS, history_load
                     selector = controller(rules[method], signals[method])
                     trace = evaluate(study, study.envs[world], episodes, method, None, select_profile=selector)
                     publish(path, **trace, readings=np.stack(selector.received, axis=1),
-                            code=np.repeat(selector.codes, 5))
+                            code=np.repeat(selector.codes, 5),
+                            **(controller_records(selector) if controller_records else {}))
         observed = np.stack([read_inputs(study.days[d]) for d in dates])
         rows = []
         for world, table in zip(WORLDS, read_tables(root, seed, stage, False), strict=True):
