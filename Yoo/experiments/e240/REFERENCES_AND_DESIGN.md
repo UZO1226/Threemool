@@ -4,8 +4,8 @@ e239에서 중립 대비 공기 절감과 수질 세 조건을 만족한 문턱 
 
 | 설계 결정 | 원문과 구현 | 이번 실험의 차이와 검산 |
 |---|---|---|
-| 한 궤적은 같은 모형 멤버로 끝까지 평가 | Chua 등 5.1절과 부록 A.4, PETS 구현 MPC.py의 TSinf 경로와 _expand_to_ts_format. [논문](https://arxiv.org/html/1805.12114) · [구현 77fd880](https://github.com/kchua/handful-of-trials/blob/77fd8802cc30b7683f0227c90527b5414c0df34c/dmbrl/controllers/MPC.py) | DARROW에서 다섯 결정론적 멤버를 전수 평가한다. 최적화기는 쓰지 않는다. 날짜 및 멤버 식별자, 동일 공기 명령의 중립 대조를 확인한다. |
-| 표현 학습의 몫을 고정 표현과 짝 비교 | Cen 등 FCSRL과 e234에 기록한 PPO 구현 및 가중치 초기화 대조. [원 논문](https://proceedings.mlr.press/v235/cen24b.html) · [저자 구현 d882b91](https://github.com/czp16/FCSRL/blob/d882b91054d52c7a63a18a21f7db67bbbed82b63/fcsrl/agent/ppo_lag_repr.py) | e234의 마지막 정책 쌍(시드 8~15)을 그대로 읽고 동일 실행 하한을 적용한다. 실행 하한이 훈련 때보다 엄격하고 마지막 한 시점만 쓰므로 배치 후 민감도 대조로 한정한다. |
+| 한 궤적은 같은 모형 멤버로 끝까지 평가 | Chua 등 5.1절과 부록 A.4, PETS 구현 MPC.py의 TSinf 경로와 _expand_to_ts_format. [논문](https://arxiv.org/html/1805.12114) 및 [구현 77fd880](https://github.com/kchua/handful-of-trials/blob/77fd8802cc30b7683f0227c90527b5414c0df34c/dmbrl/controllers/MPC.py) | DARROW에서 다섯 결정론적 멤버를 전수 평가한다. 최적화기는 쓰지 않는다. 날짜 및 멤버 식별자, 동일 공기 명령의 중립 대조를 확인한다. |
+| 표현 학습의 몫을 고정 표현과 짝 비교 | Cen 등 FCSRL과 e234에 기록한 PPO 구현 및 가중치 초기화 대조. [원 논문](https://proceedings.mlr.press/v235/cen24b.html) 및 [저자 구현 d882b91](https://github.com/czp16/FCSRL/blob/d882b91054d52c7a63a18a21f7db67bbbed82b63/fcsrl/agent/ppo_lag_repr.py) | e234의 마지막 정책 쌍(시드 8~15)을 그대로 읽고 동일 실행 하한을 적용한다. 실행 하한이 훈련 때보다 엄격하고 마지막 한 시점만 쓰므로 배치 후 민감도 대조로 한정한다. |
 
 주 가설의 판정은 기존 심사가 명시한 반증 기준을 따른다. 0.3 규칙이 원본 개발 날짜 멤버 0~3 중 3개 이상에서 절감 ≥1%, 평균 NH4 증가 ≤0.05 mg N/L, NH4 초과 증가 ≤1860/432분, DO 초과 증가 ≤720/432분을 동시에 만족하면 멤버 4에만 의존한다는 진단을 기각한다. 미달이라도 멤버 4만 통과했다고 쓰려면 실제로 다른 통과가 없어야 한다. 원본과 재적합의 다섯 멤버, 학습 108일과 개발 34일을 모두 공개한다. 멤버 수는 독립 표본 수가 아니다.
 
