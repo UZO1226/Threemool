@@ -1,0 +1,14 @@
+{
+  "positive_counts": {
+    "F-H": 6,
+    "B-D": 5,
+    "D-H": 1,
+    "B-F": 1,
+    "B-H": 6,
+    "interaction": 0
+  },
+  "both_minus_dyn_contains_zero": 1,
+  "feasibility_contribution": true,
+  "dynamics_pattern": false,
+  "joint_dependence": false
+}
