@@ -1,0 +1,5 @@
+method,fit,check,all_periods,joint_seeds
+fixed_even,1,2,0,
+fixed_odd,0,2,0,
+refit_even,1,2,0,
+refit_odd,0,0,0,
