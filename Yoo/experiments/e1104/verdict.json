@@ -1,0 +1,23 @@
+{
+  "nh_above_rule": {
+    "full": [
+      8,
+      8
+    ],
+    "frozen": [
+      8,
+      8
+    ],
+    "five": [
+      8,
+      8
+    ]
+  },
+  "rank_supported": true,
+  "joint_counts": [
+    2,
+    0
+  ],
+  "same_seed_both": 0,
+  "joint_supported": false
+}
