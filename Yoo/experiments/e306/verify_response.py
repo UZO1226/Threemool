@@ -37,6 +37,22 @@ def probe():
     assert ((np.stack(events)>0).sum(axis=0)<=1).all()
     raw[:,3:]+=3000
     np.testing.assert_array_equal(replay(rules,"full_response",raw)[::5],expected)
+    adaptive = Response(Rule(7), 1, 1.5, 7, 1)
+    paths = np.ones((2,7,2), dtype=np.float32)
+    paths[1,2,0] = 3
+    def stream(paths):
+        engine = TriggerResponse([adaptive,adaptive], "full_response")
+        outputs = []
+        for slot in range(7):
+            obs = np.zeros((2,11),np.float32)
+            obs[:,[5,9]] = paths[:,slot]
+            outputs.append(engine(np.repeat(obs,5,axis=0),12*slot)[::5])
+        np.testing.assert_array_equal(engine.codes,replay([adaptive,adaptive],"full_response",paths)[::5])
+        return np.stack(outputs)
+    prior = stream(paths)
+    assert prior[3,0] == 3 and prior[:,1].sum() == 0
+    paths[:,3:] = 5
+    np.testing.assert_array_equal(stream(paths),prior)
     dates=np.arange("2021-05-01","2021-07-24",dtype="datetime64[D]").astype(str)
     h=dict(day=dates,cost=cost,volume=volume)
     before=fit(h,x,dates[::7],"fit")
