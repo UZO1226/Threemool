@@ -41,7 +41,7 @@ def enumerate_permissions(proposals):
     return prefix
 
 
-def closed_loop(case, rules, stage):
+def node_offers(case, rules, stage):
     proposals = np.zeros(case.actions.shape[:2], bool)
     weeks = pd.DatetimeIndex(case.day).to_period("W").astype(str).to_numpy()
     assigned = np.zeros(len(weeks), int)
@@ -56,11 +56,16 @@ def closed_loop(case, rules, stage):
                 proposals[node, rows] = policy.decide(slot, np.full(len(rows), p), case.sensors[node, rows],
                                                       case.actions[node, rows])
     np.testing.assert_array_equal(assigned, np.ones(len(weeks), int))
+    return proposals
+
+
+def closed_loop(case, rules, stage):
+    proposals = node_offers(case, rules, stage)
     paths = enumerate_permissions(proposals)
     # Independently inspect all supply sequences. Each executed high-flow choice
     # must be proposed at the node actually reached by that sequence.
     for mask in range(16):
-        eligible = np.ones(len(weeks), bool)
+        eligible = np.ones(len(case.day), bool)
         for slot in range(4):
             bit = 1 << slot
             if mask & bit:

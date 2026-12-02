@@ -1,0 +1,11 @@
+seed,method,paired,independent
+10,first_free,True,True
+10,second_free,True,True
+11,first_free,False,False
+11,second_free,False,False
+12,first_free,True,True
+12,second_free,False,False
+13,first_free,True,True
+13,second_free,False,False
+14,first_free,False,False
+14,second_free,False,False
