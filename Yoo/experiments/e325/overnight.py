@@ -209,6 +209,17 @@ def check_anchor_costs(root,seed,stage):
             np.testing.assert_allclose(measured,stored[:,18+profile],rtol=0,atol=1e-9)
 
 
+def horizon_changes(df):
+    keys=["seed","stage","world","method"]
+    arms=df[df.horizon!="tail"].pivot(index=keys,columns="horizon",values="positive")
+    assert not arms.isna().any().any()
+    arms=arms.assign(lost=arms.day & ~arms.total, gained=~arms.day & arms.total)
+    counts=arms.groupby("method").agg(cells=("day","size"),day_pass=("day","sum"),
+                                     total_pass=("total","sum"),lost=("lost","sum"),gained=("gained","sum"))
+    np.testing.assert_array_equal(counts.day_pass-counts.lost+counts.gained,counts.total_pass)
+    return counts.reset_index()
+
+
 def report(root):
     out=root/PROJECT
     for seed in range(10,15):
@@ -232,6 +243,7 @@ def report(root):
         flags[criterion,"both"]=flags[criterion,"day"]&flags[criterion,"total"]
     flags.columns=["_".join(c) for c in flags.columns]
     save_complete(df,out/"physical.csv")
+    save_complete(horizon_changes(df),out/"horizon_changes.csv")
     save_complete(flags.reset_index(),out/"joint_by_seed.csv")
     result=flags.groupby("method").sum()
     save_complete(result.reset_index(),out/"verdict.csv")
