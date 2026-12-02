@@ -1,5 +1,6 @@
 """Reconstruct each period result and count seeds passing both historical periods."""
 import argparse
+import fcntl
 from pathlib import Path
 
 import numpy as np
@@ -74,7 +75,9 @@ if __name__ == "__main__":
     measurements, verdict, choices = collect(a.root,a.seeds)
     if sorted(a.seeds) == list(range(10,15)):
         folder=a.root/PROJECT
-        save_complete(measurements,folder/"historical_physical.csv")
-        save_complete(verdict,folder/"historical_verdict.csv")
-        save_complete(choices,folder/"reference_changes.csv")
+        with (folder/".summary.lock").open("a") as lock:
+            fcntl.flock(lock,fcntl.LOCK_EX)
+            save_complete(measurements,folder/"historical_physical.csv")
+            save_complete(verdict,folder/"historical_verdict.csv")
+            save_complete(choices,folder/"reference_changes.csv")
     print(verdict.groupby("method")[["fit","check","both_periods"]].sum().to_string(),flush=True)
