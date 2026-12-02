@@ -8,6 +8,7 @@ import pandas as pd
 from run_terminal import METHODS, PROJECT, SOURCES, STAGES, WORLDS
 from profile_results import save_complete, stage_results
 from verify_physical import physical
+from matched_interventions import summarize as matched_interventions
 
 
 def summarize_stage(root, seed, stage):
@@ -50,6 +51,8 @@ def summarize_stage(root, seed, stage):
     assert (detail.groupby(["method","day"]).code.nunique()==1).all()
     save_complete(summary,folder/f"physical_{stage}.csv")
     save_complete(detail,folder/f"operated_{stage}.csv")
+    if stage in ("fit","check"):
+        save_complete(matched_interventions(root,seed,stage),folder/f"matched_days_{stage}.csv")
     print(summary.to_string(index=False),flush=True)
 
 

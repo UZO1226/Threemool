@@ -1,0 +1,5 @@
+seed,stage,method,dates,retained,original_active,subsets,joint_pass,meet_primary_savings
+10,fit,current_start,12,3,9,84,14,0
+10,fit,during_only,12,3,11,165,48,13
+10,fit,frozen_reward,12,3,9,84,27,15
+10,fit,paired_sensor,12,3,7,35,4,0
