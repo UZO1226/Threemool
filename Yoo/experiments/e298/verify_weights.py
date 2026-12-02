@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import torch
 
-from day_weights import choose, fit_splits, forest_weights, morning_features, partition
+from day_weights import choose, eligible_splits, fit_splits, forest_weights, morning_features, partition, week_samples
 from plan_days import METHODS, plans
 from prescribe import park
 from scenario_inputs import opening_observation
@@ -64,6 +64,10 @@ def probe():
         weights = fitted[method+"_weights"]
         for i,week in enumerate(weeks[::7]):
             np.testing.assert_array_equal(weights[i,weeks==week],0.)
+    redundant = features.copy()
+    redundant[:,11] = redundant[:,0]
+    assert split_geometry(redundant,weeks,None)["new_to_sensors"]==0
+    assert split_geometry(features,weeks,None)["rotations_with_new"]==12
     next_days = (np.datetime64("2021-08-01")+np.arange(3)).astype(str)
     future = plans(training,features,next_days,features[:3],"check")
     single = plans(training,features,next_days[1:2],features[1:2],"check")
@@ -75,12 +79,29 @@ def probe():
     assert (future["nearest_sensor_weights"]>0).sum(axis=1).tolist()==[4,4,4]
 
 
-def verify_inputs(root):
+def split_geometry(features, weeks, omitted):
+    available = new = rotations = rotations_with_new = 0
+    for structure,estimation in week_samples(weeks,omitted):
+        sensor,score = set(),set()
+        for col,_,left,_ in eligible_splits(features,structure,estimation):
+            # Keep the side excluding the first structure day, so reversing children is equivalent.
+            key = np.packbits(left != left[0]).tobytes()
+            (score if col==11 else sensor).add(key)
+        extra = score - sensor
+        available += len(score)
+        new += len(extra)
+        rotations += 1
+        rotations_with_new += bool(extra)
+    return dict(rotations=rotations,rotations_with_new=rotations_with_new,
+                score_partitions=available,new_to_sensors=new)
+
+
+def verify_inputs(root, geometry_path=None):
     prep = root/"e139/main/prefix108/prepared"
     park.choices.base.DeviceConfig().select_device(-1)
     torch.set_num_threads(1)
     _, records = park.choices.folds.load_days(prep/"data.pkl")
-    rows = []
+    rows, geometry = [], []
     for seed in range(10,15):
         # The public archive's obs/day members are the only fields read in this check.
         with np.load(root/"e292_calendar_coverage"/f"s{seed}"/"model_all_84.npz") as model:
@@ -106,10 +127,16 @@ def verify_inputs(root):
         batch = agent.next_feasibility(agent.obs_normalizer(x))
         np.testing.assert_allclose(measured[:,-1],batch,rtol=1e-5,atol=1e-6)
         assert before==agent.obs_normalizer.state()
+        weeks = np.arange(len(x))//7
+        for omitted in [None,*range(12)]:
+            geometry.append(dict(seed=seed,omitted_week=-1 if omitted is None else omitted,
+                                 **split_geometry(measured,weeks,omitted)))
         rows.append(dict(seed=seed,days=len(x),distinct_scores=len(np.unique(measured[:,-1])),
                          min_score=measured[:,-1].min(),max_score=measured[:,-1].max(),
                          max_decode_error=np.abs(decoded-measured[:,-1]).max(),
                          max_batch_error=np.abs(batch-measured[:,-1]).max()))
+    if geometry_path is not None:
+        pd.DataFrame(geometry).to_csv(geometry_path,index=False)
     return pd.DataFrame(rows)
 
 
@@ -117,11 +144,12 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root",type=Path)
     p.add_argument("--output",type=Path)
+    p.add_argument("--geometry",type=Path)
     a=p.parse_args()
     probe()
     print("synthetic decision split, prediction split, omitted week, and fallback verified",flush=True)
     if a.root:
-        table=verify_inputs(a.root)
+        table=verify_inputs(a.root,a.geometry)
         if a.output:
             table.to_csv(a.output,index=False)
         print(table.to_string(index=False))
