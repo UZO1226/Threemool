@@ -25,8 +25,6 @@ def report(a):
     tr_n, _ = load_pts([(a.e97, 'abnb2.6', 'a'), (a.e86, 'abac_nb', 'c'), (a.e97, 'abnb3.5', 'd')])
     va_b, dva = load_pts([(a.e84, 'val_2.6', 'a'), (a.e84, 'val_3.2', 'c')])
     va_n, _ = load_pts([(a.e96, f'valnb{sp:g}', 'x') for sp in (2.3, 2.6, 3.5)] + [(a.e64, 'abac54', 'c')])
-    names = {2.3: '2.3', 2.6: '2.6', 3.5: '3.5'}
-    del names
     # 같은 이름표를 쓰는 e96 과 같은 점 구성 (공기량으로 정렬되어 보간)
     _, p_tr, _ = shift(tr_b, tr_n, 'tr')
     _, p_va, _ = shift(va_b, va_n, 'va')
