@@ -50,16 +50,16 @@ def candidates(x, active, conditional):
                     yield column, cut
 
 
-def fit_follow(first, windows, cost, volume):
+def search_follow(first, windows, cost, volume):
     original, active, slot, old, new = opportunities(first, windows)
     ids = np.where(active[:, None], second_code(original[:, None], slot, np.arange(5)), original[:, None])
     effects = cost[:, np.arange(len(windows))[:, None], ids]
     size = len(windows)
     totals = volume.sum(axis=1)
     scores = feasible_scores(effects.sum(axis=1), totals, size)
-    assert np.isfinite(scores[0])
     k = int(scores.argmax())
-    constant = Follow(first, -1, 0., k, k)
+    constant = Follow(first, -1, 0., k, k) if np.isfinite(scores[k]) else None
+    gains = {"retain": scores[0], "constant": scores[k]}
     rules = {"retain": Follow(first), "constant": constant}
     for method, x in (("first_reading", old), ("new_reading", new)):
         rule, best = constant, scores[k]
@@ -72,7 +72,13 @@ def fit_follow(first, windows, cost, volume):
             i, j = np.unravel_index(score.argmax(), score.shape)
             if score[i, j] > best + 1e-12:
                 rule, best = Follow(first, col, float(cut), int(i), int(j)), score[i, j]
-        rules[method] = rule
+        rules[method], gains[method] = rule, best
+    return rules, gains
+
+
+def fit_follow(first, windows, cost, volume):
+    rules, gains = search_follow(first, windows, cost, volume)
+    assert np.isfinite(gains["retain"])
     return rules
 
 
