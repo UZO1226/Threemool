@@ -11,7 +11,7 @@ def acceptable(x):
 
 def write(name, rows):
     with (HERE / name).open("w", newline="") as f:
-        writer = csv.DictWriter(f, list(rows[0]))
+        writer = csv.DictWriter(f, list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 

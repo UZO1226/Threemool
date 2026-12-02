@@ -1,0 +1,5 @@
+world,split,saving_change_pp,nh_change,forward_draws_better,forward_members_better,reverse_draws_better,reverse_members_better,pass
+raw,train,0.33670158038886433,-0.1022211374319428,8,5,8,5,1
+raw,dev,0.07047859371579526,-0.04932046744743012,8,5,8,5,1
+refit,train,0.5504557123923924,-0.08661463628764396,8,5,8,5,1
+refit,dev,0.3962436124896558,-0.049555811038951195,8,4,8,5,1
