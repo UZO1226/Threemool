@@ -1,0 +1,16 @@
+method,seed,fit,check,all_periods
+joint,10,False,True,False
+joint,11,False,False,False
+joint,12,False,False,False
+joint,13,False,False,False
+joint,14,False,False,False
+long,10,False,False,False
+long,11,False,False,False
+long,12,False,False,False
+long,13,False,False,False
+long,14,False,False,False
+short,10,False,False,False
+short,11,False,False,False
+short,12,False,False,False
+short,13,False,False,False
+short,14,False,False,False
