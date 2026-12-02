@@ -11,7 +11,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent/'e254'))
 from flow_cost import T, ROOT, evaluation
 
-OUT = ROOT/'e345'
+OUT = ROOT/'e1092'
 ARMS = ('frozen', 'full')
 EYE = np.eye(13, dtype=np.float32)[:3]
 
