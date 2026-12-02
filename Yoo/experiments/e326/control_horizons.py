@@ -170,6 +170,43 @@ def flags(root,stages):
     return frame,paired
 
 
+def daily_choices(root,stages):
+    rows=[]
+    for seed in range(10,15):
+        for stage in stages:
+            source=root/PROJECT/f"s{seed}"
+            with np.load(source/f"rules_{stage}.npz") as rules:
+                dates=rules["day"]
+                training_days=rules["training_days"]
+                included=rules["allowed"].sum(axis=1)
+                assert len(training_days)==83 and len(included)==len(dates)
+            ids={}
+            for method in METHODS:
+                for world in WORLDS:
+                    with np.load(source/stage/world/(method+".npz")) as trace:
+                        code=trace["code"][::5]
+                        np.testing.assert_array_equal(trace["code"],np.repeat(code,5))
+                        np.testing.assert_array_equal(trace["day"],np.repeat(dates,5))
+                    if world==WORLDS[0]:
+                        ids[method]=code
+                    else:
+                        np.testing.assert_array_equal(ids[method],code)
+            historical=stage in STAGES[:2]
+            if historical:
+                other=root/"e324_interleaved_starts"/f"s{seed}"/stage/"raw"/"interleaved.npz"
+                with np.load(other) as baseline:
+                    np.testing.assert_array_equal(baseline["day"],np.repeat(dates,5))
+                    original=baseline["code"][::5]
+            for i in range(0 if historical else 20,len(dates)):
+                actual={m:int(ids[m][i]) for m in METHODS}
+                move=actual["joint"]
+                rows.append(dict(seed=seed,stage=stage,day=dates[i],train_dates=int(included[i]),
+                                 **actual,joint_active=move>0,versus_short=move!=actual["short"],
+                                 versus_long=move!=actual["long"],
+                                 e324=int(original[i]) if historical else None))
+    return pd.DataFrame(rows)
+
+
 def joint_count(root):
     return int(flags(root,STAGES[:2])[1].loc["joint","all_periods"].sum())
 
@@ -222,6 +259,7 @@ if __name__=="__main__":
         stages=STAGES[:2] if a.action=="historical" else STAGES
         frame,paired=flags(a.root,stages)
         verdict=paired.groupby("method").sum().reset_index()
-        for name,t in (("metrics",frame),("by_seed",paired.reset_index()),("verdict",verdict)):
+        choices=daily_choices(a.root,stages)
+        for name,t in (("metrics",frame),("by_seed",paired.reset_index()),("verdict",verdict),("choices",choices)):
             save_complete(t,a.root/PROJECT/f"{a.action}_{name}.csv")
         print(verdict.to_string(index=False))
