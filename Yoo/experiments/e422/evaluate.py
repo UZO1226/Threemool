@@ -17,9 +17,11 @@ spec.loader.exec_module(controller)
 PROJECT = "e422_expanded_cost_policy"
 
 
-def load(root, seed, world):
+def load(root, seed, world, first_batch=False):
     records = {k:[] for k in prior.Case.__annotations__}
-    for file in sorted((root / collect.PROJECT / f"s{seed}" / world).glob("batch_*.npz")):
+    directory = root / collect.PROJECT / f"s{seed}" / world
+    files = [directory / "batch_0.npz"] if first_batch else sorted(directory.glob("batch_*.npz"))
+    for file in files:
         with np.load(file) as source:
             assert np.array_equal(source["masks"], contrast.ALLOWED)
             for name in records:
@@ -34,8 +36,9 @@ def load(root, seed, world):
     dense[contrast.ALLOWED] = reachable
     arrays["paths"] = dense
     case = prior.Case(**arrays)
-    assert len(case.day) == 415 and len(set(case.day)) == 83
-    np.testing.assert_array_equal(case.member, np.tile(np.arange(5), 83))
+    count = 12 if first_batch else 83
+    assert len(case.day) == 5*count and len(set(case.day)) == count
+    np.testing.assert_array_equal(case.member, np.tile(np.arange(5), count))
     return case
 
 
@@ -58,6 +61,32 @@ def verify_sparse(cases, keep, evaluation, expected):
         rows = np.arange(len(c.day))
         np.testing.assert_array_equal(contrast.route(full, c, rows), contrast.route(reduced, c, rows))
     return full
+
+
+def preview12(root, seed):
+    frozen = {w:load(root, seed, w, first_batch=True) for w in prior.pi.WORLDS}
+    check = {w:prior.load(root, seed, "check", w) for w in prior.pi.WORLDS}
+    days = frozen["raw"].day
+    np.testing.assert_array_equal(days, frozen["refit"].day)
+    keep = prior.policy.eligible(days, check["raw"].day, False)
+    assert keep.all()
+    fitted = contrast.fit(frozen, keep, True)
+    records = []
+    for w,c in check.items():
+        rows = np.arange(len(c.day))
+        mask = contrast.route(fitted, c, rows)
+        trace = c.paths[mask, rows]
+        base = contrast.physical(c.neutral).mean(axis=0)
+        for end, delta, ref in zip(prior.capacity.ENDS, contrast.physical(trace).mean(axis=0)-base, base):
+            saving = -100*delta[0]/ref[0]
+            safe = bool((delta[1:]<=prior.capacity.LIMIT[1:]+1e-9).all())
+            records.append(dict(seed=seed, cohort="frozen12", world=w, end=end, changed=int((mask>0).sum()),
+                                saving_pct=saving, safe=safe, half=safe and saving>=.5,
+                                **dict(zip(prior.capacity.report.MEASURES, delta))))
+    dest = root / PROJECT / f"s{seed}"
+    dest.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(records).to_csv(dest/"preview_frozen12.csv", index=False)
+    print(seed, "verified matched 12-day training on saved branches", flush=True)
 
 
 def run(root, seed, smoke):
@@ -113,7 +142,13 @@ def run(root, seed, smoke):
                                     **dict(zip(prior.capacity.report.MEASURES, delta))))
     assert hashes == prior.gate.hashes(study.checkpoint)
     pd.DataFrame(fitted).to_csv(study.out / "rules.csv", index=False)
-    pd.DataFrame(records).to_csv(study.out / "metrics.csv", index=False)
+    scored = pd.DataFrame(records)
+    early = study.out / "preview_frozen12.csv"
+    if early.exists():
+        columns = ["world", "end"]
+        pd.testing.assert_frame_equal(scored.query('cohort=="frozen12"').set_index(columns).sort_index(),
+                                      pd.read_csv(early).set_index(columns).sort_index(), atol=1e-8, rtol=0)
+    scored.to_csv(study.out / "metrics.csv", index=False)
     print(seed, "verified all three training cohorts", flush=True)
 
 
@@ -122,8 +157,13 @@ if __name__ == "__main__":
     p.add_argument("root", type=Path)
     p.add_argument("--seed", type=int, choices=range(10, 15))
     p.add_argument("--smoke", action="store_true")
+    p.add_argument("--preview12", action="store_true")
     args = p.parse_args()
-    if args.seed is not None:
+    if args.preview12:
+        if args.seed is None:
+            p.error("the fixed 12-day preview requires a seed")
+        preview12(args.root, args.seed)
+    elif args.seed is not None:
         run(args.root, args.seed, args.smoke)
     else:
         for name in ("rules", "metrics"):
