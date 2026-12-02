@@ -1,0 +1,12 @@
+{
+  "direct_net": {
+    "cells_at_0.1": 0,
+    "cells_at_0.2": 0
+  },
+  "tree": {
+    "cells_at_0.1": 1,
+    "cells_at_0.2": 0
+  },
+  "all_direct_below_point_010": false,
+  "probe_gain_cells": 3
+}
