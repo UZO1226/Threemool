@@ -43,7 +43,7 @@ def probe():
 
 
 @torch.no_grad()
-def simulate(study,world,dates,codes,arm):
+def simulate(study,world,dates,codes,arm, *, inspect_candidates=None):
     env=study.envs[world]
     env.reset(old.all_episodes(dates,5))
     guard=recovery_brake(study.forecast)
@@ -65,6 +65,8 @@ def simulate(study,world,dates,codes,arm):
         if post.any():
             np.testing.assert_array_equal(request[post],actor[post])
             base=old.action_to_air(command).copy()
+            if inspect_candidates is not None:
+                inspect_candidates(t,env,obs,actor,post,base)
             up,down=signals(nh,previous,obs[:,2:5].max(axis=1))
             up &= post
             down &= post
