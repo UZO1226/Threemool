@@ -1,0 +1,16 @@
+seed,method,check,fit
+10,inflow,False,False
+10,pooled,False,False
+10,recent,False,False
+11,inflow,False,False
+11,pooled,False,False
+11,recent,False,False
+12,inflow,False,False
+12,pooled,False,False
+12,recent,True,False
+13,inflow,False,False
+13,pooled,False,False
+13,recent,False,False
+14,inflow,False,True
+14,pooled,False,False
+14,recent,False,False
