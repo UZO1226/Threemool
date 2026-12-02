@@ -75,10 +75,12 @@ def summarize(root,seed,stage):
     k = int(reference.active_dates.iloc[0])
     threshold = reference.saving_pct.to_numpy()
     assert (reference.active_dates==k).all()
-    rows=[]
+    primary_days = runs[(runs.method==PRIMARY)&(runs.world==WORLDS[0])].set_index("day").loc[dates]
+    primary_codes = primary_days.code.to_numpy()
+    retain = primary_codes!=0
+    assert retain.sum()==k
+    rows,aligned_dates = [],[]
     for name,part in runs.groupby("method"):
-        if name==PRIMARY:
-            continue
         aligned = [part[part.world==w].set_index("day").loc[dates] for w in WORLDS]
         codes = aligned[0].code.to_numpy()
         np.testing.assert_array_equal(codes,aligned[1].code)
@@ -89,6 +91,21 @@ def summarize(root,seed,stage):
         absolute = np.stack([physical_days(root/project/f"s{seed}"/stage/w/f"{name}.npz",dates)
                              for w in WORLDS],axis=1)
         np.testing.assert_allclose((absolute-base)*[-1,1,1,1],effects,rtol=0,atol=1e-9)
+        change = effects[retain].sum(axis=0)/len(dates)
+        chosen = np.where(retain[:,None,None],absolute,base)
+        np.testing.assert_allclose((chosen.mean(axis=0)-base.mean(axis=0))*[-1,1,1,1],change,rtol=0,atol=1e-9)
+        pct = 100*change[:,0]/base[:,:,0].mean(axis=0)
+        active_on_dates = int((codes[retain]!=0).sum())
+        for i,w in enumerate(WORLDS):
+            strong = bool(pct[i]>0 and (change[i,1:]<=[0.,0.,.05]).all())
+            aligned_dates.append(dict(seed=seed,stage=stage,method=name,world=w,primary_active=k,
+                                      retained_active=active_on_dates,
+                                      different_codes=int((codes[retain]!=primary_codes[retain]).sum()),
+                                      saved_m3=change[i,0],saving_pct=pct[i],nh=change[i,1],
+                                      do=change[i,2],mean_nh4=change[i,3],strong=strong))
+        if name==PRIMARY:
+            np.testing.assert_allclose(pct,threshold,rtol=0,atol=1e-10)
+            continue
         row = dict(seed=seed,stage=stage,method=name,dates=len(dates),retained=k,original_active=len(pool))
         if len(pool)<k:
             rows.append(dict(**row,subsets=0,joint_pass=None,meet_primary_savings=None))
@@ -96,7 +113,8 @@ def summarize(root,seed,stage):
         total,counts = enumerate_subsets(k,pool,effects,base[:,:,0].mean(axis=0),threshold)
         np.testing.assert_array_equal(counts,replay_subsets(k,pool,absolute,base,threshold))
         rows.append(dict(**row,subsets=total,joint_pass=counts[0],meet_primary_savings=counts[1]))
-    return pd.DataFrame(rows).astype({"joint_pass":"Int64","meet_primary_savings":"Int64"})
+    frequencies = pd.DataFrame(rows).astype({"joint_pass":"Int64","meet_primary_savings":"Int64"})
+    return frequencies,pd.DataFrame(aligned_dates)
 
 
 if __name__=="__main__":
@@ -104,5 +122,7 @@ if __name__=="__main__":
     p.add_argument("root",type=Path)
     p.add_argument("seed",type=int,choices=range(10,15))
     p.add_argument("stage",choices=("fit","check"))
+    p.add_argument("--same-dates",action="store_true")
     a=p.parse_args()
-    print(summarize(a.root,a.seed,a.stage).to_csv(index=False),end="")
+    frequencies,aligned = summarize(a.root,a.seed,a.stage)
+    print((aligned if a.same_dates else frequencies).to_csv(index=False),end="")

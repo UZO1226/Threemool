@@ -52,7 +52,9 @@ def summarize_stage(root, seed, stage):
     save_complete(summary,folder/f"physical_{stage}.csv")
     save_complete(detail,folder/f"operated_{stage}.csv")
     if stage in ("fit","check"):
-        save_complete(matched_interventions(root,seed,stage),folder/f"matched_days_{stage}.csv")
+        frequencies,same_dates = matched_interventions(root,seed,stage)
+        save_complete(frequencies,folder/f"matched_days_{stage}.csv")
+        save_complete(same_dates,folder/f"same_dates_{stage}.csv")
     print(summary.to_string(index=False),flush=True)
 
 
