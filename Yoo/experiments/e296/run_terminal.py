@@ -1,0 +1,100 @@
+"""Commit a common morning schedule and evaluate it on the actual simulated day."""
+import argparse
+import fcntl
+from pathlib import Path
+
+import numpy as np
+
+from branches import HistoricalStudy, PARENT, PROJECT, WORLDS, library, publish, scenario
+from terminal_value import METHODS, forecasts
+from prescribe import STAGES, objective, physical_run
+from profile_results import report
+from run_common import read_tables
+from run_stopping import baseline, check_path, options
+from verify_common import choose
+
+SOURCES = {m:PARENT if m == "current_start" else PROJECT for m in METHODS}
+
+
+def plan(root,study,model,donors,day,stage):
+    costs = {m:[] for m in METHODS}
+    volumes = []
+    for w in WORLDS:
+        path = scenario(root,study,w,day,stage,donors,model)
+        archived = root/PARENT/f"s{study.seed}"/"forecasts"/stage/f"{day}_current_start_{w}.npz"
+        key = day if stage == "fit" else "external"
+        with np.load(study.out/"models"/w/f"{key}.npz") as fitted, np.load(path) as short, np.load(archived) as full:
+            train = fitted["days"]
+            np.testing.assert_array_equal(train,model["day"][model["day"]!=day])
+            assert stage == "fit" or np.all(train < day)
+            assert short["day"].item()==full["day"].item()==day
+            for field in ("opening","neighbors"):
+                np.testing.assert_array_equal(short[field], full[field])
+            predictions = forecasts(study.agent,short["terminal"],short["during"],fitted)
+            direct = full["delta"].mean(axis=(0,1))
+            volumes.append(full["volume"].mean())
+            costs["current_start"].append(direct)
+            for method,air in predictions.items():
+                choice_costs = direct.copy()
+                choice_costs[:,0] = air.mean(axis=0)
+                costs[method].append(choice_costs)
+    base = np.array(volumes)
+    assert (base>0).all()
+    result = dict(volume=base,day=np.array(day))
+    for method in METHODS:
+        cost = np.stack(costs[method])
+        assert np.isfinite(cost).all()
+        np.testing.assert_array_equal(cost[:,0],0.)
+        np.testing.assert_array_equal(cost[:,:,1:],np.stack(costs["current_start"])[:,:,1:])
+        code = int(objective(cost[:,None],base[:,None])[0])
+        assert code == choose(cost[:,None],base[:,None],[0],False)
+        result[method] = code
+        result[method+"_cost"] = cost
+    with np.load(root/PARENT/f"s{study.seed}"/"forecasts"/stage/f"{day}_choice.npz") as orig:
+        assert result["current_start"] == orig["current_start"].item()
+        result["opening"] = orig["opening"]
+        result["neighbors"] = orig["neighbors"]
+    return result
+
+
+def operate_stage(root,study,stage,model,donors):
+    decisions = []
+    folder = study.out/"plans"/stage
+    folder.mkdir(exist_ok=True,parents=True)
+    for day in study.dates[stage]:
+        path = folder/f"{day}.npz"
+        if not path.is_file():
+            publish(path,**plan(root,study,model,donors,day,stage))
+        with np.load(path) as f:
+            assert f["day"].item()==day
+            decisions.append(dict(f))
+    for world,table in zip(WORLDS,read_tables(root,study.seed,stage,False)):
+        neutral = baseline(root,study.seed,stage,world)
+        opts = options(table["delta"])
+        for method in METHODS:
+            codes = np.repeat([d[method].item() for d in decisions],5)
+            if method == "current_start":
+                path = root/PARENT/f"s{study.seed}"/stage/world/f"{method}.npz"
+            else:
+                path = physical_run(study,stage,world,method,None,codes)
+            with np.load(path) as f:
+                np.testing.assert_array_equal(check_path(f,table,neutral,opts),codes)
+                np.testing.assert_array_equal(f["day"], np.repeat(study.dates[stage],5))
+                np.testing.assert_array_equal(f["initial"],np.repeat([d["opening"] for d in decisions],5,axis=0))
+    report(root,[study.seed],[stage],WORLDS,PROJECT,SOURCES)
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("root",type=Path)
+    p.add_argument("seed",type=int,choices=range(10,15))
+    p.add_argument("--stages",nargs="+",choices=STAGES,default=STAGES)
+    a = p.parse_args()
+    study = HistoricalStudy(a.seed,a.root/PROJECT)
+    model,donors = library(a.root,study)
+    with (study.out/".operation.lock").open("a") as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        for stage in a.stages:
+            operate_stage(a.root,study,stage,model,donors)
+        if tuple(a.stages)==tuple(STAGES):
+            report(a.root,[a.seed],STAGES,WORLDS,PROJECT,SOURCES)
