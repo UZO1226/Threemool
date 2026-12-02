@@ -1,0 +1,5 @@
+seed,day,method,code,water_feasible,raw_predicted_saved_m3,refit_predicted_saved_m3
+10,2021-05-06,best_fcsrl,0,1,0.0,0.0
+10,2021-05-06,best_sensor,0,1,0.0,0.0
+10,2021-05-06,neutral_fcsrl,0,1,0.0,0.0
+10,2021-05-06,neutral_sensor,0,1,0.0,0.0
