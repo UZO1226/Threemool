@@ -1,0 +1,11 @@
+seed,method,check,fit
+10,paired,False,False
+10,swapped,False,False
+11,paired,False,False
+11,swapped,False,False
+12,paired,True,False
+12,swapped,True,False
+13,paired,False,False
+13,swapped,False,False
+14,paired,False,False
+14,swapped,True,False

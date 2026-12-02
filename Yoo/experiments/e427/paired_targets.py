@@ -1,10 +1,10 @@
 """Keep each plant's physical cost multipliers paired with its own action response."""
 import argparse
 from dataclasses import replace
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
-import sys
 
 import numpy as np
 import pandas as pd
@@ -142,7 +142,12 @@ if __name__ == "__main__":
             table.to_csv(HERE / f"{name}.csv", index=False)
             if name == "metrics":
                 table.groupby(["seed", "method", "stage"]).half.all().unstack().to_csv(HERE / "by_seed.csv")
-                old = pd.read_csv(HERE.parent / "e420" / "metrics.csv").query('method=="water_air"')
-                compared = pd.concat([old, table], ignore_index=True)
-                verdict = controller.six_conditions(compared)
+                old = pd.read_csv(HERE.parent / "e420" / "six_conditions.csv").query('method=="water_air"')
+                verdict = pd.concat([controller.six_conditions(table), old], ignore_index=True)
+                assert len(verdict) == 24 and not verdict.duplicated(["seed", "world", "method"]).any()
                 verdict.to_csv(HERE / "six_conditions.csv", index=False)
+        archive = args.root / PROJECT
+        files = sorted(archive.glob("s*/*.npz"))
+        assert len(files) == 40
+        (HERE / "trajectories.sha256").write_text("".join(
+            f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.relative_to(archive)}\n" for path in files))
