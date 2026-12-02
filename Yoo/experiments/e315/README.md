@@ -7,3 +7,7 @@
 ~~~bash
 bash Yoo/experiments/e315/run.sh /home/jio/fcsrl_src/results historical
 ~~~
+
+## 실험 62 결과
+
+시작 수질 배정은 전체 날짜 단일 규칙과 적합 60건 중 33건, 확인 60건 중 36건에서 다른 검사 시각을 정했다. 실제 일정은 각각 36건, 50건에서 달랐다. 수질에 맞는 규칙을 배정하면 적합 0/5, 확인 1/5(시드 11)였고 배정을 뒤집으면 두 기간 각각 0/5였다. 두 기간 공동 통과는 수질 배정 0/5, 뒤집은 배정 0/5, 시작 부하 배정 0/5, 전체 날짜 단일 규칙 1/5(시드 10)였다. [날짜별 배정과 실행](daily_routes.csv), [공정별 결과](historical_metrics.csv), [공동 판정](historical_verdict.csv)

@@ -1,0 +1,5 @@
+method,fit,check,all_periods,joint_seeds
+load,1,2,0,
+pooled,1,1,1,10
+quality,0,1,0,
+swapped,0,0,0,
