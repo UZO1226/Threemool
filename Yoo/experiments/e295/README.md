@@ -111,10 +111,8 @@ e293과 e295 주방법은 재적합 공정에서 절감 및 수질 기준을 모
 
 날짜별 수질 상쇄까지 허용한 사후 정수계획은 각 방식의 제안을 취소하는 경우와, 매일 세 제안 또는 중립 중에서 고르는 경우를 계산한다. 두 공정에서 한 가지 일정을 쓰고 날짜별로는 서로 다른 것을 고를 수 있다. 선택된 날짜별 운전을 원래 15분 기록에서 이어 붙여 기간 공급량·초과시간·농도와 해의 일치를 검산했다. 모든 날짜의 미래를 알아야 하는 비교다. [적합의 최적 기간 절감과 상한](period_proposal_metrics_fit.csv), [확인의 최적 기간 절감과 상한](period_proposal_metrics_check.csv), [고정한 근거와 검산](FORECAST_AUDIT.md)
 
+두 공정의 실제 운전과 사후 후보 대조가 있는 기간은 기존 분석 명령으로 재생한다.
+
 ~~~bash
-stage=early
-r=/home/jio/fcsrl_src/results
-/tmp/yoo_work_py.sh -u Yoo/experiments/e295/proposed_schedules.py "$r" "$stage" 10 11 12 13 14
-/tmp/yoo_work_py.sh -u Yoo/experiments/e295/proposed_schedules.py "$r" "$stage" 10 11 12 13 14 --report
-/tmp/yoo_work_py.sh -u Yoo/experiments/e295/period_proposals.py "$r" "$stage" 10 11 12 13 14
+bash Yoo/experiments/e295/audit_stages.sh /home/jio/fcsrl_src/results early
 ~~~

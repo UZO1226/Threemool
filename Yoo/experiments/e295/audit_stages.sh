@@ -10,6 +10,10 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_WAIT_POLIC
 export r exp py
 for stage in "$@"; do
     nice -n 19 "$py" -u "$exp/forecast_audit.py" "$r" --stage "$stage" --wait
+    seeds=(10 11 12 13 14)
+    nice -n 19 "$py" -u "$exp/proposed_schedules.py" "$r" "$stage" "${seeds[@]}"
+    nice -n 19 "$py" -u "$exp/proposed_schedules.py" "$r" "$stage" "${seeds[@]}" --report
+    nice -n 19 "$py" -u "$exp/period_proposals.py" "$r" "$stage" "${seeds[@]}"
     export stage
     printf '%s\n' 10 11 12 13 14 | xargs -P 2 -n1 bash -c '
         exec nice -n 19 "$py" -u "$exp/replay_air_forecast.py" "$r" --seed "$1" --stage "$stage"
