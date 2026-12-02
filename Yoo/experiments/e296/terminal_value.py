@@ -14,6 +14,8 @@ def differences(agent, observations):
     """All four profiles share a row position in their respective model calls."""
     n = len(observations)
     assert observations.shape == (n,7,4,11)
+    # Paths in a pair have the same exogenous observations at the same end time.
+    np.testing.assert_array_equal(observations[:,:,1:,5:10]-observations[:,:,:1,5:10],0.)
     features, rewards = [], []
     for j in range(4):
         states = observations[:,:,j].reshape(-1,11)
