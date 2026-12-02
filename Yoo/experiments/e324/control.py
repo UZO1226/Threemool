@@ -13,6 +13,7 @@ from load_rule import Rule, signal, train
 from run_load import (archived_inflow, eligible_days, encode_rule, historical_gate, load_history, save_complete,
                       summarize)
 from verify_physical import physical
+from profiles import PROFILES, water_and_air
 
 GRIDS=(tuple(range(0,14,2)),tuple(range(1,14,2)),tuple(range(14)))
 METHODS=("interleaved","coarse","shifted","phase")
@@ -93,6 +94,22 @@ class Selector:
         return orders
 
 
+def verify_delivery(trace,baseline,codes):
+    expected=np.full((len(codes),95),1000)
+    for i,code in enumerate(codes):
+        if code:
+            start=6*((code-1)//3)
+            expected[i,start:start+12]=np.repeat(PROFILES[(code-1)%3+1],6)
+    np.testing.assert_array_equal(trace["scale"],np.repeat(expected,5,axis=0))
+    for key in ("day","member"):
+        np.testing.assert_array_equal(trace[key],baseline[key])
+    def outcomes(archive):
+        return water_and_air(np.stack([archive[k] for k in ("air","nh4","max_do")],axis=2))
+    delta=outcomes(trace)-outcomes(baseline)
+    delta[:,0]*=-1
+    return delta.reshape(len(codes),5,4).mean(axis=1)
+
+
 def operate(root,seed,stage):
     if stage in ("early","late") and not historical_gate(root,PROJECT,"interleaved"):
         raise ValueError("historical gate failed")
@@ -118,16 +135,21 @@ def operate(root,seed,stage):
             for key,v in dict(encoded,day=dates,training_days=train_days).items():
                 np.testing.assert_array_equal(saved[key],v)
         historical=stage in ("fit","check")
+        if stage=="fit":
+            day_index=pd.Index(train_days).get_indexer(dates)
+            assert (day_index>=0).all()
         if historical:
             old=root/"e302_load_crossing"/f"s{seed}"
             with np.load(old/f"rules_{stage}.npz") as f:
                 np.testing.assert_array_equal(encoded["coarse"][:,1:12],f["load"])
         rows=[]
-        for world in WORLDS:
+        for w,world in enumerate(WORLDS):
             folder=study.out/stage/world
             folder.mkdir(parents=True,exist_ok=True)
             basefile=root/"e281_flow_memory"/f"s{seed}"/stage/world/"baseline.npz"
             _,base=physical(basefile,stage)
+            with np.load(basefile) as reference:
+                baseline={k:reference[k] for k in ("day","member","air","nh4","max_do")}
             for m in METHODS:
                 path=folder/(m+".npz")
                 if not path.exists():
@@ -137,6 +159,9 @@ def operate(root,seed,stage):
                 with np.load(path) as trace:
                     np.testing.assert_array_equal(trace["readings"],current)
                     np.testing.assert_array_equal(trace["code"],np.repeat(ids,5))
+                    measured=verify_delivery(trace,baseline,ids)
+                    if stage=="fit":
+                        np.testing.assert_allclose(measured,cost[w,day_index,ids],rtol=0,atol=1e-9)
                     if historical and m=="coarse":
                         with np.load(old/stage/world/"load.npz") as orig:
                             for key in ("day","member","scale","nh4","max_do","air"):
