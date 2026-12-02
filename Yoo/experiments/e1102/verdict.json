@@ -1,0 +1,30 @@
+{
+  "0_broaden": {
+    "control_stable": true,
+    "reversed": false,
+    "within_margin": false,
+    "shrink": true,
+    "shrink_fraction": 0.7465246091414357
+  },
+  "0_base": {
+    "control_stable": true,
+    "reversed": false,
+    "within_margin": false,
+    "shrink": false,
+    "shrink_fraction": -0.05563611784358736
+  },
+  "198_broaden": {
+    "control_stable": true,
+    "reversed": false,
+    "within_margin": false,
+    "shrink": true,
+    "shrink_fraction": 0.7993962685404093
+  },
+  "198_base": {
+    "control_stable": false,
+    "reversed": false,
+    "within_margin": false,
+    "shrink": false,
+    "shrink_fraction": 0.3908776696700228
+  }
+}
