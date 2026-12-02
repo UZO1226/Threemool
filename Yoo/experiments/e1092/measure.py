@@ -114,7 +114,8 @@ def report():
     main=['held','dev_raw']
     minimum=all(summary.loc[(c,'coarse','frozen'),'passes']>=8 for c in main)
     def gains(label):
-        return contrasts.query("comparison==@label and metric=='passed' and split in @main")
+        return contrasts[(contrasts.comparison==label) & (contrasts.metric=="passed")
+                         & contrasts.split.isin(main)]
     improvement=gains('inputs')
     learned=gains('representation')
     return dict(positive_control=bool(minimum),
