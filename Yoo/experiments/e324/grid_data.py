@@ -62,6 +62,18 @@ def probe():
         np.testing.assert_array_equal(scales[i],expected)
 
 
+def day_costs(raw, study, day, starts):
+    idx=np.flatnonzero(raw["day"]==day)
+    np.testing.assert_array_equal(raw["member"][idx],np.arange(5))
+    sensors=raw["obs"][:,idx][:,:,[5,9]]
+    np.testing.assert_array_equal(sensors,np.repeat(sensors[:,:1],5,axis=1))
+    recorded=np.asarray(study.days[day]["exo"])[list(starts)][:,[0,4]]
+    expected=np.asarray(recorded/[1000.,50.],dtype=np.float32)
+    np.testing.assert_array_equal(sensors[:,0],expected)
+    return dict(day=np.array(day),member=raw["member"][idx],readings=expected,
+             volume=raw["volume"][idx],outcomes=options(raw["delta"][:,idx]))
+
+
 def prepare(root, seed):
     study=HistoricalStudy(seed,root/PROJECT)
     parent=root/"e292_calendar_coverage"/f"s{seed}"
@@ -97,15 +109,7 @@ def prepare(root, seed):
                 raw=collect(study,"intermediate",world,base,starts=ODD)
                 direct=rollout(study,world,batch,lambda slot,x: np.full(len(x),42 if slot==13 else 0))
                 for day in missing:
-                    idx=np.flatnonzero(raw["day"]==day)
-                    np.testing.assert_array_equal(raw["member"][idx],np.arange(5))
-                    sensors=raw["obs"][:,idx][:,:,[5,9]]
-                    np.testing.assert_array_equal(sensors,np.repeat(sensors[:,:1],5,axis=1))
-                    recorded=np.asarray(study.days[day]["exo"])[list(ODD)][:,[0,4]]
-                    expected=np.asarray(recorded/[1000.,50.],dtype=np.float32)
-                    np.testing.assert_array_equal(sensors[:,0],expected)
-                    row=dict(day=np.array(day),member=raw["member"][idx],readings=expected,
-                             volume=raw["volume"][idx],outcomes=options(raw["delta"][:,idx]))
+                    row=day_costs(raw,study,day,ODD)
                     with np.load(parent/"training"/world/f"{day}.npz") as old:
                         np.testing.assert_array_equal(row["member"],old["member"])
                         np.testing.assert_allclose(row["volume"],old["volume"],atol=1e-9,rtol=0)
