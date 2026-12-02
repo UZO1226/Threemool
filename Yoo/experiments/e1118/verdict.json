@@ -1,0 +1,88 @@
+{
+  "held": {
+    "pairs": 26,
+    "validity_pass": false,
+    "neutral_mae": 0.44831475183890823,
+    "rules": {
+      "25NNNNNN": {
+        "point_pass_descriptive": false,
+        "interval_pass_descriptive": false,
+        "repayment": "withheld"
+      },
+      "25NNNNN0": {
+        "point_pass_descriptive": false,
+        "interval_pass_descriptive": false
+      },
+      "25FFFFFF": {
+        "point_pass_descriptive": false,
+        "interval_pass_descriptive": false,
+        "repayment": "withheld"
+      },
+      "25FFFFF0": {
+        "point_pass_descriptive": false,
+        "interval_pass_descriptive": false
+      },
+      "50NNNNNN": {
+        "point_pass_descriptive": true,
+        "interval_pass_descriptive": true,
+        "repayment": "withheld"
+      },
+      "50NNNNN0": {
+        "point_pass_descriptive": true,
+        "interval_pass_descriptive": false
+      },
+      "50FFFFFF": {
+        "point_pass_descriptive": true,
+        "interval_pass_descriptive": true,
+        "repayment": "withheld"
+      },
+      "50FFFFF0": {
+        "point_pass_descriptive": true,
+        "interval_pass_descriptive": false
+      }
+    }
+  },
+  "dev_raw": {
+    "pairs": 18,
+    "validity_pass": false,
+    "neutral_mae": 0.25333188102633664,
+    "rules": {
+      "25NNNNNN": {
+        "point_pass_descriptive": false,
+        "interval_pass_descriptive": false,
+        "repayment": "withheld"
+      },
+      "25NNNNN0": {
+        "point_pass_descriptive": false,
+        "interval_pass_descriptive": false
+      },
+      "25FFFFFF": {
+        "point_pass_descriptive": false,
+        "interval_pass_descriptive": false,
+        "repayment": "withheld"
+      },
+      "25FFFFF0": {
+        "point_pass_descriptive": false,
+        "interval_pass_descriptive": false
+      },
+      "50NNNNNN": {
+        "point_pass_descriptive": true,
+        "interval_pass_descriptive": false,
+        "repayment": "withheld"
+      },
+      "50NNNNN0": {
+        "point_pass_descriptive": false,
+        "interval_pass_descriptive": false
+      },
+      "50FFFFFF": {
+        "point_pass_descriptive": true,
+        "interval_pass_descriptive": false,
+        "repayment": "withheld"
+      },
+      "50FFFFF0": {
+        "point_pass_descriptive": false,
+        "interval_pass_descriptive": false
+      }
+    }
+  }
+}
