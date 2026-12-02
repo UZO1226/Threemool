@@ -40,7 +40,7 @@ def request_for(wanted, base, dtype):
 
 
 @torch.no_grad()
-def simulate(study, world, dates, codes, arm, *, check_candidate=None, oxygen_target=None, initial_pulse=True, recovery_switch=None):
+def simulate(study, world, dates, codes, arm, *, check_candidate=None, oxygen_target=None, initial_pulse=True, recovery_switch=None, recovery_weight=None):
     env = study.envs[world]
     env.reset(old.all_episodes(dates,5))
     guard = recovery_brake(study.forecast)
@@ -67,6 +67,9 @@ def simulate(study, world, dates, codes, arm, *, check_candidate=None, oxygen_ta
             else:
                 goal = oxygen_target(env.prev_air, nh, prev_nh, oxygen, prev_do)
             wanted = limits(base,goal,arm)
+            if recovery_weight is not None:
+                weight = recovery_weight(t)
+                wanted = np.where(weight == 1, wanted, base + weight * (wanted - base))
             proposed = original.copy()
             allowed = active & (wanted!=base)
             proposed[allowed] = request_for(wanted[allowed],base[allowed],actor.dtype)

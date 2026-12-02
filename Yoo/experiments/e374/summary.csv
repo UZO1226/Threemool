@@ -1,0 +1,7 @@
+cohort,duration,routes,trial,later,none,entries,median_first_minutes,added_trial,avoided_trial,added_later,avoided_later
+active,latched,1020,0,20,1000,18,495.0,0,60,2670,5220
+active,timed,1020,0,23,997,21,450.0,0,60,2400,3705
+net_increase,latched,17,0,17,0,16,525.0,0,0,2535,150
+net_increase,timed,18,0,18,0,17,465.0,0,0,2190,135
+both_increase,latched,7,0,7,0,6,480.0,0,0,1395,150
+both_increase,timed,7,0,7,0,6,480.0,0,0,1575,90
