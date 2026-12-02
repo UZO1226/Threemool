@@ -147,6 +147,12 @@ def report(root):
                 for name, data in arms.items():
                     # The bridge is identical before the next day can issue any order.
                     np.testing.assert_array_equal(data["values"][:, :96], arms[name[0]+"0"]["values"][:, :96])
+                for i, code in enumerate(two):
+                    prefix = 96 + 6*((code-1)//3) if code else 191
+                    for first_enabled in ("0", "1"):
+                        untreated = arms[first_enabled+"0"]["values"][i, :prefix]
+                        treated = arms[first_enabled+"1"]["values"][i, :prefix]
+                        np.testing.assert_array_equal(untreated, treated)
                 for mask, names in ((one == 0, ("11","01","10","00")), (two == 0, ("11","10","01","00"))):
                     for x, y in zip(names[::2], names[1::2]):
                         np.testing.assert_array_equal(arms[x]["values"][mask], arms[y]["values"][mask])
