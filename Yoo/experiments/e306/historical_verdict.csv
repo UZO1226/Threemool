@@ -1,0 +1,5 @@
+method,fit,check,all_periods,joint_seeds
+cancel_only,0,1,0,
+constant_response,0,2,0,
+full_response,0,1,0,
+mandatory,0,2,0,
