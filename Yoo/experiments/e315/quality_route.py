@@ -41,7 +41,7 @@ class Route:
         return self.high if high else self.low
 
 
-def train_groups(x, cost, volume):
+def train_groups(x, cost, volume, *, include_load=True):
     streams = x[:, :, :2]
     opening = x[:, 0]
     group = quality(opening)
@@ -50,7 +50,10 @@ def train_groups(x, cost, volume):
     cut = float(np.sort(load)[-count]) if count else np.inf
     pooled = inspect(streams, cost, volume)["joint_inspection"]
     result = {"pooled": Route(0., pooled, pooled)}
-    for mode, high in (("quality", group), ("load", load >= cut)):
+    partitions = {"quality": group}
+    if include_load:
+        partitions["load"] = load >= cut
+    for mode, high in partitions.items():
         experts = []
         for belongs in (~high, high):
             if belongs.all() or not belongs.any():
@@ -62,14 +65,14 @@ def train_groups(x, cost, volume):
     return result
 
 
-def fit(history, windows, dates, stage):
+def fit(history, windows, dates, stage, *, methods=METHODS, trainer=train_groups):
     state = history["obs"]
     np.testing.assert_array_equal(windows[:, 0, 2], state[:, 0])
     np.testing.assert_array_equal(windows[:, 0, 3], state[:, 2:5].max(axis=1))
     masks, inverse = np.unique(eligible_days(dates, history["day"], stage), axis=0, return_inverse=True)
-    out = {m: [None] * len(dates) for m in METHODS}
+    out = {m: [None] * len(dates) for m in methods}
     for i, keep in enumerate(masks):
-        rules = train_groups(windows[keep], history["cost"][:, keep], history["volume"][:, keep])
+        rules = trainer(windows[keep], history["cost"][:, keep], history["volume"][:, keep])
         for m, rule in rules.items():
             for j in np.flatnonzero(inverse == i):
                 out[m][j] = rule
