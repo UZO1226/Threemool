@@ -5,7 +5,9 @@ import numpy as np
 import pandas as pd
 from scipy.stats import rankdata
 
-from branches import CONDITIONS, FITS, HERE, OUT, SOURCE
+from refit_paths import CONDITIONS, FITS, HERE, OUT, SOURCE
+import sys
+sys.path.insert(0, str(HERE.parent / "e1112"))
 from report import MODELS, estimates, extract
 
 PAIRS = list(combinations(range(8), 2))
