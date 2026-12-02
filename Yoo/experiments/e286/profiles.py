@@ -164,11 +164,14 @@ def learn(results, study):
 
 
 @torch.no_grad()
-def evaluate(study, env, episodes, method, head, limit=None, select_profile=None):
+def evaluate(study, env, episodes, method, head, limit=None, select_profile=None, *,
+             observe_prefix=None, prefix_length=0):
     env.reset(episodes)
     guard = recovery_brake(study.forecast)
     decisions, trace, factors = [], [], []
     for t in range(env.T if limit is None else limit):
+        if t < prefix_length:
+            observe_prefix(env.obs(), t)
         if t in STARTS:
             obs = env.obs()
             if select_profile is not None:
