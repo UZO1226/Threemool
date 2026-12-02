@@ -1,0 +1,10 @@
+{
+  "exposure_groups": [
+    5
+  ],
+  "net_learned_passes": {
+    "4": 1,
+    "5": 0
+  },
+  "learned_candidate": false
+}
