@@ -1,10 +1,14 @@
 """Match net daily air, preserving date pairs and accounting for offsetting air."""
+import importlib.util
 import json
 import numpy as np
 import pandas as pd
 
 from depth import HERE, OUT, base, prior
-import report as reference
+
+spec = importlib.util.spec_from_file_location("e1121_report", HERE.parent / "e1121/report.py")
+reference = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(reference)
 
 FIELDS = [*reference.METRICS, "lower_air_m3", "higher_air_m3"]
 
