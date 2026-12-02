@@ -35,17 +35,18 @@ class Rule:
 
 
 def train(readings, costs, volume, method):
-    n = len(readings)
-    assert readings.shape == (n, 7, 2) and costs.shape == (2, n, 22, 4)
+    n, slots, channels = readings.shape
+    options = 1 + 3 * slots
+    assert slots > 0 and channels == 2 and costs.shape == (2, n, options, 4)
     assert volume.shape == (2, n) and (volume > 0).all()
     assert all(np.isfinite(a).all() for a in (readings, costs, volume))
     np.testing.assert_array_equal(costs[:, :, 0], 0.)
-    rules = [Rule(k) for k in range(22)]
-    codes = [np.full(n, k, int) for k in range(22)]
+    rules = [Rule(k) for k in range(options)]
+    codes = [np.full(n, k, int) for k in range(options)]
     if method != "fixed":
         values = signal(readings, method)
         thresholds = np.quantile(values, QUANTILES, axis=0)
-        for start in range(7):
+        for start in range(slots):
             for high in (False, True):
                 for thr in thresholds:
                     hit = values[:, start:] >= thr[start:] if high else values[:, start:] <= thr[start:]
