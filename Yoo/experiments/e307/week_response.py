@@ -25,10 +25,9 @@ def requests(weeks, allowed, anchor_for):
     return full, by_method
 
 
-def fit(history, windows, dates, stage):
+def training_sets(history, windows, dates, stage):
     weeks = np.arange(len(windows)) // 7
     masks, group = np.unique(eligible_days(dates, history["day"], stage), axis=0, return_inverse=True)
-    rules = {m: [None] * len(dates) for m in METHODS}
 
     @lru_cache(maxsize=None)
     def anchor_for(allowed):
@@ -40,6 +39,13 @@ def fit(history, windows, dates, stage):
         anchor, training_rules = requests(weeks, allowed, anchor_for)
         x = windows[keep]
         event = {m: verify_stream(rr, "load", x)[::5] for m, rr in training_rules.items()}
+        yield np.flatnonzero(group == i), keep, weeks, anchor, event
+
+
+def fit(history, windows, dates, stage):
+    rules = {m: [None] * len(dates) for m in METHODS}
+    for indexes, keep, weeks, anchor, event in training_sets(history, windows, dates, stage):
+        x = windows[keep]
         event["crossfit_cancel"] = event["crossfit_response"]
         cost, volume = history["cost"][:, keep], history["volume"][:, keep]
         same = event["same_sample"]
@@ -51,6 +57,6 @@ def fit(history, windows, dates, stage):
                       ((codes > 0) != (same > 0)).sum(), (codes != same).sum(), flush=True)
             response = "cancel_only" if method == "crossfit_cancel" else "full_response"
             rule = search(anchor, codes, trigger_features(codes, x), cost, volume, response)
-            for j in np.flatnonzero(group == i):
+            for j in indexes:
                 rules[method][j] = rule
     return rules
