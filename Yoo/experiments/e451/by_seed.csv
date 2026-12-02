@@ -1,0 +1,16 @@
+seed,method,check,fit
+10,anchored,False,False
+10,original,False,False
+10,volume,False,False
+11,anchored,False,False
+11,original,False,False
+11,volume,False,False
+12,anchored,False,False
+12,original,False,False
+12,volume,False,False
+13,anchored,False,False
+13,original,False,False
+13,volume,False,False
+14,anchored,True,False
+14,original,True,False
+14,volume,True,False
