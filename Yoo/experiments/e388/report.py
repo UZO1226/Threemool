@@ -13,7 +13,7 @@ from weighted import value
 METHODS = ("history", "six", "day")
 
 
-def report(root, seeds, out):
+def report(root, seeds, out, *, project_name="e388_day_forecast"):
     results, choices, errors = [], [], []
     baseline = pd.read_csv(HERE.parent / "e386" / "decisions.csv").query("arm=='estimated'")
     baseline = baseline.set_index(["seed", "world", "day", "member"])
@@ -25,7 +25,7 @@ def report(root, seeds, out):
             day, member, code, arms = value.directions.load(root, seed, "check", world)
             starts = np.where(code, 6 * ((code - 1) // 3) + 12, 120)
             keys = [(seed, world, d, m) for d, m in zip(day, member)]
-            src = root / "e388_day_forecast" / f"s{seed}" / (world + ".npz")
+            src = root / project_name / f"s{seed}" / (world + ".npz")
             with np.load(src) as data:
                 for v, name in zip((day, member, code), ("day", "member", "code")):
                     np.testing.assert_array_equal(v, data[name])

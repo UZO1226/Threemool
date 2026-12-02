@@ -19,10 +19,7 @@ def paths(env, rows, t):
     angle = np.arctan2(exo[:, :1, 2], exo[:, :1, 3]) + np.arange(95-t)*2*np.pi/96
     np.testing.assert_allclose(exo[:, :, 2], np.sin(angle), atol=1e-8, rtol=0)
     np.testing.assert_allclose(exo[:, :, 3], np.cos(angle), atol=1e-8, rtol=0)
-    hold_exo = np.broadcast_to(exo[:, :1], exo.shape)
-    hold_frac = np.broadcast_to(fraction[:, :1], fraction.shape)
-    return (np.concatenate((hold_exo, exo, hold_exo, exo)),
-            np.concatenate((hold_frac, hold_frac, fraction, fraction)))
+    return exo, fraction
 
 
 def collect(root, seed):
@@ -47,11 +44,11 @@ def collect(root, seed):
                                                            np.maximum(move, 0.), move))
                 np.testing.assert_array_equal(first, np.column_stack([arms[a][rows,t,0] for a in value.NAMES]))
                 exo, frac = paths(env, rows, t)
-                duplicate = lambda arr: np.concatenate([arr]*len(MODES))
-                result = online.forecast(study.agent, dyn, guard, duplicate(obs[rows]), exo[:, 0], frac[:, 0],
-                                         duplicate(env.prev_zone[rows]), duplicate(first), 95-t,
-                                         exo_path=exo, frac_path=frac)
-                out[rows] = result.reshape(len(MODES), len(rows), 4, 2).swapaxes(0,1)
+                for j, mode in enumerate(MODES):
+                    out[rows,j] = online.forecast(
+                        study.agent, dyn, guard, obs[rows], exo[:,0], frac[:,0], env.prev_zone[rows],
+                        first, 95-t, exo_path=exo if mode in ("exo","both") else None,
+                        frac_path=frac if mode in ("allocation","both") else None)
                 seen[rows] += 1
             return np.zeros(len(codes), bool)
         trace, _ = pi.simulate(study, world, study.dates["check"], codes, "both", initial_pulse=False,

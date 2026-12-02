@@ -20,20 +20,25 @@ METHODS = ("history", "six", "day")
 
 
 @torch.no_grad()
-def forecast(agent, dyn, guard, obs, exo, frac, prev_zone, first, steps, *, exo_path=None, frac_path=None):
+def forecast(agent, dyn, guard, obs, exo, frac, prev_zone, first, steps, *, exo_path=None, frac_path=None,
+             fixed_members=False):
     """Return the four arms' total projected volume up to six steps and until today ends."""
     n, members = len(obs), dyn.n_members
     assert steps > 0 and first.shape == (n, 4)
-    copies = 4 * members
-    arm = np.tile(np.repeat(np.arange(4), members), n)
+    particles = members**2 if fixed_members else members
+    copies = 4 * particles
+    arm = np.tile(np.repeat(np.arange(4), particles), n)
+    guard_id = np.tile(np.arange(members), n * copies // members)
+    if fixed_members:
+        plant_id = np.tile(np.repeat(np.arange(members), members), n * 4)
     state = np.repeat(obs, copies, axis=0)
     covariates = np.repeat(exo, copies, axis=0)
     angle = np.arctan2(covariates[:, 2], covariates[:, 3])
     fraction = np.repeat(frac, copies, axis=0)
     last_zone = np.repeat(prev_zone, copies, axis=0)
-    flow = np.repeat(first.ravel(), members)
+    flow = np.repeat(first.ravel(), particles)
     volume = np.zeros_like(flow, dtype=float)
-    context = SimpleNamespace(t=0, member=np.tile(np.arange(members), n * 4),
+    context = SimpleNamespace(t=0, member=guard_id,
                               x={"exo": covariates[:, None, :], "frac": fraction[:, None, :]})
     if exo_path is not None:
         np.testing.assert_array_equal(exo_path[:, 0], exo)
@@ -77,10 +82,20 @@ def forecast(agent, dyn, guard, obs, exo, frac, prev_zone, first, steps, *, exo_
             trial = volume.copy()
         if h + 1 < steps:
             zone = fraction * flow[:, None]
-            state[:, :5] = project.quality.forecast(dyn, state[:, :5], covariates, zone, last_zone)
+            if fixed_members:
+                water = dyn.step(state[:, :5].astype(float), covariates, zone, last_zone, plant_id)
+                if h == 0:
+                    unique = np.arange(0, len(state), particles)
+                    mean = project.quality.forecast(dyn, state[unique, :5], covariates[unique],
+                                                    zone[unique], last_zone[unique])
+                    np.testing.assert_allclose(water.reshape(-1,particles,5).mean(1), mean,
+                                               atol=1e-8, rtol=0)
+            else:
+                water = project.quality.forecast(dyn, state[:, :5], covariates, zone, last_zone)
+            state[:, :5] = water
             state[:, -1] = flow / pi.AIR_MAX
             last_nh, last_zone = nh, zone
-    out = np.stack([trial, volume], axis=-1).reshape(n, 4, members, 2).mean(axis=2)
+    out = np.stack([trial, volume], axis=-1).reshape(n, 4, particles, 2).mean(axis=2)
     assert np.isfinite(out).all()
     return out
 
@@ -92,8 +107,8 @@ def observed_query(t, rows, obs, log):
     return np.column_stack((now, now - past, volume, np.full(len(rows), t)))
 
 
-def run(root, seed):
-    study = pi.HistoricalStudy(seed, root / PROJECT)
+def run(root, seed, *, project_name=PROJECT, fixed_members=False):
+    study = pi.HistoricalStudy(seed, root / project_name)
     dyn = project.quality.observer(root)
     guard = pi.recovery_brake(study.forecast)
     with np.load(root / "e324_interleaved_starts" / f"s{seed}" / "rules_check.npz") as rules:
@@ -124,7 +139,8 @@ def run(root, seed):
                                                            np.maximum(change, 0.), change))
                 first_flow[rows] = first
                 forecasts[rows] = forecast(study.agent, dyn, guard, obs[rows], env.x["exo"][rows, t],
-                                           env.x["frac"][rows, t], env.prev_zone[rows], first, 95 - t)
+                                           env.x["frac"][rows, t], env.prev_zone[rows], first, 95 - t,
+                                           fixed_members=fixed_members)
                 query = observed_query(t, rows, obs, log)[:, use] / scale[use]
                 for j, i in enumerate(rows):
                     historical = np.stack([value.estimate(s, c, query[j], True) for s, c in zip(x, y)])
