@@ -459,3 +459,5 @@ FCSRL은 평균 공기량이 10.31% 줄었지만 NH4 비용과 초과 적분, �
 서버 .32의 기존 `/home/jio/fcsrl_src/.venv`(scikit-learn 1.7.2)와 e50용 `.venv-skl191`을 구분한다. PyTorch는 기존 cu130 환경을 유지한다. 원 FCSRL 커밋은 `d882b91`이며 상세 설치와 원본 대비 변경은 각 실험 기록을 따른다. 데이터, 체크포인트와 전체 로그는 `/home/jio/fcsrl_src/results/`에 보관한다.
 
 README는 현재 상태와 판단만 유지한다. 과거 진행 중 문장과 반복 수치는 각 실험 기록으로 대체했으며 [정리 전 문서](https://github.com/UZO1226/Threemool/blob/9831bc4/Yoo/README.md)는 Git 이력에 보존한다. 작업은 `yoo/*` 브랜치의 Yoo 범위에서 진행하고 저장소의 [협업 규칙](../RULES/BRANCH_RULES.md)을 따른다.
+
+[e1099 구간별 폭기 선택](experiments/e1099/README.md)에서 학습 표현은 상수군보다 공기 절감률이 1.076%p 높았고, NH4 한도는 3/5구간에서 지켰다(상수군 4/5). 상시 002 대비 공기·수질 동시 기준은 0/5였다.

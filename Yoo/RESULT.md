@@ -779,3 +779,5 @@ Actor-only도 안정성을 재현했으나 Critic-only는 가치 오차 감소�
 | FCSRL + Actor 보정 | 6.95 | 1.68 | 0/2 | +2.43% |
 
 세 조건의 평균 NH4 비용은 줄었지만 공기량도 늘었다. FCSRL seed별 NH4 비용27.73/3.93으로 불안정하며, Actor 보정7.65/6.24는 두 seed 모두 한도초과다. seed2 탐색으로 최종 채택하지 않는다. [설정과 한계](experiments/e33/README.md), [전체 결과](experiments/e33/results.md).
+
+[e1099 구간별 폭기 선택](experiments/e1099/README.md)에서 학습 표현은 상수군보다 공기 절감률이 1.076%p 높았고, NH4 한도는 3/5구간에서 지켰다(상수군 4/5). 상시 002 대비 공기·수질 동시 기준은 0/5였다.
