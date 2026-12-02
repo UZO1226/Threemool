@@ -40,19 +40,21 @@ def request_for(wanted, base, dtype):
 
 
 @torch.no_grad()
-def simulate(study, world, dates, codes, arm, *, check_candidate=None):
+def simulate(study, world, dates, codes, arm, *, check_candidate=None, oxygen_target=None):
     env = study.envs[world]
     env.reset(old.all_episodes(dates,5))
     guard = recovery_brake(study.forecast)
     cutoff = np.where(codes>0,6*((codes-1)//3)+12,120)
     audit = np.full((len(codes),120,3),np.nan)
     prev_nh = env.obs()[:,0].astype(float)
+    prev_do = env.obs()[:,2:5].max(axis=1).astype(float) if oxygen_target is not None else None
     values = []
     for t in range(120):
         if t == 95:
             env = continue_env(env,study.days)
         obs = env.obs()
         nh = obs[:,0].astype(float)
+        oxygen = obs[:,2:5].max(axis=1).astype(float) if oxygen_target is not None else None
         actor = study.agent.act_det(obs)[:,0]
         original = schedule(actor,factor(codes,t))
         command,_ = guard(obs,original,env)
@@ -60,7 +62,10 @@ def simulate(study, world, dates, codes, arm, *, check_candidate=None):
         if active.any():
             np.testing.assert_array_equal(original[active],actor[active])
             base = old.action_to_air(command)
-            goal = pi_target(env.prev_air,nh,prev_nh)
+            if oxygen_target is None:
+                goal = pi_target(env.prev_air,nh,prev_nh)
+            else:
+                goal = oxygen_target(env.prev_air, nh, prev_nh, oxygen, prev_do)
             wanted = limits(base,goal,arm)
             proposed = original.copy()
             allowed = active & (wanted!=base)
@@ -76,6 +81,7 @@ def simulate(study, world, dates, codes, arm, *, check_candidate=None):
         np.testing.assert_array_equal(info["air"],old.action_to_air(command))
         values.append(np.column_stack((info["air"],env.state[:,0],env.state[:,2:].max(axis=1))))
         prev_nh = nh
+        prev_do = oxygen
     return np.stack(values,axis=1),audit
 
 

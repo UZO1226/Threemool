@@ -1,0 +1,5 @@
+arm,events,avoided,no_extra,mean_do_minutes,mean_air_m3,avoided_with_later_extra,avoided_with_earlier_extra
+all,10,10,9,-111.0,-5530.7863582565915,1.0,0.0
+four,10,4,2,-7.5,-347.4174341186881,2.0,0.0
+one,10,1,1,-3.0,-217.1870261663571,0.0,0.0
+twelve,10,4,1,-49.5,-937.4016158340964,3.0,1.0
