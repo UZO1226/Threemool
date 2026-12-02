@@ -41,7 +41,7 @@ def verify():
     assert not policy.decide(2, prefixes, obs, actions).any()
 
 
-def replay(study, stage, world, case, policies, assignments, *, on_start=None):
+def replay(study, stage, world, case, policies, assignments, *, on_start=None, sensor_history=None):
     n = len(case.day)
     prefix = np.zeros(n, int)
     visits = np.zeros((n, 4), int)
@@ -64,12 +64,15 @@ def replay(study, stage, world, case, policies, assignments, *, on_start=None):
         hr = prior.gate.risk(study.agent, z, high, False)
         actions = np.column_stack((low, high, lr, hr, base))[rows]
         np.testing.assert_array_equal(actions, case.actions[node, rows])
-        np.testing.assert_array_equal(obs[rows], case.sensors[node, rows])
+        measured = obs[rows]
+        if sensor_history is not None:
+            measured = np.column_stack((measured, sensor_history(t, log, rows, slots)))
+        np.testing.assert_array_equal(measured, case.sensors[node, rows])
         for slot in np.unique(slots):
             for pid in np.unique(assignments[rows[slots == slot]]):
                 match = (slots == slot) & (assignments[rows] == pid)
                 indices = rows[match]
-                choice = policies[pid].decide(slot, prefix[indices], obs[indices], actions[match])
+                choice = policies[pid].decide(slot, prefix[indices], measured[match], actions[match])
                 prefix[indices] += (1 << slot) * choice
                 use[indices] = np.where(choice, candidate[indices] > base[indices], candidate[indices] < base[indices])
                 visits[indices, slot] += 1
