@@ -1,0 +1,3 @@
+seed,world,day,paths,slots,adjusted_profiles,checked_terminal_pairs,sensor_features,full_features,history_code,history_members,history_during_m3,history_after_m3,history_total_m3
+10,raw,2021-05-06,20,7,3,420,11,75,11,5,253.69532154873013,-1512.9081297665834,-1259.2128082178533
+10,refit,2021-05-06,20,7,3,420,11,75,11,5,170.9322564303875,-1318.7894478440285,-1147.857191413641
