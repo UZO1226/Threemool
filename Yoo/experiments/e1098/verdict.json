@@ -1,0 +1,41 @@
+{
+  "models": {
+    "constant": {
+      "nh_ok": 3,
+      "extra": 5,
+      "joint": 0,
+      "passed": false,
+      "later_ok": 1,
+      "later_mean_extra": 1.1695450443187567,
+      "misses_hard": true
+    },
+    "raw": {
+      "nh_ok": 3,
+      "extra": 5,
+      "joint": 0,
+      "passed": false,
+      "later_ok": 1,
+      "later_mean_extra": 1.1695450443187567,
+      "misses_hard": true
+    },
+    "frozen": {
+      "nh_ok": 3,
+      "extra": 5,
+      "joint": 0,
+      "passed": false,
+      "later_ok": 1,
+      "later_mean_extra": 1.1695450443187567,
+      "misses_hard": true
+    },
+    "full": {
+      "nh_ok": 3,
+      "extra": 5,
+      "joint": 0,
+      "passed": false,
+      "later_ok": 1,
+      "later_mean_extra": 1.1695450443187567,
+      "misses_hard": true
+    }
+  },
+  "learned_repr_candidate": false
+}
