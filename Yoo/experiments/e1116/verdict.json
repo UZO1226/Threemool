@@ -1,0 +1,164 @@
+{
+  "held": {
+    "additive": {
+      "nh25": {
+        "point_pass": true,
+        "interval_pass": false
+      },
+      "nh50": {
+        "point_pass": false,
+        "interval_pass": false
+      },
+      "H25": {
+        "point_pass": true,
+        "interval_pass": false
+      },
+      "H50": {
+        "point_pass": false,
+        "interval_pass": false
+      },
+      "F25": {
+        "point_pass": true,
+        "interval_pass": false
+      },
+      "F50": {
+        "point_pass": true,
+        "interval_pass": false
+      }
+    },
+    "fixed": {
+      "nh25": {
+        "point_pass": true,
+        "interval_pass": false
+      },
+      "nh50": {
+        "point_pass": false,
+        "interval_pass": false
+      },
+      "H25": {
+        "point_pass": true,
+        "interval_pass": false
+      },
+      "H50": {
+        "point_pass": false,
+        "interval_pass": false
+      },
+      "F25": {
+        "point_pass": true,
+        "interval_pass": true
+      },
+      "F50": {
+        "point_pass": false,
+        "interval_pass": false
+      }
+    },
+    "closed": {
+      "nh25": {
+        "point_pass": true,
+        "interval_pass": false
+      },
+      "nh50": {
+        "point_pass": false,
+        "interval_pass": false
+      },
+      "H25": {
+        "point_pass": true,
+        "interval_pass": false
+      },
+      "H50": {
+        "point_pass": false,
+        "interval_pass": false
+      },
+      "F25": {
+        "point_pass": true,
+        "interval_pass": true
+      },
+      "F50": {
+        "point_pass": false,
+        "interval_pass": false
+      }
+    },
+    "F50_candidate": false
+  },
+  "dev_raw": {
+    "additive": {
+      "nh25": {
+        "point_pass": true,
+        "interval_pass": false
+      },
+      "nh50": {
+        "point_pass": false,
+        "interval_pass": false
+      },
+      "H25": {
+        "point_pass": true,
+        "interval_pass": true
+      },
+      "H50": {
+        "point_pass": false,
+        "interval_pass": false
+      },
+      "F25": {
+        "point_pass": true,
+        "interval_pass": true
+      },
+      "F50": {
+        "point_pass": false,
+        "interval_pass": false
+      }
+    },
+    "fixed": {
+      "nh25": {
+        "point_pass": false,
+        "interval_pass": false
+      },
+      "nh50": {
+        "point_pass": false,
+        "interval_pass": false
+      },
+      "H25": {
+        "point_pass": false,
+        "interval_pass": false
+      },
+      "H50": {
+        "point_pass": false,
+        "interval_pass": false
+      },
+      "F25": {
+        "point_pass": true,
+        "interval_pass": false
+      },
+      "F50": {
+        "point_pass": false,
+        "interval_pass": false
+      }
+    },
+    "closed": {
+      "nh25": {
+        "point_pass": true,
+        "interval_pass": true
+      },
+      "nh50": {
+        "point_pass": false,
+        "interval_pass": false
+      },
+      "H25": {
+        "point_pass": true,
+        "interval_pass": false
+      },
+      "H50": {
+        "point_pass": false,
+        "interval_pass": false
+      },
+      "F25": {
+        "point_pass": true,
+        "interval_pass": true
+      },
+      "F50": {
+        "point_pass": false,
+        "interval_pass": false
+      }
+    },
+    "F50_candidate": false
+  }
+}
