@@ -40,7 +40,7 @@ def choose(scores,arm):
 
 
 @torch.no_grad()
-def simulate(study,world,dates,plans,levels,units,dyn,arm):
+def simulate(study,world,dates,plans,levels,units,dyn,arm, *, decision_rule=None):
     env = study.envs[world]
     obs = env.reset(old.all_episodes(dates,5))
     guard,ref_guard = (recovery_brake(study.forecast) for _ in range(2))
@@ -110,7 +110,8 @@ def simulate(study,world,dates,plans,levels,units,dyn,arm):
                 water_loss=(error**2).mean(axis=2)
                 flow_loss=((flows-nominal_air[track,None])/units[second,5,None])**2
                 options=np.stack((water_loss,flow_loss,flows),axis=2)
-                which=choose(options,arm)
+                which=(choose(options,arm) if decision_rule is None else
+                       decision_rule(t,second,options,predictions))
                 scores[second,t]=options
                 choice[second,t]=which
                 command[second]=actions[np.arange(count),which]
