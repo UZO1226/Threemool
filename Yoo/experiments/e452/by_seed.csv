@@ -1,0 +1,16 @@
+seed,method,check,fit
+10,mean,False,False
+10,mix,False,False
+10,nearest,False,False
+11,mean,False,False
+11,mix,False,False
+11,nearest,False,False
+12,mean,False,False
+12,mix,False,False
+12,nearest,False,False
+13,mean,True,False
+13,mix,True,False
+13,nearest,False,False
+14,mean,True,False
+14,mix,True,False
+14,nearest,True,False

@@ -12,12 +12,14 @@ sys.path.insert(0,str(HERE.parent/"e438"))
 from certificate import physical
 
 
-def verify(root):
-    table=pd.read_csv(HERE/"metrics.csv").set_index(["seed","stage","world","mode","endpoint"])
+def verify(root, report=HERE, project="e450_one_step_oracle_inputs", comparisons=None):
+    if comparisons is None:
+        comparisons={"immediate_changed":("immediate","forecast"),"added_to_neighbors":("both","neighbors")}
+    table=pd.read_csv(report/"metrics.csv").set_index(["seed","stage","world","mode","endpoint"])
     results,hashes=[],[]
     for seed in range(10,15):
         folder=f"s{seed}"
-        file=root/"e450_one_step_oracle_inputs"/folder/"choices.csv"
+        file=root/project/folder/"choices.csv"
         decisions=pd.read_csv(file)
         hashes.append(f"{hashlib.sha256(file.read_bytes()).hexdigest()}  {folder}/choices.csv")
         for (stage,world),group in decisions.groupby(["stage","world"]):
@@ -48,10 +50,11 @@ def verify(root):
                         np.testing.assert_allclose([*delta,-100*delta[0]/base_air],
                                                    prior[["air","nh","do","mean_nh4","saving_pct"]].to_numpy(float),
                                                    atol=1e-8,rtol=0)
-                results.append(dict(seed=seed,stage=stage,world=world,immediate_changed=(masks.immediate!=masks.forecast).sum(),
-                                    added_to_neighbors=(masks.both!=masks.neighbors).sum()))
-    pd.DataFrame(results).to_csv(HERE/"immediate_changes.csv",index=False)
-    (HERE/"choices.sha256").write_text("\n".join(hashes)+"\n")
+                counts={label:int((masks[left]!=masks[right]).sum()) for label,(left,right) in comparisons.items()}
+                results.append(dict(seed=seed,stage=stage,world=world,**counts))
+    filename="immediate_changes.csv" if report==HERE else "choice_changes.csv"
+    pd.DataFrame(results).to_csv(report/filename,index=False)
+    (report/"choices.sha256").write_text("\n".join(hashes)+"\n")
 
 
 if __name__=="__main__":
