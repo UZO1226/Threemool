@@ -44,12 +44,16 @@ def cell(root,seed,stage,world):
             change=trace[i,t+1]-baseline[i,t+1]
             correction=trace[i,t+1,0]-request[i,t+1]
             previous=cmd[i,t+1,2]-cmd[i,t+1,1]
+            next_proposal_change=.25*(request[i,t+1]-cmd[i,t+1,1])
+            next_correction_change=.25*(correction-previous)
+            np.testing.assert_allclose(next_proposal_change + next_correction_change, air[t+1], rtol=0, atol=1e-9)
             assert previous>1e-6
             np.testing.assert_allclose(air[:t].sum(),0,atol=1e-9)
             episodes.append(dict(**key,day=day[i],member=member[i],step=t,request_change=request[i,t]-cmd[i,t,1],
                                  immediate_m3=air[t],next_air_m3=air[t+1],next_nh4=change[1],next_max_do=change[2],
                                  original_correction_m3=previous*.25,next_correction_m3=correction*.25,
-                                 next_correction_change_m3=(correction-previous)*.25,remaining_m3=air[t+1:].sum(),
+                                 next_proposal_change_m3=next_proposal_change,
+                                 next_correction_change_m3=next_correction_change,remaining_m3=air[t+1:].sum(),
                                  total_m3=air.sum()))
     return rows,episodes
 
