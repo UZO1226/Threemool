@@ -27,3 +27,5 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 /home/jio/fcsrl_src/.venv-skl191/bin/python ../e1204/verify_alarm.py
 /home/jio/fcsrl_src/.venv-skl191/bin/python verify_past.py
 ```
+
+심사 뒤 날짜별 검산에서 회귀기 오경보 155건 중 첫 열흘에 118건, 가장 많았던 닷새에 82건이 나왔다. 이후 23일 중 13일은 오경보율 5% 이하였다. 최대 DO의 상위 닷새와 회귀기의 상위 닷새는 4일 겹쳤다. 회귀기 문턱은 10월 1일 0.826분에서 21일 4.627분까지 올랐다가 29일 0.473분으로 내려갔다. 이 기간의 14일 갱신으로는 오경보 예산을 맞추지 못했다.
