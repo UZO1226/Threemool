@@ -1,0 +1,11 @@
+seed,stage,possible
+10,fit,True
+10,check,True
+11,fit,False
+11,check,True
+12,fit,True
+12,check,True
+13,fit,True
+13,check,True
+14,fit,True
+14,check,True
