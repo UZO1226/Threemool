@@ -1,14 +1,14 @@
 """Use the original calendar resampling and first-air-crossing convention."""
 import json
-from pathlib import Path
-import sys
+import importlib.util
 
 import numpy as np
 import pandas as pd
 
 from repeat import OUT, SEEDS, RULES, HERE, old
-sys.path.insert(0, str(HERE.parent/"e1121"))
-import report as paired
+spec = importlib.util.spec_from_file_location("e1121_report", HERE.parent/"e1121/report.py")
+paired = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(paired)
 
 
 def load(seed, fresh):
