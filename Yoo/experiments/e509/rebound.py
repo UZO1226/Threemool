@@ -148,15 +148,7 @@ class Study(fb.Study):
             rr = rows[times[rows] == t]
             dates = case.day[rr].astype("datetime64[D]")
             bits = plan[rr]%2
-            past = case.paths[0, rr[:, None], t-1+np.arange(-3, 0)]
-            low, high = case.actions[0, rr, :2].T
-            flow = np.where(bits, high, low)
-            np.testing.assert_array_equal(flow, case.paths[bits, rr, t-1, 0])
-            pre = fb.planner.features(past, low, high)
-            common = np.column_stack((pre, np.full(len(rr), t-1), flow))
-            before, after = case.sensors[0, rr], case.sensors[1+bits, rr]
-            np.testing.assert_array_equal(fb.water(after), case.paths[bits, rr, t-1, 1:].astype(np.float32))
-            values = np.column_stack((common, fb.water(after).astype(float)-fb.water(before).astype(float)))
+            values, before, after = fb.observed_prefix(case, rr, t, plan)
             values = self.probe_inputs(values, dates, int(t), before, after)
             for i, r in enumerate(rr):
                 parent = int(plan[r])

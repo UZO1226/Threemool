@@ -35,6 +35,20 @@ def columns(common,before,estimated,after,method):
     return np.column_stack((common,extra))
 
 
+def observed_prefix(case, rows, t, plan):
+    """Reconstruct measurements available just before the second scheduled command."""
+    bits = plan[rows] % 2
+    recent = case.paths[0, rows[:, None], t-1+np.arange(-3, 0)]
+    low, high = case.actions[0, rows, :2].T
+    flow = np.where(bits, high, low)
+    np.testing.assert_array_equal(flow, case.paths[bits, rows, t-1, 0])
+    common = np.column_stack((planner.features(recent, low, high), np.full(len(rows), t-1), flow))
+    before, after = case.sensors[0, rows], case.sensors[1+bits, rows]
+    np.testing.assert_array_equal(water(after), case.paths[bits, rows, t-1, 1:].astype(np.float32))
+    values = np.column_stack((common, water(after).astype(float)-water(before).astype(float)))
+    return values, before, after
+
+
 @dataclass
 class Bank:
     days:np.ndarray
