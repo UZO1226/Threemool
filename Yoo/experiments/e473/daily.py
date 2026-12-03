@@ -22,16 +22,19 @@ def readings(record, step):
 
 
 class DayRule:
-    def __init__(self, records, width, fit):
+    def __init__(self, records, width, fit, reader=None):
         self.records = records
         self.width = width
         self.fit = fit
+        self.reader = reader
         self.prob = None
 
     def predict(self, x):
         step = int(x[0, 0])
         vector = readings(self.records, step)
         np.testing.assert_array_equal(vector[1:3], x[0, 1:])
+        if self.reader is not None:
+            vector = self.reader(step)
         p = np.zeros(len(base.direct.IDS))
         if self.fit is None:
             p[0] = 1
@@ -50,6 +53,9 @@ class DailyPolicy(base.Policy):
         super().__init__(smoke)
         self.study = study
 
+    def reader(self, day):
+        return None
+
     def build(self, case):
         b = base.build(case)
         b.daily = np.zeros((len(case.day), 5))
@@ -59,7 +65,8 @@ class DailyPolicy(base.Policy):
             step = int(14+6*((code-1)//3))
             vector = readings(self.study.days[str(day)], step)
             np.testing.assert_array_equal(case.sensors[0, group][:, [5, 9]], np.tile(vector[1:3], (group.sum(), 1)))
-            b.daily[group] = vector
+            reader = self.reader(day)
+            b.daily[group] = vector if reader is None else reader(step)
         return b
 
     def training_features(self, banks, keep, method):
@@ -77,7 +84,7 @@ class DailyPolicy(base.Policy):
             keep = np.flatnonzero((history.day+1 < day) & ~np.isin(history.day, banned))
             mature = np.unique(history.day[keep[history.active[keep]]])
             fit = self.fit(banks, [keep, keep], method) if len(mature) >= 2 else None
-            models[day] = {method: DayRule(study.days[str(day)], WIDTH[method], fit)}
+            models[day] = {method: DayRule(study.days[str(day)], WIDTH[method], fit, self.reader(day))}
 
         def measured(t, obs, x):
             return np.column_stack((np.full(len(obs), t), obs[:, 5], obs[:, 9]))
