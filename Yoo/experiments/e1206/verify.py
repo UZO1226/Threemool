@@ -36,8 +36,8 @@ def main():
                                                block[1].sum((1,2))*3,block[2].sum((1,2))*3],axis=1)
                             np.testing.assert_allclose(data[a,m,seed,s,w],values,rtol=0,atol=1e-7)
             for a, arm in enumerate(ARMS):
-                early = data[:,m,seed,:,:,:16].mean(axis=4)
-                late = data[:,m,seed,:,:,16:].mean(axis=4)
+                early = data[:,m,seed,:,:,:16].mean(axis=3)
+                late = data[:,m,seed,:,:,16:].mean(axis=3)
                 n = selected = passed = 0
                 for j, ref in enumerate(early[1-a]):
                     key = (arm,mode,seed,SCALES[j])
