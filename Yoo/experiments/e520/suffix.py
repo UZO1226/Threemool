@@ -57,7 +57,7 @@ class Study(option.Study):
         pred = intercept+((x[-3:][:len(mean)]-mean)/scale) @ slope
         return pred.reshape(len(slots),2,4)
 
-    def decide(self,method,date,stage,parent,prefix,x):
+    def decide(self,method,date,stage,parent,prefix,x,*,predictor=None):
         masks = seq.MASKS[seq.MASKS%2==prefix%2]
         slots = np.flatnonzero(masks%4==prefix)
         allowed = np.flatnonzero(cal.COUNTS[masks[slots]^parent]<=2)
@@ -77,7 +77,8 @@ class Study(option.Study):
         estimate = cost.copy()
         if method!="baseline":
             for wi,w in enumerate(fb.pi.WORLDS):
-                pred = self.predict_differences(stage,date,w,prefix,x,method=="mean_do",slots)
+                predict = self.predict_differences if predictor is None else predictor
+                pred = predict(stage,date,w,prefix,x,method=="mean_do",slots)
                 pair = pred-pred[base]
                 if method in ("mean_do","sensor_do"):
                     estimate[wi,...,2] = cost[wi,base,:,2]+pair[...,2]
