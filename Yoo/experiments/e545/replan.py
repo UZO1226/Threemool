@@ -183,7 +183,7 @@ def choose(histories,ctx,slot,ids,preferred,x,date,blocked):
     return int(order[index]),count,latest
 
 
-def verify_online(study,stage,world,code,state,original,histories,expected):
+def verify_online(study,stage,world,code,state,original,histories,expected,choose_command=choose):
     """Choose commands inside the simulator from sensors and the current guard."""
     dates = np.repeat(np.array(study.dates[stage],dtype="datetime64[D]"),5)
     blocked = np.unique(np.r_[dates-1,dates,dates+1])
@@ -221,7 +221,7 @@ def verify_online(study,stage,world,code,state,original,histories,expected):
                 width = (36,9,3)[slot]
                 first_id = (plan[r]//width)*width
                 ids = OPTIONS[first_id:first_id+width]
-                plan[r],_,_ = choose(histories,ctx,slot,ids,plan[r],x,dates[r],blocked)
+                plan[r],_,_ = choose_command(histories,ctx,slot,ids,plan[r],x,dates[r],blocked)
                 mode = plan[r]//9
                 if slot==0:
                     prefix = ctx[1]
@@ -250,7 +250,7 @@ def verify_online(study,stage,world,code,state,original,histories,expected):
     np.testing.assert_array_equal(tr,expected)
 
 
-def evaluate(root,seed,stage,world,study,histories):
+def evaluate(root,seed,stage,world,study,histories,choose_command=choose):
     case,menu,_ = available.add_direction(root,study,seed,stage,world)
     d,m,c,_,state,original,trace0 = first.dose.program(root,f"s{seed}",stage,world)
     data = summarize(d,m,c,case[5],case[6])
@@ -280,9 +280,9 @@ def evaluate(root,seed,stage,world,study,histories):
         def pick(slot,ids,pref):
             x = data.features[slot,menu[pref,r],r]
             np.testing.assert_array_equal(data.features[slot,menu[ids,r],r],np.broadcast_to(x,(len(ids),len(x))))
-            return choose(histories,ctx,slot,ids,pref,np.r_[x,base,signed],data.day[r],blocked)
-        fixed,n,last = pick(0,OPTIONS[::9],0)
-        best,n2,_ = pick(0,OPTIONS,0)
+            return choose_command(histories,ctx,slot,ids,pref,np.r_[x,base,signed],data.day[r],blocked)
+        fixed,n,_ = pick(0,OPTIONS[::9],0)
+        best,n2,last = pick(0,OPTIONS,0)
         assert n==n2
         arm = best//9
         at60,_,_ = pick(1,OPTIONS[9*arm:9*arm+9],best) if n else (best,0,None)
@@ -296,7 +296,7 @@ def evaluate(root,seed,stage,world,study,histories):
         for a,b,stop in ((best,at60,t+1),(at60,at75,t+2)):
             np.testing.assert_array_equal(case[5][menu[a,r],r,:stop],case[5][menu[b,r],r,:stop])
     if seed == 10 and world == "raw":
-        verify_online(study,stage,world,c,state,original,histories,case[5][menu[plans["replan"],np.arange(len(d))],np.arange(len(d))])
+        verify_online(study,stage,world,c,state,original,histories,case[5][menu[plans["replan"],np.arange(len(d))],np.arange(len(d))],choose_command)
     return data,menu,plans,log
 
 
