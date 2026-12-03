@@ -22,18 +22,24 @@ class Budget:
     def __init__(self, method, start, support):
         self.method, self.start, self.support = method, start, support
         self.used = np.zeros(len(start))
+        self.cut = np.zeros(len(start))
         self.previous_base = np.zeros(len(start))
         self.previous_active = np.zeros(len(start),bool)
 
+    def allowances(self):
+        positive = {"zero":0., "equal":CAP/3, "shared":np.maximum(0., CAP-self.used)}[self.method]
+        return np.inf, positive
+
     def __call__(self, t, history, base, goal):
         if self.previous_active.any():
-            extra = DT*np.maximum(0., history[-1][:,0]-self.previous_base)
-            self.used[self.previous_active] += extra[self.previous_active]
+            diff = DT*(history[-1][self.previous_active,0]-self.previous_base[self.previous_active])
+            self.used[self.previous_active] += np.maximum(0.,diff)
+            self.cut[self.previous_active] += np.maximum(0.,-diff)
         active = self.support & (t>=self.start) & (t<self.start+3)
         self.previous_base = base.copy()
         self.previous_active = active
-        allowance = {"zero":0., "equal":CAP/3, "shared":np.maximum(0., CAP-self.used)}[self.method]
-        return np.where(active, np.minimum(goal, base+allowance/DT), goal)
+        negative,positive = self.allowances()
+        return np.where(active, np.clip(goal,base-negative/DT,base+positive/DT),goal)
 
 
 def measures(trace, neutral, key):

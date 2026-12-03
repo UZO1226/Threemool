@@ -14,14 +14,14 @@ from e560 import components
 PROJECT="e567_budget_policy_bounds"
 
 
-def load(root,seed,stage,world):
+def load(root,seed,stage,world,extra=()):
     folder=f"s{seed}"
     with np.load(root/"e325_overnight"/folder/stage/world/"neutral.npz") as f:
         days,members=f["day"],f["member"]
         neutral=np.stack([f[k] for k in ("air","nh4","max_do")],axis=2)
     paths=[]
-    for method in budget.METHODS:
-        project=budget.dose.PROJECT if method=="full" else budget.PROJECT
+    sources=[(m,budget.dose.PROJECT if m=="full" else budget.PROJECT) for m in budget.METHODS]
+    for method,project in [*sources,*extra]:
         with np.load(root/project/folder/f"{stage}_{world}_{method}.npz") as f:
             np.testing.assert_array_equal(f["day"],days)
             np.testing.assert_array_equal(f["member"],members)
