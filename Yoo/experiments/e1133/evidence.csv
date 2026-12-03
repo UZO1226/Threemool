@@ -443,3 +443,42 @@ claim,original,selector,field,value
 7,e1139/contrasts.csv,"{""budget"": 1.0, ""contrast"": ""H-F"", ""period"": ""dev_raw""}",lo,-0.00930488854370293
 7,e1139/contrasts.csv,"{""budget"": 1.0, ""contrast"": ""H-F"", ""period"": ""dev_raw""}",hi,0.006850221668176924
 7,e1139/contrasts.csv,"{""budget"": 1.0, ""contrast"": ""H-F"", ""period"": ""dev_raw""}",valid,399
+2,e1139/operating.csv,"{""arm"": ""N"", ""period"": ""train"", ""setting"": 25}",cut_fraction,0.21044238683127572
+7,e1139/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""N-F"", ""period"": ""train""}",point,0.017786447772744567
+7,e1139/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""N-F"", ""period"": ""train""}",lo,0.004526527848600982
+7,e1139/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""N-F"", ""period"": ""train""}",hi,0.036934689063224606
+7,e1139/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""N-F"", ""period"": ""train""}",valid,399
+7,e1139/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""H-F"", ""period"": ""train""}",point,0.0024656427661207472
+7,e1139/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""H-F"", ""period"": ""train""}",lo,-0.0028168408649749317
+7,e1139/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""H-F"", ""period"": ""train""}",hi,0.008441186687459676
+7,e1139/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""H-F"", ""period"": ""train""}",valid,399
+2,e1139/operating.csv,"{""arm"": ""N"", ""period"": ""held"", ""setting"": 25}",cut_fraction,0.4057098765432099
+7,e1139/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""N-F"", ""period"": ""held""}",point,0.006171728006749751
+7,e1139/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""N-F"", ""period"": ""held""}",lo,-0.003236185105220654
+7,e1139/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""N-F"", ""period"": ""held""}",hi,0.018869171133625986
+7,e1139/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""N-F"", ""period"": ""held""}",valid,399
+7,e1139/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""H-F"", ""period"": ""held""}",point,0.0016074532353307774
+7,e1139/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""H-F"", ""period"": ""held""}",lo,-0.006350022497263036
+7,e1139/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""H-F"", ""period"": ""held""}",hi,0.008329917518160986
+7,e1139/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""H-F"", ""period"": ""held""}",valid,399
+2,e1139/operating.csv,"{""arm"": ""N"", ""period"": ""dev_raw"", ""setting"": 25}",cut_fraction,0.39984567901234563
+7,e1139/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""N-F"", ""period"": ""dev_raw""}",point,0.0070881804121751685
+7,e1139/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""N-F"", ""period"": ""dev_raw""}",lo,-0.0018365049825260604
+7,e1139/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""N-F"", ""period"": ""dev_raw""}",hi,0.019539980260819604
+7,e1139/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""N-F"", ""period"": ""dev_raw""}",valid,399
+7,e1139/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""H-F"", ""period"": ""dev_raw""}",point,-0.005016733681730563
+7,e1139/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""H-F"", ""period"": ""dev_raw""}",lo,-0.018419470401084437
+7,e1139/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""H-F"", ""period"": ""dev_raw""}",hi,0.009179122891154046
+7,e1139/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""H-F"", ""period"": ""dev_raw""}",valid,399
+7,e1140/gaps.csv,"{""budget"": 1.0, ""contrast"": ""N-F"", ""model"": ""original"", ""period"": ""train""}",point,-0.03685804699911406
+7,e1140/gaps.csv,"{""budget"": 1.0, ""contrast"": ""N-F"", ""model"": ""original"", ""period"": ""train""}",lo,-0.11100379236660762
+7,e1140/gaps.csv,"{""budget"": 1.0, ""contrast"": ""N-F"", ""model"": ""original"", ""period"": ""train""}",hi,0.03410802612347865
+7,e1140/gaps.csv,"{""budget"": 1.0, ""contrast"": ""N-F"", ""model"": ""original"", ""period"": ""train""}",valid,397
+7,e1140/gaps.csv,"{""budget"": 1.0, ""contrast"": ""N-F"", ""model"": ""refits"", ""period"": ""train""}",point,0.007590679483911303
+7,e1140/gaps.csv,"{""budget"": 1.0, ""contrast"": ""N-F"", ""model"": ""refits"", ""period"": ""train""}",lo,-0.01008452772439142
+7,e1140/gaps.csv,"{""budget"": 1.0, ""contrast"": ""N-F"", ""model"": ""refits"", ""period"": ""train""}",hi,0.03447280336029811
+7,e1140/gaps.csv,"{""budget"": 1.0, ""contrast"": ""N-F"", ""model"": ""refits"", ""period"": ""train""}",valid,399
+7,e1140/gaps.csv,"{""budget"": 1.0, ""contrast"": ""N-F"", ""model"": ""original_minus_refits"", ""period"": ""train""}",point,-0.044448726483025364
+7,e1140/gaps.csv,"{""budget"": 1.0, ""contrast"": ""N-F"", ""model"": ""original_minus_refits"", ""period"": ""train""}",lo,-0.12388590682738745
+7,e1140/gaps.csv,"{""budget"": 1.0, ""contrast"": ""N-F"", ""model"": ""original_minus_refits"", ""period"": ""train""}",hi,0.02601531121388396
+7,e1140/gaps.csv,"{""budget"": 1.0, ""contrast"": ""N-F"", ""model"": ""original_minus_refits"", ""period"": ""train""}",valid,397
