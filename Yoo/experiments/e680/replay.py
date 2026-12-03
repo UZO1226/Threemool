@@ -14,7 +14,7 @@ pi = native.pi
 PROJECT = "e680_physical_action_branches"
 
 
-def simulate(study,world,dates,code,high30,allow_low,allow_high,arm,following=None):
+def simulate(study,world,dates,code,high30,allow_low,allow_high,arm,following=None,*,return_audit=False):
     assert (allow_low|allow_high).all()
     assert np.isin(arm,np.arange(12)).all()
     start = np.where(code>0,12+6*((code-1)//3),200)
@@ -68,9 +68,11 @@ def simulate(study,world,dates,code,high30,allow_low,allow_high,arm,following=No
         command[accepted] = guarded[accepted]
         return command
 
-    trace,_ = pi.simulate(study,world,dates,code,"both",initial_pulse=False,following=following,
+    trace,audit = pi.simulate(study,world,dates,code,"both",initial_pulse=False,following=following,
                           flow_target=target,recovery_switch=select,after_command=midpoint)
     assert np.isfinite(trace).all() and np.isfinite(ends[code>0]).all()
+    if return_audit:
+        return trace,ends,audit
     return trace,ends
 
 
