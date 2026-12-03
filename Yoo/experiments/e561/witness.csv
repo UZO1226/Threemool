@@ -1,0 +1,13 @@
+seed,stage,rule,day,member,prefix,flag,water_pass,weak_air,strict_air,largest_air_increase,smallest_air_increase
+10,fit,strict_air,2021-07-15,3,2,2,True,False,False,1869.9368759989736,0.0
+10,fit,weak_air,2021-07-15,3,2,2,True,False,False,1869.9368759989736,0.0
+10,fit,water_strict,2021-07-15,3,2,2,True,False,False,1869.9368759989736,0.0
+10,fit,water_weak,2021-07-15,3,2,2,True,False,False,1869.9368759989736,0.0
+11,fit,strict_air,2021-06-03,2,0,2,True,True,False,0.0,-18332.015791442245
+11,fit,strict_air,2021-07-15,0,1,2,False,False,False,193.33335757255557,-28306.666642427444
+11,fit,strict_air,2021-07-15,3,7,1,True,False,False,282.5709767639637,-4822.083454579115
+11,fit,weak_air,2021-07-15,3,1,1,True,False,False,4780.386351048946,-4822.083454579115
+11,fit,water_strict,2021-06-03,2,0,2,True,True,False,0.0,-18332.015791442245
+11,fit,water_strict,2021-07-15,0,1,2,False,False,False,193.33335757255557,-28306.666642427444
+11,fit,water_strict,2021-07-15,3,7,1,True,False,False,282.5709767639637,-4822.083454579115
+11,fit,water_weak,2021-07-15,3,1,1,True,False,False,4780.386351048946,-4822.083454579115
