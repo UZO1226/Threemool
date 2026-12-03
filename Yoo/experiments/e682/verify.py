@@ -41,6 +41,40 @@ def sample_choices(b,x,donor,arms,row,past,active,extra):
     return best,days
 
 
+def check_dates(bank, cuts, donor, logs):
+    """Check every recorded donor date against its world's completed interventions."""
+    control_days = pd.to_datetime(bank.frame.day)
+    extra_days = pd.to_datetime(donor.day)
+    assert min(abs(day - other).days for day in set(extra_days) for other in set(control_days)) > 1
+    receipts = []
+    with np.load(HERE.parent/"e672/iterations.npz") as archive:
+        for cut, rows in bank.frame.groupby(cuts).indices.items():
+            monday = pd.Timestamp(cut)
+            native = bank.frame[bank.frame.stage.eq("fit") & bank.frame.active &
+                                (control_days + pd.Timedelta(days=1) < monday)]
+            extra = donor[extra_days + pd.Timedelta(days=1) < monday]
+            ready = cut + "_rows" in archive
+            assert ready == (native.day.nunique() >= 2)
+            for world in ("raw", "refit"):
+                old = set(native.loc[native.world.eq(world), "day"])
+                new = set(extra.loc[extra.world.eq(world), "day"])
+                available = old | new
+                for rec in logs:
+                    part = rec.iloc[rows]
+                    assert part.cutoff.eq(cut).all()
+                    used = part[f"{world}_dates"]
+                    run = part.active & ready
+                    assert used[~run].eq("").all()
+                    for encoded in used[run].unique():
+                        dates = encoded.split("|")
+                        assert len(dates) == len(set(dates)) >= min(5, len(available))
+                        assert set(dates) <= available
+                receipts.append(dict(cutoff=cut, stage=bank.frame.stage.iloc[rows[0]], world=world,
+                                     evaluated_active=(bank.frame.active.iloc[rows] & bank.frame.world.iloc[rows].eq(world)).sum(),
+                                     original_dates=len(old), additional_dates=len(new), ready=ready))
+    return pd.DataFrame(receipts)
+
+
 def audit(root):
     b,cuts,menu = nearby.load(root)
     x,contexts = native(root,b)
@@ -51,6 +85,7 @@ def audit(root):
     metric = pd.read_csv(HERE/"metrics.csv").set_index(nearby.policy.KEY+["mode","control","end"])
     ordered = pd.MultiIndex.from_frame(b.frame[prior.KEY])
     parts = [log.xs(m,level="mode").loc[ordered] for m in MODES]
+    calendar = check_dates(b,cuts,frame,parts)
     allx = np.concatenate([x]+[d.features for d in donors])
     checked = 0
     with np.load(HERE.parent/"e672/iterations.npz") as archive:
@@ -111,6 +146,7 @@ def audit(root):
                     rec = metric.loc[(*key,mode,kind,end)]
                     np.testing.assert_allclose(rec[[*nearby.FIELDS,"saving"]].to_numpy(float),np.r_[diff,saving],rtol=0,atol=1e-7)
                     assert rec.half==((saving>=.5-1e-9) and (diff[1:]<=nearby.policy.LIMIT[1:]+1e-9).all())
+    calendar.to_csv(HERE/"cutoffs.csv",index=False)
     pd.DataFrame(coverage).to_csv(HERE/"coverage.csv",index=False)
     print(checked,"independent neighbor decisions and",len(metric),"physical endpoints verified",flush=True)
 
