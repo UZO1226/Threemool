@@ -13,6 +13,28 @@ import early
 PROJECT = "e524_supported_early_changes"
 
 
+def prepare_supported(root, seed, stage, source, logs):
+    cases, plans, full = early.prepare(root, seed, stage)
+    support = []
+    for w, world in enumerate(early.edit.WORLDS):
+        day, member, code = cases[w][:3]
+        active = np.flatnonzero(code)
+        decisions = logs.query("stage==@stage and world==@world").set_index(["day", "member"])
+        actual = decisions.loc[list(zip(day[active], member[active]))]
+        base = plans[w]["parent"].copy()
+        np.testing.assert_array_equal(base[active], actual.parent)
+        base[active] = actual.at45
+        plans[w]["flex"] = base
+        known = np.zeros(len(day), bool)
+        known[active] = actual.neighbors > 0
+        support.append(known)
+        with np.load(source / f"{stage}_{world}_baseline.npz") as f:
+            np.testing.assert_array_equal(f["mask"] % 4, base % 4)
+            np.testing.assert_array_equal(f["mask"][~known], base[~known])
+        assert all(m in choices for m, choices in zip(base, full[w]))
+    return cases, plans, full, support
+
+
 def study(root, seed):
     history = pd.read_csv(HERE.parent / "e512" / "bounds.csv")
     later = pd.read_csv(HERE.parent / "e523" / "by_seed.csv")
@@ -20,24 +42,7 @@ def study(root, seed):
     logs = pd.read_csv(source / "decisions.csv").query("method=='baseline'")
     results, witnesses = [], []
     for stage in ("fit", "check"):
-        cases, plans, full = early.prepare(root, seed, stage)
-        support = []
-        for w, world in enumerate(early.edit.WORLDS):
-            day, member, code = cases[w][:3]
-            active = np.flatnonzero(code)
-            decisions = logs.query("stage==@stage and world==@world").set_index(["day", "member"])
-            actual = decisions.loc[list(zip(day[active], member[active]))]
-            base = plans[w]["parent"].copy()
-            np.testing.assert_array_equal(base[active], actual.parent)
-            base[active] = actual.at45
-            plans[w]["flex"] = base
-            known = np.zeros(len(day), bool)
-            known[active] = actual.neighbors > 0
-            support.append(known)
-            with np.load(source / f"{stage}_{world}_baseline.npz") as f:
-                np.testing.assert_array_equal(f["mask"] % 4, base % 4)
-                np.testing.assert_array_equal(f["mask"][~known], base[~known])
-            assert all(m in choices for m, choices in zip(base, full[w]))
+        cases, plans, full, support = prepare_supported(root, seed, stage, source, logs)
         scores = {}
         for free in (False, True):
             for allow_gap in (False, True):

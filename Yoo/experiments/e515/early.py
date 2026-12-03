@@ -51,7 +51,7 @@ def prepare(root, seed, stage):
     return cases,plans,menus
 
 
-def solve(cases, plans, menus, method, each_day, physical):
+def solve(cases, plans, menus, method, each_day, physical, *, max_changes=None, exclude=()):
     day, member, code = cases[0][:3]
     n = len(day)
     wi, row, mask = np.array([(w,r,int(m)) for w,menu in enumerate(menus)
@@ -87,6 +87,11 @@ def solve(cases, plans, menus, method, each_day, physical):
                 if each_day and j:
                     for d in dates:
                         add(values*(day[row]==d)*len(dates),np.zeros(n),-np.inf,cap)
+    if max_changes is not None:
+        add(np.zeros(k), np.ones(n), -np.inf, max_changes)
+    for locations in exclude:
+        assert len(locations) == max_changes
+        add(np.zeros(k), np.isin(np.arange(n), locations), -np.inf, len(locations)-1)
     objective = np.r_[np.zeros(k), np.ones(n)]
     opt = milp(objective, integrality=np.ones(k+n), bounds=Bounds(0,1),
                constraints=LinearConstraint(csr_matrix(np.array(matrix)),lb,ub),options={"mip_rel_gap":0.})
