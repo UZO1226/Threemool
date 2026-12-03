@@ -1,0 +1,5 @@
+first,second,wins,reverse_wins
+full_matched,frozen_matched,0,1
+full_matched,uniform,0,0
+frozen_matched,uniform,2,0
+full_native,frozen_native,0,1
