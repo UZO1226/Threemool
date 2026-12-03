@@ -1,6 +1,7 @@
 """One output-layer policy gradient step with two optional water-quality constraints."""
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+import os
 import sys
 
 import numpy as np
@@ -12,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'e1207'))
 from replay import allowed_days, native, old
 
-OUT = old.root / 'e1241'
+OUT = Path(os.environ.get('E1241_OUT',old.root / 'e1241'))
 ARMS = ('original', 'air', 'projected')
 
 
@@ -42,8 +43,8 @@ def project(direction, constraints):
     return result
 
 
-def fit(env, agent, seed, episodes):
-    rng = np.random.default_rng(124100+seed)
+def fit(env, agent, seed, episodes, *, rng_base=124100, out=OUT):
+    rng = np.random.default_rng(rng_base+seed)
     obs = env.reset(episodes*4)
     n = len(obs)
     observations = np.empty((n,env.T,obs.shape[-1]),dtype=obs.dtype)
@@ -70,7 +71,7 @@ def fit(env, agent, seed, episodes):
             v.fill(0)
         else:
             v *= .02/np.sqrt(np.mean((phi@v)**2))
-    old.put(OUT/f'fit_{seed}.npz',dict(obs=replicas(observations),eps=replicas(eps),sigma=sigma,
+    old.put(out/f'fit_{seed}.npz',dict(obs=replicas(observations),eps=replicas(eps),sigma=sigma,
             means=replicas(means),values=replicas(values),grads=g,steps=steps,
             day=[d for d,_ in episodes],member=[m for _,m in episodes]))
     return steps
