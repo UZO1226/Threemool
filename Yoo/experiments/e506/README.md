@@ -5,3 +5,5 @@
 ~~~bash
 bash Yoo/experiments/e506/run.sh /home/jio/fcsrl_src/results
 ~~~
+
+다섯 시드에서 네 방식 모두 적합 0/5, 확인 1/5였다. 확인에서 성공한 시드는 네 방식 모두 12였다. 세 번째 높은 유량 지시의 무조건 허용, NH4 상승 조건, 예측 수질 조건은 두 기간 공동 통과를 늘리지 못했다. [시드별 판정](by_seed.csv), [물리 지표](metrics.csv)
