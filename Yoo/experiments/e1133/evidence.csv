@@ -838,3 +838,15 @@ claim,original,selector,field,value
 25,e1149/review_audit.csv,"{""contrast"": ""last-N"", ""period"": ""all""}",point,-0.02077755975550244
 25,e1149/review_audit.csv,"{""contrast"": ""last-N"", ""period"": ""all""}",lo,-0.1128173929266896
 25,e1149/review_audit.csv,"{""contrast"": ""last-N"", ""period"": ""all""}",hi,0.07976288667440179
+26,e1150/ranks.csv,"{""condition"": ""forest-last"", ""period"": ""equal_periods""}",point,0.08770858770858769
+26,e1150/ranks.csv,"{""condition"": ""forest-last"", ""period"": ""equal_periods""}",lo,-0.04312000740910779
+26,e1150/ranks.csv,"{""condition"": ""forest-last"", ""period"": ""equal_periods""}",hi,0.21611704350103225
+26,e1150/ranks.csv,"{""condition"": ""forest-N"", ""period"": ""equal_periods""}",point,0.06972704199585389
+26,e1150/ranks.csv,"{""condition"": ""forest-N"", ""period"": ""equal_periods""}",lo,-0.07935468043206625
+26,e1150/ranks.csv,"{""condition"": ""forest-N"", ""period"": ""equal_periods""}",hi,0.1846347636691394
+26,e1150/ranks.csv,"{""condition"": ""F-H"", ""period"": ""equal_periods""}",point,0.022639397639397596
+26,e1150/ranks.csv,"{""condition"": ""F-H"", ""period"": ""equal_periods""}",lo,-0.007457768934911263
+26,e1150/ranks.csv,"{""condition"": ""F-H"", ""period"": ""equal_periods""}",hi,0.05700182226778006
+26,e1150/ranks.csv,"{""condition"": ""F-N"", ""period"": ""equal_periods""}",point,0.02902700129581315
+26,e1150/ranks.csv,"{""condition"": ""F-N"", ""period"": ""equal_periods""}",lo,-0.010597362192070733
+26,e1150/ranks.csv,"{""condition"": ""F-N"", ""period"": ""equal_periods""}",hi,0.08352124924205807
