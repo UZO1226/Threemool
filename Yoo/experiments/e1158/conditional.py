@@ -18,10 +18,10 @@ def save(name,**data):
     np.savez_compressed(p,**data)
     p.replace(OUT/f'{name}.npz')
 
-def bins(x):
-    return np.minimum((5*x).astype(int),4)
+def bins(x, n_bins=5):
+    return np.minimum((n_bins*x).astype(int),n_bins-1)
 
-def calibrate():
+def calibrate(n_bins=5):
     with np.load(ROOT/'e1156/cal_3.npz') as z:
         nh=z['nh'].reshape(6,324);train=z['train']
     sources=[]
@@ -30,7 +30,7 @@ def calibrate():
             np.testing.assert_array_equal(z['train'],train)
             sources.append(z['source'].reshape(6,324))
     sources=np.stack(sources)
-    tags=bins(nh)
+    tags=bins(nh, n_bins)
     index=np.arange(324)
     cut=np.empty((2,2,20,5,6))
     donor=np.empty((2,20,6,324),np.int32)
@@ -49,16 +49,16 @@ def calibrate():
     for group in (3,4):
         with np.load(ROOT/f'e1156/cal_{group}.npz') as z:
             days=z['day'];assert not set(days)&set(train)
-        maps=np.empty((2,20,6,5,135),np.int32)
+        maps=np.empty((2,20,6,n_bins,135),np.int32)
         for i,seed in enumerate(SEEDS):
             u=np.random.default_rng([seed,1158,group]).random((6,135))
             for j in range(6):
-                for b in range(5):
+                for b in range(n_bins):
                     for m,pool in enumerate((index,index[tags[j]==b])):
                         maps[m,i,j,b]=pool[(u[j]*len(pool)).astype(int)]
         save(f'donors_{group}',day=days,maps=maps)
 
-def run(group,fit):
+def run(group,fit,n_bins=5):
     with np.load(OUT/'calibration.npz') as z:
         cuts,src=z['cut'],z['source']
     with np.load(OUT/f'donors_{group}.npz') as z:
@@ -76,7 +76,7 @@ def run(group,fit):
         for j,bit in enumerate(BITS):
             values=states[j,codes,ids]
             levels=REF.percentile(ref['level'][j],values)
-            tags=bins(levels)
+            tags=bins(levels, n_bins)
             outside+=((values<ref['level'][j,0])|(values>ref['level'][j,-1])).sum(-1)
             for a in range(2):
                 for m in range(2):

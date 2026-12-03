@@ -7,19 +7,31 @@ from conditional import HERE,ROOT,OUT,TABLES,FITS,SEEDS,BITS,QS,ARMS,MODES
 sys.path.insert(0,str(HERE.parent/'e1153'))
 from verify_excluded import best
 
-def audit():
+def audit(n_bins=5):
+    boundaries = np.arange(1, n_bins) / n_bins
     with np.load(OUT/'calibration.npz') as z:
         tags,donor,src,cut,train,nh=(z[k] for k in ('tags','donor','source','cut','train','nh'))
     assert len(train)==len(set(train))==81
-    np.testing.assert_array_equal(tags,np.searchsorted([.2,.4,.6,.8],nh,side='right'))
+    np.testing.assert_array_equal(tags,np.searchsorted(boundaries,nh,side='right'))
     with np.load(ROOT/'e1156/cal_3.npz') as ref:
         np.testing.assert_array_equal(train,ref['train'])
         np.testing.assert_array_equal(nh,ref['nh'].reshape(6,324))
     for a,arm in enumerate(ARMS):
         with np.load(ROOT/f'e1157/cal_{arm}_3.npz') as original:
             np.testing.assert_array_equal(src[a],original['source'].reshape(6,324))
-    counts=np.stack([np.bincount(t,minlength=5) for t in tags])
-    assert counts.min()>=64 and counts.max()<=65
+    counts=np.stack([np.bincount(t,minlength=n_bins) for t in tags])
+    assert np.all(counts.sum(axis=1) == 324) and counts.min() > 4
+    if n_bins == 5:
+        assert counts.min() >= 64 and counts.max() <= 65
+    else:
+        from scipy.stats import rankdata
+        with np.load(ROOT/'e1112/train.npz') as raw:
+            np.testing.assert_array_equal(raw['day'], train)
+            levels = raw['state'][:,1:,0].reshape(324,6).T
+        independent = (rankdata(levels, axis=1, method='average') - 0.5) / 324
+        np.testing.assert_array_equal(independent, nh)
+        independently_binned = np.searchsorted(boundaries, independent, side='right')
+        np.testing.assert_array_equal(independently_binned, tags)
     for i,seed in enumerate(SEEDS):
         uniform=np.random.default_rng([seed,1158,0]).uniform(size=(6,324))
         for m in range(2):
@@ -43,7 +55,7 @@ def audit():
         for i,seed in enumerate(SEEDS):
             u=np.random.default_rng([seed,1158,g]).uniform(size=(6,135))
             for j in range(6):
-                for b in range(5):
+                for b in range(n_bins):
                     np.testing.assert_array_equal(maps[0,i,j,b],np.floor(u[j]*324))
                     pool=np.flatnonzero(tags[j]==b)
                     np.testing.assert_array_equal(maps[1,i,j,b],pool[(u[j]*len(pool)).astype(int)])
@@ -58,7 +70,7 @@ def audit():
                     v=state[j,:bit,:,None]
                     ranks=((v>levels[j]).sum(-1)+(v>=levels[j]).sum(-1))/(2*len(levels[j]))
                     values=ranks[codes%bit,ids]
-                    b=np.searchsorted([.2,.4,.6,.8],values,side='right')
+                    b=np.searchsorted(boundaries,values,side='right')
                     for a in range(2):
                         for m in range(2):
                             selected=maps[m,np.arange(20)[:,None,None],j,b[a,m],ids]
@@ -101,6 +113,6 @@ def audit():
     expected=dict(positive_lower_bounds=checks,F_periods_supported=sum(checks['F-CF']),
                   representation_supported=all(checks['F-H']+checks['interaction']))
     assert json.loads((TABLES/'verdict.json').read_text())==expected
-    print('donor draws, 5 bins, all 16 replay sets, 24 paired intervals, 160 seed rows, 8 support rows and verdict independently verified')
+    print(f'donor draws, {n_bins} bins, all 16 replay sets, 24 paired intervals, 160 seed rows, 8 support rows and verdict independently verified')
 if __name__=='__main__':
     audit()

@@ -1,0 +1,22 @@
+{
+  "positive_lower_bounds": {
+    "F-CF": [
+      false,
+      true
+    ],
+    "H-CH": [
+      false,
+      true
+    ],
+    "F-H": [
+      false,
+      false
+    ],
+    "interaction": [
+      false,
+      false
+    ]
+  },
+  "F_periods_supported": 1,
+  "representation_supported": false
+}
