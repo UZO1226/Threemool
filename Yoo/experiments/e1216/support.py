@@ -75,7 +75,7 @@ def main():
     g = pd.DataFrame(gates,columns='seed eps comparator normal above passed'.split())
     g.to_csv(TABLES/'seeds.csv',index=False)
     print(g.groupby(['comparator','eps'])[['normal','above','passed']].sum())
-    print(c[(c.eps==450)&(c.comparator=='frozen')].groupby('state').mean().T)
+    print(c[(c.eps==450)&(c.comparator=='frozen')].groupby('state').mean(numeric_only=True).T)
 
 
 if __name__=='__main__':
