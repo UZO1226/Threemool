@@ -82,7 +82,7 @@ def run(root,seed,pilot):
                 if name=="opposite":
                     for v in result:
                         cols=["saving","nh","do","mean_nh"]
-                        np.testing.assert_allclose([v[k] for k in cols],ref.loc[stage,world,v["end"],cols].to_numpy(float),rtol=0,atol=1e-8)
+                        np.testing.assert_allclose([v[k] for k in cols],ref.loc[(stage,world,v["end"]),cols].to_numpy(float),rtol=0,atol=1e-8)
                 metrics.extend(result)
             for end in (95,120):
                 flow=budget.physical(np.stack(traces)[:,:,:end])
