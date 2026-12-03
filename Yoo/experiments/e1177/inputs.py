@@ -9,6 +9,8 @@ import numpy as np
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent/"e1149"))
 from branch import TIMES, base
+sys.path.insert(0,str(HERE.parent/"e238"))
+from input_trial import limited
 
 ROOT=base.ROOT
 OUT=Path(os.environ.get("E1177_OUT",ROOT/"e1177"))
@@ -24,7 +26,7 @@ def decompose(start,end,exo,controller,floor):
         for j,cols in enumerate(GROUPS):
             if mask & (1<<j):
                 state[...,cols]=end[...,cols]
-        flow=base.REF.T.p.cp.it.limited(controller,state.reshape(-1,5),exo.reshape(-1,9),1.,floor)
+        flow=limited(controller,state.reshape(-1,5),exo.reshape(-1,9),1.,floor)
         output.append(flow.reshape(shape))
     output=np.stack(output)
     contributions=np.zeros((3,*shape))
