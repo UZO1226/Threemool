@@ -59,7 +59,7 @@ def run():
                 stats=paired.summary(lines[ref,b][:,1]-lines['F',b][:,1])
                 contrasts.append([group,b,ref,*stats])
                 if group=='original':
-                    np.testing.assert_allclose(stats,archive.loc[ref,b].to_numpy(float),atol=1e-10)
+                    np.testing.assert_allclose(stats,archive.loc[(ref,b),['point','lo','hi','valid']].to_numpy(float),atol=1e-10)
                 if ref=='H':
                     cells.append(stats)
         results[group] = {
