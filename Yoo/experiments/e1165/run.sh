@@ -8,3 +8,4 @@ py=/home/jio/fcsrl_src/.venv-skl191/bin/python
 "$py" adaptive.py 113101
 seq 113102 113108 | xargs -P4 -n1 "$py" adaptive.py
 "$py" report_air.py
+"$py" verify.py
