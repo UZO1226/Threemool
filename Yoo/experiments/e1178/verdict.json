@@ -1,0 +1,15 @@
+{
+  "B_vs_B": false,
+  "R_vs_B": false,
+  "F_vs_B": true,
+  "H_vs_B": true,
+  "N_vs_B": false,
+  "L_vs_B": true,
+  "B_vs_R": false,
+  "R_vs_R": false,
+  "F_vs_R": false,
+  "H_vs_R": false,
+  "N_vs_R": false,
+  "L_vs_R": false,
+  "F_classification": "neutral_only"
+}
