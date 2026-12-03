@@ -1,0 +1,11 @@
+mode,seed,check,fit,both
+all,10,True,False,False
+all,11,False,False,False
+all,12,True,False,False
+all,13,False,False,False
+all,14,True,False,False
+experts,10,True,False,False
+experts,11,False,False,False
+experts,12,True,False,False
+experts,13,False,False,False
+experts,14,True,False,False
