@@ -856,3 +856,9 @@ claim,original,selector,field,value
 27,e1151/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""N-L"", ""metric"": ""nh"", ""period"": ""equal_periods""}",point,0.009561570555678828
 27,e1151/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""N-L"", ""metric"": ""nh"", ""period"": ""equal_periods""}",lo,-0.00012456766943664334
 27,e1151/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""N-L"", ""metric"": ""nh"", ""period"": ""equal_periods""}",hi,0.02280210876346609
+28,e1152/capacity.csv,"{""arm"": ""L-N"", ""block"": ""all""}",point,0.3850118478013964
+28,e1152/capacity.csv,"{""arm"": ""L-N"", ""block"": ""all""}",lo,0.08415490098593653
+28,e1152/capacity.csv,"{""arm"": ""L-N"", ""block"": ""all""}",hi,0.5790673003059064
+28,e1152/review_scope.csv,"{""check"": ""P-N""}",point,0.18546264593491424
+28,e1152/review_scope.csv,"{""check"": ""P-N""}",lo,-0.21486789199694975
+28,e1152/review_scope.csv,"{""check"": ""P-N""}",hi,0.49215705519535974
