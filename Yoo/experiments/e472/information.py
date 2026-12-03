@@ -63,9 +63,11 @@ def feasible(group_cost, water_only):
     included = slice(1, None) if water_only else slice(None)
     zero = group_cost[:, 0, :, included].sum(0)
     upper = (LIMIT[included] - zero).ravel()
-    delta = (group_cost[:, 1:] - group_cost[:, :1])[:, :, :, included].reshape(n * (k - 1), -1)
     if (upper >= -1e-10).all():
         return np.zeros(n, int)
+    if k == 1:
+        return None
+    delta = (group_cost[:, 1:] - group_cost[:, :1])[:, :, :, included].reshape(n * (k - 1), -1)
     one = np.repeat(np.eye(n), k - 1, axis=1)
     result = milp(np.zeros(len(delta)), bounds=Bounds(0, 1), integrality=np.ones(len(delta)),
                   constraints=[LinearConstraint(one, -np.inf, 1), LinearConstraint(delta.T, -np.inf, upper)],
