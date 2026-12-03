@@ -1,0 +1,16 @@
+seeds,feasible,minimal_conflict
+10,True,False
+11,True,False
+12,True,False
+14,True,False
+10|11,True,False
+10|12,True,False
+10|14,False,True
+11|12,False,True
+11|14,True,False
+12|14,False,True
+10|11|12,False,False
+10|11|14,False,False
+10|12|14,False,False
+11|12|14,False,False
+10|11|12|14,False,False

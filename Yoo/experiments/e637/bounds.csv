@@ -1,0 +1,11 @@
+stage,mode,seeds,feasible
+fit,low,10|11|12|14,False
+fit,high,10|11|12|14,False
+fit,day,10|11|12|14,False
+fit,member,10|11|12|14,False
+fit,free,10|11|12|14,True
+check,low,10|11|12|14,False
+check,high,10|11|12|14,True
+check,day,10|11|12|14,True
+check,member,10|11|12|14,True
+check,free,10|11|12|14,True
