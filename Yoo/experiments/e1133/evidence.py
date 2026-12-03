@@ -116,9 +116,13 @@ for family in ("fourier","linear"):
     cells.append((9,"e1130/fit_{0..7}.npz","raw: "+family+" NH4, current and lagged air",
                   "count coefficient == 0 / total",f"{np.count_nonzero(np.asarray(coeff)==0)}/{len(coeff)}"))
 
-assert {int(c[1][1:5]) for c in cells} == set(range(1107, 1134))
+for arm in ("daily","local"):
+    for b in (1.0,1.5):
+        row(16,1134,"contrasts.csv",dict(reference="N",arm=arm,budget=b),"point,lo,hi,valid")
+
+assert {int(c[1][1:5]) for c in cells} == set(range(1107, 1135))
 with (OUTPUT / "evidence.csv").open("w") as dest:
     writer = csv.writer(dest, lineterminator="\n")
     writer.writerow(["claim", "original", "selector", "field", "value"])
     writer.writerows(cells)
-print(f"{len(cells)} source cells across 27 experiments")
+print(f"{len(cells)} source cells across 28 experiments")
