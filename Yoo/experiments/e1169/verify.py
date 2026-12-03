@@ -1,8 +1,10 @@
 """Check target dates and threshold counts independently from the summarizer."""
 import numpy as np
 import pandas as pd
-from carry import FITS, OUT
-from report import TABLES
+from carry import FITS, OUT, HERE
+import os
+from pathlib import Path
+TABLES = Path(os.environ.get("E1169_TABLES", HERE))
 
 def independent(path):
     nh = path[...,0]
