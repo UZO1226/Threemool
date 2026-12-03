@@ -50,7 +50,7 @@ def report(root):
                     def points(x):
                         a,n,o=np.moveaxis(x[:,:end],-1,0)
                         return np.stack((a*.25,15.*(n>4),15.*(o>2),n/end),axis=-1)
-                    z=points(short_on)-points(short_off)-points(long_on)+points(long_off)
+                    z=(points(short_on)-points(short_off))-(points(long_on)-points(long_off))
                     assert (z[same]==0).all()
                     np.testing.assert_allclose(interaction,z.sum(1).mean(0),rtol=0,atol=1e-8)
                     changed[-1][label+"_interaction_m3"]=interaction[0]

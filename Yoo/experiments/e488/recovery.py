@@ -91,7 +91,8 @@ def measures(x,end):
     return np.array([a.sum(1).mean()*.25,15*(nh>4).sum(1).mean(),15*(do>2).sum(1).mean(),nh.mean()])
 
 
-def run(root,seed,pilot,*,parent_method="three_hours",project=PROJECT,methods=tuple(CAP)):
+def run(root,seed,pilot,*,parent_method="three_hours",project=PROJECT,methods=tuple(CAP),
+        simulate_fn=simulate,check_fn=check):
     study=pi.HistoricalStudy(seed,root/project)
     folder=f"s{seed}"
     records,activity=[],[]
@@ -110,8 +111,8 @@ def run(root,seed,pilot,*,parent_method="three_hours",project=PROJECT,methods=tu
                 mask,parent=source["mask"],source["trace"]
                 neutral=np.stack([off[k] for k in ("air","nh4","max_do")],axis=-1)
             for method in methods:
-                trace,audit,selected=simulate(study,stage,world,code,mask,method)
-                stats=check(trace,audit,selected,parent,code,method)
+                trace,audit,selected=simulate_fn(study,stage,world,code,mask,method)
+                stats=check_fn(trace,audit,selected,parent,code,method)
                 ctx=dict(seed=seed,stage=stage,world=world,method=method)
                 activity.append(dict(**ctx,**stats))
                 if method=="original":
