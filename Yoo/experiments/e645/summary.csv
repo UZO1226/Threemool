@@ -1,0 +1,11 @@
+inputs,number,any_by_seed,one_shared,attainable_cells,best_rule,first_pair,second_pair,early,late
+nh_do/nh_do,1296,1,1,15,1142,nh_do,nh_do,2122,0110
+nh_do/nh_volume,1296,0,0,14,1781,nh_do,nh_volume,1010,0101
+nh_do/do_volume,1296,0,0,16,3077,nh_do,do_volume,1010,0101
+nh_volume/nh_do,1296,1,1,15,4430,nh_volume,nh_do,1020,1110
+nh_volume/nh_volume,1296,1,1,16,5759,nh_volume,nh_volume,1022,1111
+nh_volume/do_volume,1296,1,1,16,7055,nh_volume,do_volume,1022,1111
+do_volume/nh_do,1296,0,0,16,8414,do_volume,nh_do,1110,1110
+do_volume/nh_volume,1296,0,0,16,9653,do_volume,nh_volume,1100,0101
+do_volume/do_volume,1296,0,0,17,10949,do_volume,do_volume,1100,0101
+all,11664,1,1,17,4430,nh_volume,nh_do,1020,1110
