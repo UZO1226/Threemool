@@ -850,3 +850,9 @@ claim,original,selector,field,value
 26,e1150/ranks.csv,"{""condition"": ""F-N"", ""period"": ""equal_periods""}",point,0.02902700129581315
 26,e1150/ranks.csv,"{""condition"": ""F-N"", ""period"": ""equal_periods""}",lo,-0.010597362192070733
 26,e1150/ranks.csv,"{""condition"": ""F-N"", ""period"": ""equal_periods""}",hi,0.08352124924205807
+27,e1151/contrasts.csv,"{""budget"": 1.0, ""contrast"": ""N-L"", ""metric"": ""nh"", ""period"": ""equal_periods""}",point,0.001842172124322465
+27,e1151/contrasts.csv,"{""budget"": 1.0, ""contrast"": ""N-L"", ""metric"": ""nh"", ""period"": ""equal_periods""}",lo,-0.0033964443445110813
+27,e1151/contrasts.csv,"{""budget"": 1.0, ""contrast"": ""N-L"", ""metric"": ""nh"", ""period"": ""equal_periods""}",hi,0.00703625101754838
+27,e1151/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""N-L"", ""metric"": ""nh"", ""period"": ""equal_periods""}",point,0.009561570555678828
+27,e1151/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""N-L"", ""metric"": ""nh"", ""period"": ""equal_periods""}",lo,-0.00012456766943664334
+27,e1151/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""N-L"", ""metric"": ""nh"", ""period"": ""equal_periods""}",hi,0.02280210876346609
