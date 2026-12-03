@@ -1,0 +1,11 @@
+stage,chemical,dates_and_seeds,changed,largest_difference
+check,S_NH,51,0,0.0
+check,S_ND,51,0,0.0
+check,X_ND,51,0,0.0
+check,S_S,51,0,0.0
+check,X_S,51,0,0.0
+fit,S_NH,51,5,0.21611901397190536
+fit,S_ND,51,5,0.04654871070164024
+fit,X_ND,51,5,0.0698230660524608
+fit,S_S,51,5,1.15714683811251
+fit,X_S,51,5,0.4644590119991179
