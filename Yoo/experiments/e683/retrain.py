@@ -14,6 +14,7 @@ sys.path.insert(0,str(HERE.parent/"e682"))
 from contexts import BOTH, CONTEXTS, prior, native, read
 from e672.prices import learn, metrics
 from e683.controller import Controller, fit_controller
+from e683.endpoints import verify as verify_endpoints
 
 KEY = prior.KEY
 MODES = ("low_full","first_full","requested")
@@ -137,6 +138,7 @@ def run(root,native_only,pilot):
     destination = root/"e683_retrained_controllers"
     destination.mkdir(exist_ok=True)
     if native_only:
+        verify_endpoints(root,original,table).to_csv(HERE/"native_six_conditions.csv",index=False)
         check_and_save(programs,original,x,destination/"native_controllers.npz")
         return
     donors = read(root)
@@ -170,6 +172,7 @@ def run(root,native_only,pilot):
     assert not log.duplicated(["mode","row"]).any() and len(log)==4*len(calendar)
     table,seeds = score(bank,log)
     print(seeds.groupby(["mode","control"])[["fit","check","both"]].sum().to_string())
+    verify_endpoints(root,log,table).to_csv(HERE/"six_conditions.csv",index=False)
     check_and_save(programs,log,x,destination/"controllers.npz")
     for name,frame in (("decisions",log),("training",pd.DataFrame(records)),("metrics",table),("by_seed",seeds)):
         frame.to_csv(HERE/f"{name}.csv",index=False)
