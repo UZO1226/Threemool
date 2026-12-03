@@ -44,12 +44,12 @@ def memory(root):
                 return None
             worlds.append([(day,ix[dates[ix]==day]) for day in days])
         return scale,worlds
-    def predict(cutoff,parent,query):
+    def predict(cutoff,parent,query,*,neighborhood_stat=None):
         h = history(cutoff,parent)
         if h is None:
-            return None,[]
+            return (None,[]) if neighborhood_stat is None else (None,[],[])
         scale,worlds=h
-        estimates,neighbors=[],[]
+        estimates,neighbors,statistics=[],[],[]
         for units in worlds:
             ranked=[]
             for day,ix in units:
@@ -58,6 +58,8 @@ def memory(root):
                 ranked.append((dist.min(),day,ix[dist==dist.min()]))
             ranked.sort(key=lambda u:(u[0],u[1]))
             nearest=ranked[:int(np.ceil(np.sqrt(len(ranked))))]
+            if neighborhood_stat is not None:
+                statistics.append(np.mean([neighborhood_stat(cost[ix]) for _,_,ix in nearest],axis=0))
             delta=np.mean([cost[ix].mean(axis=0) for _,_,ix in nearest],axis=0)
             volume=np.mean([base[ix].mean(axis=0) for _,_,ix in nearest],axis=0)
             delta[...,0]*=100/volume
@@ -65,7 +67,8 @@ def memory(root):
             neighbors.append("|".join(str(day) for _,day,_ in nearest))
         norm=(np.concatenate(estimates,axis=1)-part.LIMIT)/part.late.tree.SCALE
         violation,air=part.late.tree.direct.scores(norm)
-        return list(zip(violation,air)),neighbors
+        result=list(zip(violation,air)),neighbors
+        return result if neighborhood_stat is None else (*result,statistics)
     return predict
 
 
