@@ -45,8 +45,10 @@ def run(root,seed):
     study=rp.first.pi.HistoricalStudy(seed,root/rp.first.PROJECT)
     metrics,bounds,actions,matched=[],[],[],[]
     ref=pd.read_csv(HERE.parent/"e544"/"bounds.csv").query("seed==@seed and shared and mode=='added'").set_index("stage")
-    ref_metrics=[pd.read_csv(HERE.parent/folder/"metrics.csv").query("seed==@seed and method==@m").set_index(["stage","world","end"])
-                 for folder,m in (("e545","replan"),("e547","same"),("e547","cross"))]
+    ref_metrics=[]
+    for folder,m in (("e545","replan"),("e547","same"),("e547","cross")):
+        prev=pd.read_csv(HERE.parent/folder/"metrics.csv").query("seed==@seed and method==@m")
+        ref_metrics.append(prev.set_index(["stage","world","end"]))
     for stage in ("fit","check"):
         controls={k:[] for k in ("nominal","median")}
         menus={k:[] for k in ("whole","first","all")}
@@ -65,7 +67,7 @@ def run(root,seed):
                 for rec in rp.metrics(data,data.delta[route[i],rows],{}):
                     old=ref_metrics[i].loc[stage,world,rec["end"]]
                     np.testing.assert_allclose([rec[k] for k in ("saving","nh","do","mean_nh")],
-                                               old[["saving","nh","do","mean_nh"]],atol=1e-8,rtol=0)
+                                               old[["saving","nh","do","mean_nh"]].to_numpy(float),atol=1e-8,rtol=0)
             choices=select(first,logged)
             actual=select(first,flow)
             for method,pick in choices.items():
@@ -89,12 +91,21 @@ def run(root,seed):
         for k in ("whole","first","all"):
             v,route=rp.first.space.selection.evaluate(cases,menus[k],range(len(menus[k][0])),True)
             bounds.append(dict(seed=seed,stage=stage,mode=k,water=route is not None,saving=v if route is not None else np.nan,half=v>=.5-1e-8))
+            if k!="all":
+                separate=[rp.first.space.independent(c,arm,range(len(arm))) for c,arm in zip(cases,menus[k])]
+                ceiling=min(value for value,_ in separate)
+                assert v<=ceiling+2e-7
+                if np.isfinite(ceiling):
+                    routes=np.stack([r for _,r in separate],axis=1)
+                    np.testing.assert_allclose(rp.first.bound.audit([(c,) for c in cases],routes,False),ceiling,atol=2e-7,rtol=0)
+                bounds.append(dict(seed=seed,stage=stage,mode=k+"_independent",water=np.isfinite(ceiling),
+                                   saving=ceiling if np.isfinite(ceiling) else np.nan,half=ceiling>=.5-1e-8))
             # The full learned controller may use distinct relative late flags for each world.
             if k=="all":
                 assert (route is not None)==ref.loc[stage,"water"]
                 if route is not None:
                     np.testing.assert_allclose(v,ref.loc[stage,"saving"],atol=2e-7,rtol=0)
-                assert bounds[-2]["half"]<=bounds[-1]["half"]
+                assert bounds[-3]["half"]<=bounds[-1]["half"]
         print(seed,stage,"constituent trajectories, physical votes and common bounds verified",flush=True)
     dst=root/PROJECT/f"s{seed}"
     dst.mkdir(parents=True,exist_ok=True)
