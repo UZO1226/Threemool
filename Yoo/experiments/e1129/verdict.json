@@ -1,0 +1,22 @@
+{
+  "N25_1": {
+    "verdict": "inconclusive",
+    "meets_limits": false,
+    "relative_gain": 0.7253828387210202
+  },
+  "N25_2": {
+    "verdict": "inconclusive",
+    "meets_limits": false,
+    "relative_gain": 0.10953899658222285
+  },
+  "L20_1": {
+    "verdict": "incomplete",
+    "meets_limits": false,
+    "relative_gain": 0.6582381816203973
+  },
+  "L20_2": {
+    "verdict": "inconclusive",
+    "meets_limits": false,
+    "relative_gain": -0.0803888912968972
+  }
+}
