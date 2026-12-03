@@ -1,0 +1,5 @@
+world,group,nh_short,do_short,do_equal,do_long,nh_short_do_nonincrease,both_short,primary_nh_long
+v11,even,28,10,15,8,23,9,25
+v11,odd,33,6,21,6,27,6,28
+past148,even,22,13,12,8,15,6,20
+past148,odd,25,11,16,6,21,8,17
