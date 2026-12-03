@@ -51,12 +51,12 @@ def learning_data(hist, date, blocked, ctx):
     return days, x, ((cost-LIMIT)/SCALE)*weights[:, None, None, None]
 
 
-def learn(samples):
+def learn(samples, order=past.ORDER):
     if any(s is None for s in samples):
         return {name: Rule(-1, 0., 0, 0) for name in METHODS}
     total = [s[2].sum(0) for s in samples]
     best, (a,) = direct.best_index(np.concatenate(total, axis=1))
-    constant = Rule(-1, 0., int(past.ORDER[a]), int(past.ORDER[a]))
+    constant = Rule(-1, 0., int(order[a]), int(order[a]))
     rules = {m: (best, constant) for m in METHODS}
     for col in range(len(FEATURES)):
         values = np.concatenate([s[1][:, col] for s in samples])
@@ -73,11 +73,11 @@ def learn(samples):
                 left = cost[m].sum(0)
                 both.append(left[:, None] + (full-left)[None, :])
             score, (i, j) = direct.best_index(np.concatenate(both, axis=-2))
-            rule = Rule(col, float(split), int(past.ORDER[i]), int(past.ORDER[j]))
+            rule = Rule(col, float(split), int(order[i]), int(order[j]))
             for method in (("guard" if col == 5 else "water_air"), "joint"):
                 if score < rules[method][0]:
                     rules[method] = score, rule
-    inverse = np.argsort(past.ORDER)
+    inverse = np.argsort(order)
     for score, rule in rules.values():
         sides = [cost[np.arange(len(x)), inverse[rule.predict(x)]].sum(0) for _, x, cost in samples]
         observed = direct.scores(np.concatenate(sides, axis=0))
