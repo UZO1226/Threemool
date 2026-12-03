@@ -1,0 +1,16 @@
+{
+  "1.0": {
+    "complete": true,
+    "mean_NH": false,
+    "minutes_NH": true,
+    "DO_nonworse": false
+  },
+  "1.5": {
+    "complete": true,
+    "mean_NH": false,
+    "minutes_NH": false,
+    "DO_nonworse": true
+  },
+  "NH_gate": false,
+  "joint_gate": false
+}
