@@ -95,7 +95,8 @@ def run(root,seed):
         for a,b in zip(cases[0][:3],cases[1][:3]):
             np.testing.assert_array_equal(a,b)
         previous = {}
-        for mode,ids in (("base",range(3*width)),("added",range(4*width))):
+        for mode,ids in (("base",range(3*width)),("added",range(4*width)),
+                         ("sensor_suffix",range(0,4*width,width))):
             value,common = first.space.selection.evaluate(cases,arms,ids,True)
             singles = [first.space.independent(c,a,ids) for c,a in zip(cases,arms)]
             separate = min(v for v,_ in singles)
@@ -120,8 +121,11 @@ def run(root,seed):
                     if ref.water:
                         np.testing.assert_allclose(v,ref.saving,rtol=0,atol=2e-7)
                     previous[shared] = v
-                else:
+                elif mode == "added":
                     assert previous[shared] <= v+2e-7
+                    previous[shared] = v
+                else:
+                    assert v <= previous[shared]+2e-7
     for name,records in (("bounds",bounds),("live",live),("individual",individual),("witness",witness)):
         pd.DataFrame(records).to_csv(dst/f"{name}.csv",index=False)
     print(seed,"first delivered flow, reached sensor states, bounds and witnesses verified",flush=True)
