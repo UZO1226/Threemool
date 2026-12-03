@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 import os
 import sys
 import numpy as np
@@ -20,7 +21,7 @@ def collect(fits, modes, days):
 
 
 def report():
-    out = type(HERE)(os.getenv('E1149_TABLES',HERE))
+    out = Path(os.getenv('E1149_TABLES',HERE))
     out.mkdir(exist_ok=True,parents=True)
     with np.load(base.ROOT/'e1147/predictions.npz') as z:
         days = z['day']
