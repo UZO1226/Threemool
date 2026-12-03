@@ -1,0 +1,12 @@
+{
+  "linear": {
+    "h3": false,
+    "h6": false,
+    "passed": false
+  },
+  "fourier": {
+    "h3": true,
+    "h6": false,
+    "passed": false
+  }
+}
