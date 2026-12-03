@@ -1,0 +1,12 @@
+{
+  "operating": {
+    "recorded": false,
+    "clock": false
+  },
+  "passes_both": false,
+  "matched_advantage": {
+    "recorded": true,
+    "clock": true
+  },
+  "matched_both": true
+}
