@@ -91,16 +91,16 @@ def measures(x,end):
     return np.array([a.sum(1).mean()*.25,15*(nh>4).sum(1).mean(),15*(do>2).sum(1).mean(),nh.mean()])
 
 
-def run(root,seed,pilot):
-    study=pi.HistoricalStudy(seed,root/PROJECT)
+def run(root,seed,pilot,*,parent_method="three_hours",project=PROJECT,methods=tuple(CAP)):
+    study=pi.HistoricalStudy(seed,root/project)
     folder=f"s{seed}"
     records,activity=[],[]
-    old=pd.read_csv(HERE.parent/"e484"/"metrics.csv").query("seed==@seed and method=='three_hours'").set_index(
+    old=pd.read_csv(HERE.parent/"e484"/"metrics.csv").query("seed==@seed and method==@parent_method").set_index(
         ["stage","world","endpoint"])
     for stage in ("fit","check"):
         for world in pi.WORLDS:
             prefix=f"{stage}_{world}"
-            with np.load(root/SOURCE/folder/f"{prefix}_three_hours.npz") as source,np.load(
+            with np.load(root/SOURCE/folder/f"{prefix}_{parent_method}.npz") as source,np.load(
                     root/"e416_four_flow_choices"/folder/f"{prefix}.npz") as tree,np.load(
                     root/"e325_overnight"/folder/stage/world/"neutral.npz") as off:
                 day,member,code=(tree[k] for k in ("day","member","code"))
@@ -109,7 +109,7 @@ def run(root,seed,pilot):
                     np.testing.assert_array_equal(source[k],x)
                 mask,parent=source["mask"],source["trace"]
                 neutral=np.stack([off[k] for k in ("air","nh4","max_do")],axis=-1)
-            for method in CAP:
+            for method in methods:
                 trace,audit,selected=simulate(study,stage,world,code,mask,method)
                 stats=check(trace,audit,selected,parent,code,method)
                 ctx=dict(seed=seed,stage=stage,world=world,method=method)
