@@ -1,0 +1,7 @@
+mode,scope,common,state,early,late,seeds,separate
+flow,fit,1,0,02220,0100,10,1
+flow,check,3,0,01120,1110,10|11|12,4
+flow,both,0,0,00000,0000,,0
+load,fit,1,0,02220,0100,10,1
+load,check,3,0,01120,1110,10|11|12,4
+load,both,0,0,00000,0000,,0
