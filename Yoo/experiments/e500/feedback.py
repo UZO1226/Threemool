@@ -44,9 +44,15 @@ class Bank:
 
 
 class Study:
+    project = PROJECT
+    methods = METHODS
+
+    def feature_method(self, method):
+        return method
+
     def __init__(self,root,seed):
         self.root=root
-        self.study=pi.HistoricalStudy(seed,root/PROJECT)
+        self.study=pi.HistoricalStudy(seed,root/self.project)
         self.inlet=prior.Inlet(root)
         self.dyn=prior.model.quality.observer(root)
         self.banks={}
@@ -90,6 +96,23 @@ class Study:
             delta=(planner.contrast.physical(chosen)-neutral).swapaxes(0,1)
             self.banks[world,bit]=Bank(dates,x,delta,neutral[...,0])
 
+    def neighbors(self, bank, method, date, stage, x):
+        days=bank.days
+        blocked=np.array(self.study.dates[stage],dtype="datetime64[D]")
+        banned=np.unique(np.r_[blocked-1,blocked,blocked+1])
+        keep=np.flatnonzero((days+1<date)&~np.isin(days,banned))
+        if not len(keep):
+            return keep, None
+        hist=bank.x[method][keep]
+        scale=hist.std(0)
+        scale[scale<1e-8]=1.
+        dist=np.square((hist-x)/scale).sum(1)
+        order=keep[np.argsort(dist,kind="stable")]
+        _,first=np.unique(days[order],return_index=True)
+        near=order[np.sort(first)[:5]]
+        assert len(near)==len(np.unique(days[near])) and (days[near]+1<date).all()
+        return near, (bank.x[method][near]-x)/scale
+
     def choose(self,method,date,stage,original,x):
         bit=original%2
         masks=IDS[IDS%2==bit]
@@ -97,20 +120,9 @@ class Study:
         counts=[]
         for world in pi.WORLDS:
             bank=self.banks[world,bit]
-            days=bank.days
-            blocked=np.array(self.study.dates[stage],dtype="datetime64[D]")
-            banned=np.unique(np.r_[blocked-1,blocked,blocked+1])
-            keep=np.flatnonzero((days+1<date)&~np.isin(days,banned))
-            if not len(keep):
+            near, _ = self.neighbors(bank, method, date, stage, x)
+            if not len(near):
                 return original,0
-            hist=bank.x[method][keep]
-            scale=hist.std(0)
-            scale[scale<1e-8]=1.
-            dist=np.square((hist-x)/scale).sum(1)
-            order=keep[np.argsort(dist,kind="stable")]
-            _,first=np.unique(days[order],return_index=True)
-            near=order[np.sort(first)[:5]]
-            assert len(near)==len(np.unique(days[near])) and (days[near]+1<date).all()
             cost=bank.delta[near].mean(0)
             cost[...,0]*=100/bank.volume[near].mean(0)
             scores.append((cost-prior.effect.stable.LIMIT)/prior.effect.stable.UNIT)
@@ -150,7 +162,7 @@ class Study:
                 np.testing.assert_array_equal(after,case.paths[plan[rows],rows,t-1,1:].astype(np.float32))
                 np.testing.assert_array_equal(common[rows,-1],log[-1][rows,0])
                 if method!="unchanged":
-                    values=columns(common[rows],before[rows],predicted[rows],after,method)
+                    values=columns(common[rows],before[rows],predicted[rows],after,self.feature_method(method))
                     for i,r in enumerate(rows):
                         chosen,count=self.choose(method,dates[r],stage,int(plan[r]),values[i])
                         assert (chosen%2)==(plan[r]%2)
@@ -184,7 +196,7 @@ class Study:
                 time=np.arange(120)
                 release=np.where(case.code>0,15+6*((case.code-1)//3),120)
                 fixed=time<release[:,None]
-                for m in METHODS:
+                for m in self.methods:
                     picks,trace=self.live(case,stage,world,plan,m)
                     np.testing.assert_array_equal(trace[fixed],original[fixed])
                     if m=="unchanged":
