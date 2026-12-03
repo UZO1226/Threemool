@@ -157,6 +157,18 @@ def run(root,seed,pilot):
         pd.DataFrame(table).to_csv(dest/f"{name}.csv",index=False)
 
 
+def summarize_events(events):
+    physical = abs(events.physical_change)>1e-8
+    increase = (events[["air95","air120"]]>1e-8).any(axis=1)
+    outcomes = events.assign(physical=physical,actual_air_rise=increase,
+                             late_water_gain=increase&((events.nh120<0)|(events.do120<0)),
+                             outside_local_water=~events.water_pass,decisions=1)
+    group = outcomes.groupby(["seed","stage","world","method","slot"])
+    totals = group[["decisions","changed","physical","pred_air_rise","actual_air_rise",
+                    "late_water_gain","outside_local_water"]].sum()
+    return totals.join(group[["price_air","price_nh","price_do","price_mean"]].mean()).reset_index()
+
+
 if __name__=="__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root",type=Path)
@@ -168,6 +180,9 @@ if __name__=="__main__":
     else:
         for name in ("metrics","decisions","events","matched"):
             d = pd.concat([pd.read_csv(a.root/PROJECT/f"s{s}"/f"{name}.csv") for s in range(10,15)])
+            if name=="events":
+                summarize_events(d).to_csv(HERE/"event_summary.csv",index=False)
+                continue
             d.to_csv(HERE/f"{name}.csv",index=False)
             if name=="metrics":
                 d.groupby(["seed","method","stage"]).half.all().unstack().to_csv(HERE/"by_seed.csv")
