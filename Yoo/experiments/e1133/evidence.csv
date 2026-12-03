@@ -799,3 +799,18 @@ claim,original,selector,field,value
 22,e1146/review_stage.csv,"{""condition"": ""mean minus N"", ""stage"": 0}",point,0.005250457517516932
 22,e1146/review_stage.csv,"{""condition"": ""mean minus N"", ""stage"": 0}",lo,-0.08762878305306099
 22,e1146/review_stage.csv,"{""condition"": ""mean minus N"", ""stage"": 0}",hi,0.09554678427150315
+23,e1147/review_errors.csv,"{""inputs"": ""measured""}",reduction,32.86047419943081
+23,e1147/review_errors.csv,"{""inputs"": ""measured""}",lo,17.08751264739339
+23,e1147/review_errors.csv,"{""inputs"": ""measured""}",hi,44.89997739355841
+23,e1147/review_errors.csv,"{""inputs"": ""measured""}",fold3,-0.12940735137842996
+23,e1147/review_errors.csv,"{""inputs"": ""simulated""}",reduction,-0.8801263470483045
+23,e1147/review_errors.csv,"{""inputs"": ""simulated""}",lo,-21.58205842905848
+23,e1147/review_errors.csv,"{""inputs"": ""simulated""}",hi,12.498738031684342
+23,e1147/review_errors.csv,"{""inputs"": ""simulated""}",fold3,-32.98063900340744
+23,e1147/review_errors.csv,"{""inputs"": ""omit_state""}",reduction,7.916958778929661
+23,e1147/review_errors.csv,"{""inputs"": ""omit_state""}",lo,-18.14684975125288
+23,e1147/review_errors.csv,"{""inputs"": ""omit_state""}",hi,26.716566838813165
+23,e1147/review_errors.csv,"{""inputs"": ""omit_state""}",fold3,-56.31151978556892
+23,e1147/rank.csv,"{""condition"": ""forest minus last""}",point,-0.06878952122854562
+23,e1147/rank.csv,"{""condition"": ""forest minus last""}",lo,-0.20512335775726961
+23,e1147/rank.csv,"{""condition"": ""forest minus last""}",hi,0.05094559528720859
