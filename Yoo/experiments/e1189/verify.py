@@ -18,7 +18,7 @@ def verify():
     splits = json.loads((HERE.parent / "e30/data_manifest.json").read_text())["splits"]
     excluded = set(splits["val"] + splits["test"])
     excluded.update(d for i, d in enumerate(splits["train"]) if i // 7 in (3, 7, 11, 15, 19, 23))
-    tab = pd.read_csv(TABLES / "bounds.csv").set_index(["period", "fit", "metric"])
+    tab = pd.read_csv(TABLES / "bounds.csv").set_index(["period", "fit", "metric"]).sort_index()
     result = json.loads((TABLES / "verdict.json").read_text())
     checks = {}
     scales = np.array([1, .05, 1860/432, 720/432])
