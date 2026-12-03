@@ -31,7 +31,7 @@ def main():
                     # e1139 raw layout: neutral row 0, F20 row 1, H20 row 6
                     np.testing.assert_array_equal(z["arm"][[0,1,6]], ["B","F","H"])
                     np.testing.assert_array_equal(z["setting"][[0,1,6]], [0,20,20])
-                    data = z["trace"][[0,1,6]][:,mask.repeat(5),:,0]
+                    data = z["trace"][[0,1,6]][...,0][:,mask.repeat(5),:]
                 neutral = data[0]
                 volume = neutral.sum(1)/4
                 raw = []

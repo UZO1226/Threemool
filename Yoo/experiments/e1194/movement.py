@@ -48,7 +48,7 @@ def evaluate():
                     np.testing.assert_array_equal(z["day"][keep], days)
                     ids = [np.flatnonzero((z["arm"]==arm) & (z["setting"]==q)).item()
                            for arm,q in (("B",0),("F",20),("H",20))]
-                    flow = z["trace"][ids][:,keep.repeat(5),:,0].reshape(3,len(days),5,95)
+                    flow = z["trace"][ids][...,0][:,keep.repeat(5),:].reshape(3,len(days),5,95)
                 volumes, measures = daily_measures(flow, duty)
                 np.testing.assert_allclose(volumes.mean(2), ref[period + "_paths"][j,:,:,0], atol=1e-8)
                 fit_stats.append(measures)
