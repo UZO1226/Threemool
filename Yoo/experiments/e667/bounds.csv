@@ -1,0 +1,13 @@
+mode,period,seeds,common,split,early,second,last
+base,fit,10,1,-1,0222,4,0
+recent,fit,10,1,-1,0222,4,0
+clock,fit,10,1,-1,0222,4,0
+history,fit,10,1,-1,0222,4,0
+base,check,12|13|14,3,-1,0000,8,8
+recent,check,12|13|14,3,-1,0000,8,8
+clock,check,11|12|13|14,4,2,02200,13,8
+history,check,12|13|14,3,-1,0000,8,8
+base,both,,0,-1,0000,0,0
+recent,both,,0,-1,0000,0,0
+clock,both,,0,-1,0000,0,0
+history,both,,0,-1,0000,0,0
