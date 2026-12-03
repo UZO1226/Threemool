@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 from collect import HERE,PROJECT,verify
+from audit_pairs import count as audit_pairs
 
 
 def totals(x,end):
@@ -78,6 +79,7 @@ def summarize(root):
     assert (p.groupby(["seed","world","day"]).size()==12).all()
     a.to_csv(HERE/"authority.csv",index=False)
     p.to_csv(HERE/"paired_effects.csv",index=False)
+    audit_pairs(root,partial=False)
     (HERE/"trajectories.sha256").write_text("\n".join(hashes)+"\n")
     print(a.groupby(["seed","world"])[["two30","two45","third45","two60","two75"]].sum().to_string())
     print(len(p),int(p.reversed.sum()),"date comparisons, sign reversals",flush=True)

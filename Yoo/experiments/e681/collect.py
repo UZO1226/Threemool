@@ -115,10 +115,10 @@ def verify(paths,code,ref):
     np.testing.assert_array_equal(paths[:12,eq30],paths[12:,eq30])
 
 
-def run(root,seed,pilot):
+def run(root,seed,pilot,worlds=("raw","refit")):
     study = pi.HistoricalStudy(seed,root/PROJECT)
     pi.calendar_windows(study,("fit","check"))
-    for world in ("raw","refit"):
+    for world in worlds:
         folder = root/"e380_action_values"/f"s{seed}"/world
         available = {p.stem for p in folder.glob("*.npz")}
         dest = study.out/world
@@ -162,5 +162,6 @@ if __name__=="__main__":
     p.add_argument("root",type=Path)
     p.add_argument("--seed",type=int,required=True,choices=range(10,15))
     p.add_argument("--pilot",action="store_true")
+    p.add_argument("--world",choices=("raw","refit"))
     a=p.parse_args()
-    run(a.root,a.seed,a.pilot)
+    run(a.root,a.seed,a.pilot,(a.world,) if a.world else ("raw","refit"))
