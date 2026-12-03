@@ -1,0 +1,11 @@
+mode,seed,check,fit,joint
+matched,10,False,False,False
+matched,11,False,False,False
+matched,12,False,False,False
+matched,13,False,False,False
+matched,14,False,False,False
+policy,10,False,False,False
+policy,11,False,False,False
+policy,12,True,False,False
+policy,13,False,False,False
+policy,14,True,False,False
