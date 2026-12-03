@@ -134,9 +134,14 @@ for world in ("daily","clock"):
     for metric in ("air_pct","nh"):
         row(2,1137,"operating.csv",dict(world=world,rule="N25_minus_recorded",metric=metric))
 
-assert {int(c[1][1:5]) for c in cells} == set(range(1107, 1138))
+for world in ("clock", "late"):
+    for budget in (1.0, 1.5):
+        for contrast in ("U-new", "old-new"):
+            row(1, 1138, "contrasts.csv", dict(world=world, budget=budget, contrast=contrast), "point,lo,hi,valid")
+
+assert {int(c[1][1:5]) for c in cells} == set(range(1107, 1139))
 with (OUTPUT / "evidence.csv").open("w") as dest:
     writer = csv.writer(dest, lineterminator="\n")
     writer.writerow(["claim", "original", "selector", "field", "value"])
     writer.writerows(cells)
-print(f"{len(cells)} source cells across 31 experiments")
+print(f"{len(cells)} source cells across 32 experiments")
