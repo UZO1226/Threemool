@@ -6,9 +6,9 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import Bounds, LinearConstraint, milp
 
-import recovery_step as experiment
-
 HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE.parent))
+from e623 import recovery_step as experiment
 
 
 def costs(trace,end):
