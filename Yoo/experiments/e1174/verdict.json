@@ -1,0 +1,9 @@
+{
+  "nh_minutes/M_minus_R": "R_worse",
+  "nh_minutes/P_minus_R": "R_better",
+  "nh_minutes/C_minus_R": "R_better",
+  "do_minutes/M_minus_R": "unresolved",
+  "do_minutes/P_minus_R": "R_better",
+  "do_minutes/C_minus_R": "R_better",
+  "registered_both": false
+}
