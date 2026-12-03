@@ -14,7 +14,7 @@ pi = native.pi
 PROJECT = "e680_physical_action_branches"
 
 
-def simulate(study,world,dates,code,high30,allow_low,allow_high,arm,following=None,*,return_audit=False,choose_at=None,choose_first=None):
+def simulate(study,world,dates,code,high30,allow_low,allow_high,arm,following=None,*,return_audit=False,choose_at=None,choose_first=None,after_supply=None):
     assert (allow_low|allow_high).all()
     assert np.isin(arm,np.arange(12)).all()
     start = np.where(code>0,12+6*((code-1)//3),200)
@@ -28,7 +28,12 @@ def simulate(study,world,dates,code,high30,allow_low,allow_high,arm,following=No
     before_goal = np.zeros(len(code))
     ends = np.full((len(code),2),np.nan)
 
+    guarded_base = None
+
     def target(t,obs,history,base,goal):
+        nonlocal guarded_base
+        if after_supply is not None:
+            guarded_base = base
         if choose_first is not None:
             rows = np.flatnonzero(start+2==t)
             if len(rows):
@@ -84,8 +89,13 @@ def simulate(study,world,dates,code,high30,allow_low,allow_high,arm,following=No
         command[accepted] = guarded[accepted]
         return command
 
+    def final_command(t,env,obs,actor,command,guard):
+        selected = midpoint(t,env,obs,actor,command,guard)
+        base = pi.old.action_to_air(selected) if guarded_base is None else guarded_base
+        return after_supply(t,env,obs,actor,selected,guard,base)
+
     trace,audit = pi.simulate(study,world,dates,code,"both",initial_pulse=False,following=following,
-                          flow_target=target,recovery_switch=select,after_command=midpoint)
+                          flow_target=target,recovery_switch=select,after_command=midpoint if after_supply is None else final_command)
     assert np.isfinite(trace).all() and np.isfinite(ends[code>0]).all()
     if return_audit:
         return trace,ends,audit
