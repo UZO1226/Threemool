@@ -35,6 +35,31 @@ def attained(delta,volume,options,group_ids):
     return regret.mean(1),np.mean(bills,axis=1)
 
 
+def check_scores():
+    rng=np.random.default_rng(50)
+    costs=rng.normal(size=(6,5,2,4))
+    vol=rng.uniform(100.,500.,size=(5,2))
+    labels=np.array([0,2,4,6,8,10])
+    groups=[labels[:3],labels[3:]]
+    loss,bill=attained(costs,vol,labels,groups)
+    reference=[]
+    for day in range(5):
+        values=[]
+        for route in range(6):
+            rows=[]
+            for end in range(2):
+                air,nh,do,mean=costs[route,day,end]
+                rows.append(((100*air/vol[day,end]+.5)/.5,nh/15,do/15,(mean-.05)/.05))
+            value=max(0.,np.max(rows))
+            air=max(v[0] for v in rows)
+            values.append((round(value,10),round(air,10)))
+        reference.append([min(values[:3]),min(values[3:])])
+    reference=np.asarray(reference)
+    violations=reference[:,:,0]
+    np.testing.assert_allclose(loss,(violations-violations.min(1)[:,None]).mean(0),atol=1e-10)
+    np.testing.assert_allclose(bill,reference[:,:,1].mean(0),atol=1e-10)
+
+
 class Controller:
     def __init__(self,method,selectors):
         self.method=method
@@ -47,13 +72,16 @@ class Controller:
         if not base[1] or (slot==0 and (len(ids)!=36 or not new_first)) or (slot>0 and not new_late):
             return base
         width=(9,3,1)[slot]
+        latest=base[2]
         if slot==0:
-            proposals=[base[0]//9]+[s(histories,ctx,0,ids,preferred,x,date,blocked)[0]//9 for s in self.selectors]
+            split_results=[s(histories,ctx,0,ids,preferred,x,date,blocked) for s in self.selectors]
+            latest=max([latest,*[value[2] for value in split_results]])
+            proposals=[base[0]//9,*[value[0]//9 for value in split_results]]
         else:
             proposals=[base[0]//width,*list(ids[::width]//width)]
         groups=list(dict.fromkeys(proposals))
         if len(groups)==1:
-            return base
+            return base[0],base[1],latest
         grouped=[ids[ids//width==g] for g in groups]
         options=np.concatenate(grouped)
         losses,bills=[],[]
@@ -72,10 +100,7 @@ class Controller:
         result=rp.choose(histories,ctx,slot,chosen,default,x,date,blocked)
         assert result[0]//width==groups[j]
         # Split estimators can use additional eligible dates in deciding which first options exist.
-        if slot==0:
-            latest=max([base[2],*[s(histories,ctx,0,ids,preferred,x,date,blocked)[2] for s in self.selectors]])
-            return result[0],result[1],latest
-        return result
+        return result[0],result[1],max(latest,result[2])
 
 
 def run(root,seed,pilot):
@@ -128,6 +153,7 @@ if __name__=="__main__":
     p.add_argument("--seed",type=int,choices=range(10,15))
     p.add_argument("--pilot",action="store_true")
     a=p.parse_args()
+    check_scores()
     if a.seed is not None:
         run(a.root,a.seed,a.pilot)
     else:
