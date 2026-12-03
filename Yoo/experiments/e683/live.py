@@ -33,20 +33,22 @@ class LiveDecisions:
         return chosen
 
 
-def run(root,seed,stage,mode):
+def run(root,seed,stage,mode,*,directory=HERE,checkpoint=None,model_type=Controller,context_mode=None):
     original = mode=="native"
     path = root/PROJECT/("native_controllers.npz" if original else "controllers.npz")
+    if checkpoint is not None:
+        path = checkpoint
     if original:
         log = pd.read_csv(HERE.parent/"e672/decisions.csv").query("mode=='pool'")
     else:
-        log = pd.read_csv(HERE/"decisions.csv").query("mode==@mode")
+        log = pd.read_csv(directory/"decisions.csv").query("mode==@mode")
     log = log.set_index(KEY)
     logs = native.reached.logs()
     with np.load(path) as archive:
-        models = {k[:-7]:Controller.restore(archive,k[:-7]) for k in archive if k.endswith("_center")}
+        models = {k[:-7]:model_type.restore(archive,k[:-7]) for k in archive if k.endswith("_center")}
     records = []
     for s in seed:
-        study = pi.HistoricalStudy(s,root/PROJECT)
+        study = pi.HistoricalStudy(s,path.parent)
         pi.calendar_windows(study,("fit","check"))
         for part in stage:
             for world in ("raw","refit"):
@@ -60,7 +62,7 @@ def run(root,seed,stage,mode):
                 joint = np.where(code>0,3*first.astype(int)+permitted,2)
                 labels = ["native"]*len(rr)
                 if not original:
-                    ctx = {"requested":joint,"first_full":3*(joint//3)+2,"low_full":np.full(len(rr),2)}[mode]
+                    ctx = {"requested":joint,"first_full":3*(joint//3)+2,"low_full":np.full(len(rr),2)}[context_mode or mode]
                     np.testing.assert_array_equal(ctx,decisions.training_context)
                     labels = ctx.astype(str)
                 runner = LiveDecisions([models[f"{tag}_{cut}"] for tag,cut in zip(labels,decisions.cutoff)])
@@ -77,7 +79,7 @@ def run(root,seed,stage,mode):
                                     live_choices=3*active.sum(),physical_transitions=120*len(rr)))
                 print(s,part,world,mode,len(predicted),"active paths matched",flush=True)
     if set(seed)==set(range(10,15)) and set(stage)=={"fit","check"}:
-        pd.DataFrame(records).to_csv(HERE/f"live_{mode}.csv",index=False)
+        pd.DataFrame(records).to_csv(directory/f"live_{mode}.csv",index=False)
 
 
 if __name__=="__main__":
