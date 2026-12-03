@@ -27,10 +27,10 @@ def history(root,seed):
     return blocks
 
 
-def candidate_rules(frame,scope):
+def candidate_rules(frame,scope,width=9):
     two_dates = lambda mask: frame.loc[mask].groupby("world").day.nunique().reindex(["raw","refit"],fill_value=0).min()>=2
     left = np.ones(len(frame),bool)
-    yield (-1,0.),left,list(range(9)) if two_dates(left) else [0]
+    yield (-1,0.),left,list(range(width)) if two_dates(left) else [0]
     if scope=="constant":
         return
     for col,name in enumerate(part.FIELDS):
@@ -41,7 +41,7 @@ def candidate_rules(frame,scope):
         for cut in np.unique(cuts):
             side = values<=cut
             if two_dates(side) and two_dates(~side):
-                yield (col,float(cut)),side,list(range(9))
+                yield (col,float(cut)),side,list(range(width))
 
 
 def best_index(values):
@@ -71,7 +71,8 @@ def learn(donors,cutoff,scope):
             pieces.append(cost)
             frames.append(f)
     frame = pd.concat(frames,ignore_index=True)
-    costs = np.zeros((len(frame),9,len(pieces)*2,4))
+    width = pieces[0].shape[1]
+    costs = np.zeros((len(frame),width,len(pieces)*2,4))
     offset = 0
     for i,part_cost in enumerate(pieces):
         costs[offset:offset+len(part_cost),:,2*i:2*i+2] = part_cost
@@ -83,7 +84,7 @@ def learn(donors,cutoff,scope):
     for parent,g in frame.dropna(subset=["parent"]).groupby("parent"):
         block = costs[g.index]
         actions,vectors = [],[]
-        for (col,cut),side,ids in candidate_rules(g,scope):
+        for (col,cut),side,ids in candidate_rules(g,scope,width):
             left = block[side].sum(0)
             right = block[~side].sum(0)
             for a in ids:
