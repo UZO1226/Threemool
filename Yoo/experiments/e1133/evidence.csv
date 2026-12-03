@@ -1,0 +1,224 @@
+claim,original,selector,field,value
+1,e1132/concentration.csv,"{""budget"": 1.0}",point,0.0708504941389842
+1,e1132/concentration.csv,"{""budget"": 1.0}",lo,0.034168880643961196
+1,e1132/concentration.csv,"{""budget"": 1.0}",hi,0.1369462387934743
+1,e1132/concentration.csv,"{""budget"": 1.0}",valid,399
+1,e1125/contrasts.csv,"{""arm"": ""U"", ""budget"": 1.0, ""last"": true, ""period"": ""dev_raw""}",point,-0.0884985421869562
+1,e1125/contrasts.csv,"{""arm"": ""U"", ""budget"": 1.0, ""last"": true, ""period"": ""dev_raw""}",lo,-0.1448153294404902
+1,e1125/contrasts.csv,"{""arm"": ""U"", ""budget"": 1.0, ""last"": true, ""period"": ""dev_raw""}",hi,-0.0450395704195567
+1,e1132/matched.csv,"{""arm"": ""N"", ""budget"": 1.0, ""metric"": ""nh""}",point,0.028229978260205246
+1,e1132/matched.csv,"{""arm"": ""N"", ""budget"": 1.0, ""metric"": ""nh""}",lo,0.018642646990500035
+1,e1132/matched.csv,"{""arm"": ""N"", ""budget"": 1.0, ""metric"": ""nh""}",hi,0.03862491979780244
+1,e1132/matched.csv,"{""arm"": ""U"", ""budget"": 1.0, ""metric"": ""nh""}",point,0.09908047239918945
+1,e1132/matched.csv,"{""arm"": ""U"", ""budget"": 1.0, ""metric"": ""nh""}",lo,0.06510247109877854
+1,e1132/matched.csv,"{""arm"": ""U"", ""budget"": 1.0, ""metric"": ""nh""}",hi,0.16478854444940105
+1,e1132/concentration.csv,"{""budget"": 1.5}",point,0.09955414149869958
+1,e1132/concentration.csv,"{""budget"": 1.5}",lo,0.04676455735526171
+1,e1132/concentration.csv,"{""budget"": 1.5}",hi,0.16213433264871846
+1,e1132/concentration.csv,"{""budget"": 1.5}",valid,399
+1,e1125/contrasts.csv,"{""arm"": ""U"", ""budget"": 1.5, ""last"": true, ""period"": ""dev_raw""}",point,-0.10588744446650461
+1,e1125/contrasts.csv,"{""arm"": ""U"", ""budget"": 1.5, ""last"": true, ""period"": ""dev_raw""}",lo,-0.16297140622010467
+1,e1125/contrasts.csv,"{""arm"": ""U"", ""budget"": 1.5, ""last"": true, ""period"": ""dev_raw""}",hi,-0.06320274467956903
+1,e1132/matched.csv,"{""arm"": ""N"", ""budget"": 1.5, ""metric"": ""nh""}",point,0.05303248476773233
+1,e1132/matched.csv,"{""arm"": ""N"", ""budget"": 1.5, ""metric"": ""nh""}",lo,0.0325822367327676
+1,e1132/matched.csv,"{""arm"": ""N"", ""budget"": 1.5, ""metric"": ""nh""}",hi,0.08317340252453613
+1,e1132/matched.csv,"{""arm"": ""U"", ""budget"": 1.5, ""metric"": ""nh""}",point,0.1525866262664319
+1,e1132/matched.csv,"{""arm"": ""U"", ""budget"": 1.5, ""metric"": ""nh""}",lo,0.09578651189405268
+1,e1132/matched.csv,"{""arm"": ""U"", ""budget"": 1.5, ""metric"": ""nh""}",hi,0.23043042862782842
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""air_pct"", ""period"": ""train""}",point,0.8164464292830048
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""air_pct"", ""period"": ""train""}",lo,0.6141833191967888
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""air_pct"", ""period"": ""train""}",hi,1.082921817219443
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""nh"", ""period"": ""train""}",point,0.029342792753967117
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""nh"", ""period"": ""train""}",lo,0.015662359591185348
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""nh"", ""period"": ""train""}",hi,0.042707483669048925
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""nh_minutes"", ""period"": ""train""}",point,0.22222222222221433
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""nh_minutes"", ""period"": ""train""}",lo,-1.0129629629629646
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""nh_minutes"", ""period"": ""train""}",hi,1.3510582010581804
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""do_minutes"", ""period"": ""train""}",point,-0.2486772486772324
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""do_minutes"", ""period"": ""train""}",lo,-1.117460317460287
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""do_minutes"", ""period"": ""train""}",hi,0.594444444444455
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""air_pct"", ""period"": ""train""}",point,0.7504486050123006
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""air_pct"", ""period"": ""train""}",lo,0.5327716820254632
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""air_pct"", ""period"": ""train""}",hi,0.9619072244767172
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""nh"", ""period"": ""train""}",point,0.030076519625882092
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""nh"", ""period"": ""train""}",lo,0.01883452606661844
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""nh"", ""period"": ""train""}",hi,0.04199862620089212
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""nh_minutes"", ""period"": ""train""}",point,0.7916666666666714
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""nh_minutes"", ""period"": ""train""}",lo,-0.24143518518516557
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""nh_minutes"", ""period"": ""train""}",hi,1.9775462962963206
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""do_minutes"", ""period"": ""train""}",point,0.07407407407408328
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""do_minutes"", ""period"": ""train""}",lo,-0.7828703703703809
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""do_minutes"", ""period"": ""train""}",hi,0.7907407407407431
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""air_pct"", ""period"": ""held""}",point,1.5813880103813405
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""air_pct"", ""period"": ""held""}",lo,1.1070733616649306
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""air_pct"", ""period"": ""held""}",hi,2.088107563025149
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""nh"", ""period"": ""held""}",point,0.02208151761931998
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""nh"", ""period"": ""held""}",lo,0.004881885523098051
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""nh"", ""period"": ""held""}",hi,0.04033317995962866
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""nh_minutes"", ""period"": ""held""}",point,-0.7936507936507926
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""nh_minutes"", ""period"": ""held""}",lo,-2.3809523809523796
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""nh_minutes"", ""period"": ""held""}",hi,0.0
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""do_minutes"", ""period"": ""held""}",point,-0.0952380952380949
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""do_minutes"", ""period"": ""held""}",lo,-1.7150793650793625
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""do_minutes"", ""period"": ""held""}",hi,1.9865079365079408
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""air_pct"", ""period"": ""held""}",point,1.3418755723988005
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""air_pct"", ""period"": ""held""}",lo,0.902537870432179
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""air_pct"", ""period"": ""held""}",hi,1.8516190691233276
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""nh"", ""period"": ""held""}",point,0.028925065671898786
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""nh"", ""period"": ""held""}",lo,0.014840223342953452
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""nh"", ""period"": ""held""}",hi,0.043856721231089225
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""nh_minutes"", ""period"": ""held""}",point,-0.19444444444444464
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""nh_minutes"", ""period"": ""held""}",lo,-0.5833333333333321
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""nh_minutes"", ""period"": ""held""}",hi,0.0
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""do_minutes"", ""period"": ""held""}",point,0.8194444444444429
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""do_minutes"", ""period"": ""held""}",lo,-0.6548611111111153
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""do_minutes"", ""period"": ""held""}",hi,3.2659722222222065
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""air_pct"", ""period"": ""dev_raw""}",point,1.3159482716952977
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""air_pct"", ""period"": ""dev_raw""}",lo,1.020236809488684
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""air_pct"", ""period"": ""dev_raw""}",hi,1.6964972766105575
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""nh"", ""period"": ""dev_raw""}",point,0.03253603668406668
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""nh"", ""period"": ""dev_raw""}",lo,0.019344320551096784
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""nh"", ""period"": ""dev_raw""}",hi,0.0462832709957896
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""nh_minutes"", ""period"": ""dev_raw""}",point,0.0
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""nh_minutes"", ""period"": ""dev_raw""}",lo,0.0
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""nh_minutes"", ""period"": ""dev_raw""}",hi,0.0
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""do_minutes"", ""period"": ""dev_raw""}",point,-0.19047619047619024
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""do_minutes"", ""period"": ""dev_raw""}",lo,-0.5079365079365079
+2,e1132/operating.csv,"{""group"": ""old"", ""metric"": ""do_minutes"", ""period"": ""dev_raw""}",hi,0.014804714989444362
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""air_pct"", ""period"": ""dev_raw""}",point,1.1950047428426729
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""air_pct"", ""period"": ""dev_raw""}",lo,0.9464323983666294
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""air_pct"", ""period"": ""dev_raw""}",hi,1.5183150950282793
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""nh"", ""period"": ""dev_raw""}",point,0.034027353827459694
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""nh"", ""period"": ""dev_raw""}",lo,0.02398341028822771
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""nh"", ""period"": ""dev_raw""}",hi,0.04537850340871249
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""nh_minutes"", ""period"": ""dev_raw""}",point,0.05555555555555558
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""nh_minutes"", ""period"": ""dev_raw""}",lo,0.0
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""nh_minutes"", ""period"": ""dev_raw""}",hi,0.17342307692307726
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""do_minutes"", ""period"": ""dev_raw""}",point,0.0
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""do_minutes"", ""period"": ""dev_raw""}",lo,-0.06465517241379275
+2,e1132/operating.csv,"{""group"": ""new"", ""metric"": ""do_minutes"", ""period"": ""dev_raw""}",hi,0.057692307692306655
+3,e1132/agreement.csv,"{""group"": ""new"", ""target"": ""daily""}",point,0.17106986476270106
+3,e1132/agreement.csv,"{""group"": ""new"", ""target"": ""daily""}",lo,0.14002382620273346
+3,e1132/agreement.csv,"{""group"": ""new"", ""target"": ""daily""}",hi,0.19469324779665137
+4,e1133/ensemble.csv,"{""target"": ""daily""}",point,0.47840951353866595
+4,e1133/ensemble.csv,"{""target"": ""daily""}",lo,0.4172539803500431
+4,e1133/ensemble.csv,"{""target"": ""daily""}",hi,0.5418365649454611
+3,e1132/agreement.csv,"{""group"": ""new"", ""target"": ""local""}",point,0.3996964806264689
+3,e1132/agreement.csv,"{""group"": ""new"", ""target"": ""local""}",lo,0.33287661570208305
+3,e1132/agreement.csv,"{""group"": ""new"", ""target"": ""local""}",hi,0.44024192785156024
+4,e1133/ensemble.csv,"{""target"": ""local""}",point,0.7956524963277293
+4,e1133/ensemble.csv,"{""target"": ""local""}",lo,0.7038892707201114
+4,e1133/ensemble.csv,"{""target"": ""local""}",hi,0.8328578525851634
+3,e1132/agreement.csv,"{""group"": ""new"", ""target"": ""local_minus_daily""}",point,0.22862661586376784
+3,e1132/agreement.csv,"{""group"": ""new"", ""target"": ""local_minus_daily""}",lo,0.17526661152898967
+3,e1132/agreement.csv,"{""group"": ""new"", ""target"": ""local_minus_daily""}",hi,0.26437418566075616
+4,e1133/ensemble.csv,"{""target"": ""local_minus_daily""}",point,0.3172429827890633
+4,e1133/ensemble.csv,"{""target"": ""local_minus_daily""}",lo,0.22763548703182543
+4,e1133/ensemble.csv,"{""target"": ""local_minus_daily""}",hi,0.37101275826009245
+3,e1113/verdict.json,pair,value,0.16523910792525026
+5,e1109/verdict.json,positive_counts/F-H,value,6
+5,e1109/verdict.json,positive_counts/B-D,value,5
+6,e1107/verdict.json,signal_cells,value,0
+6,e1108/verdict.json,all/threshold_cells,value,0
+6,e1110/verdict.json,eligible_late_cells,value,0
+6,e1111/verdict.json,eligible_late_daily,value,0
+6,e1112/verdict.json,tree/cells_at_0.1,value,1
+6,e1112/verdict.json,direct_net/cells_at_0.1,value,0
+6,e1120/verdict.json,date_and_seed_gain_cells,value,0
+7,e1114/verdict.json,transfer_threshold_met,value,false
+7,e1115/verdict.json,cross_met,value,false
+7,e1116/verdict.json,dev_raw/closed/F25/interval_pass,value,true
+7,e1116/verdict.json,dev_raw/closed/nh25/interval_pass,value,true
+7,e1117/verdict.json,remaining_nh4_gain,value,0.011248049529176365
+7,e1121/verdict.json,dev_raw_last_1/F_cells,value,0
+7,e1131/contrasts.csv,"{""budget"": 1.0, ""group"": ""original"", ""reference"": ""H""}",point,0.0041972845160077425
+7,e1131/contrasts.csv,"{""budget"": 1.0, ""group"": ""original"", ""reference"": ""H""}",lo,-0.0023930504566690132
+7,e1131/contrasts.csv,"{""budget"": 1.0, ""group"": ""original"", ""reference"": ""H""}",hi,0.01088531538432223
+7,e1131/contrasts.csv,"{""budget"": 1.0, ""group"": ""original"", ""reference"": ""H""}",valid,399
+7,e1131/contrasts.csv,"{""budget"": 1.5, ""group"": ""original"", ""reference"": ""H""}",point,0.0025289228562372784
+7,e1131/contrasts.csv,"{""budget"": 1.5, ""group"": ""original"", ""reference"": ""H""}",lo,-0.011719360000397175
+7,e1131/contrasts.csv,"{""budget"": 1.5, ""group"": ""original"", ""reference"": ""H""}",hi,0.014608838517698812
+7,e1131/contrasts.csv,"{""budget"": 1.5, ""group"": ""original"", ""reference"": ""H""}",valid,399
+7,e1131/contrasts.csv,"{""budget"": 2.0, ""group"": ""original"", ""reference"": ""H""}",point,-0.005130326060705945
+7,e1131/contrasts.csv,"{""budget"": 2.0, ""group"": ""original"", ""reference"": ""H""}",lo,-0.01445373381679714
+7,e1131/contrasts.csv,"{""budget"": 2.0, ""group"": ""original"", ""reference"": ""H""}",hi,0.007855233682893203
+7,e1131/contrasts.csv,"{""budget"": 2.0, ""group"": ""original"", ""reference"": ""H""}",valid,381
+7,e1131/contrasts.csv,"{""budget"": 1.0, ""group"": ""new"", ""reference"": ""H""}",point,0.0007061196604031608
+7,e1131/contrasts.csv,"{""budget"": 1.0, ""group"": ""new"", ""reference"": ""H""}",lo,-0.00930488854370293
+7,e1131/contrasts.csv,"{""budget"": 1.0, ""group"": ""new"", ""reference"": ""H""}",hi,0.006850221668176924
+7,e1131/contrasts.csv,"{""budget"": 1.0, ""group"": ""new"", ""reference"": ""H""}",valid,399
+7,e1131/contrasts.csv,"{""budget"": 1.5, ""group"": ""new"", ""reference"": ""H""}",point,-0.005016733681730563
+7,e1131/contrasts.csv,"{""budget"": 1.5, ""group"": ""new"", ""reference"": ""H""}",lo,-0.018419470401084437
+7,e1131/contrasts.csv,"{""budget"": 1.5, ""group"": ""new"", ""reference"": ""H""}",hi,0.009179122891154046
+7,e1131/contrasts.csv,"{""budget"": 1.5, ""group"": ""new"", ""reference"": ""H""}",valid,399
+7,e1131/contrasts.csv,"{""budget"": 2.0, ""group"": ""new"", ""reference"": ""H""}",point,-0.014158864063189669
+7,e1131/contrasts.csv,"{""budget"": 2.0, ""group"": ""new"", ""reference"": ""H""}",lo,-0.03289211876154122
+7,e1131/contrasts.csv,"{""budget"": 2.0, ""group"": ""new"", ""reference"": ""H""}",hi,0.004106167938591181
+7,e1131/contrasts.csv,"{""budget"": 2.0, ""group"": ""new"", ""reference"": ""H""}",valid,391
+8,e1122/summary.csv,"{""horizon"": ""3h"", ""metric"": ""persistence_minus_recorded"", ""period"": ""dev_raw""}",mean,0.4384312916099246
+8,e1122/summary.csv,"{""horizon"": ""3h"", ""metric"": ""persistence_minus_recorded"", ""period"": ""dev_raw""}",lo,0.2609045838249194
+8,e1122/summary.csv,"{""horizon"": ""3h"", ""metric"": ""persistence_minus_recorded"", ""period"": ""dev_raw""}",hi,0.6094525635150028
+9,e1130/summary.csv,"{""family"": ""fourier"", ""horizon"": ""3h"", ""metric"": ""mae""}",point,0.6941486245876701
+9,e1130/summary.csv,"{""family"": ""fourier"", ""horizon"": ""3h"", ""metric"": ""mae""}",lo,0.6018227460308632
+9,e1130/summary.csv,"{""family"": ""fourier"", ""horizon"": ""3h"", ""metric"": ""mae""}",hi,0.8024417091782182
+8,e1122/summary.csv,"{""horizon"": ""6h"", ""metric"": ""persistence_minus_recorded"", ""period"": ""dev_raw""}",mean,0.5360707713661201
+8,e1122/summary.csv,"{""horizon"": ""6h"", ""metric"": ""persistence_minus_recorded"", ""period"": ""dev_raw""}",lo,0.3536373193787408
+8,e1122/summary.csv,"{""horizon"": ""6h"", ""metric"": ""persistence_minus_recorded"", ""period"": ""dev_raw""}",hi,0.6719453714779177
+9,e1130/summary.csv,"{""family"": ""fourier"", ""horizon"": ""6h"", ""metric"": ""mae""}",point,1.3496475868958158
+9,e1130/summary.csv,"{""family"": ""fourier"", ""horizon"": ""6h"", ""metric"": ""mae""}",lo,1.0839847360566077
+9,e1130/summary.csv,"{""family"": ""fourier"", ""horizon"": ""6h"", ""metric"": ""mae""}",hi,1.6680236838362177
+9,e1130/verdict.json,linear/passed,value,false
+9,e1130/verdict.json,fourier/passed,value,false
+10,e1124/verdict.json,A_late,value,"""supported"""
+10,e1124/verdict.json,B_early,value,"""shift_control_failed"""
+10,e1124/verdict.json,two_period_candidate,value,false
+10,e1123/verdict.json,dev_raw/controls,value,false
+10,e1124/summary.csv,"{""family"": ""A"", ""metric"": ""slope"", ""period"": ""held""}",point,0.43557529914071164
+10,e1124/summary.csv,"{""family"": ""A"", ""metric"": ""slope"", ""period"": ""held""}",lo,-0.4292376679040592
+10,e1124/summary.csv,"{""family"": ""A"", ""metric"": ""slope"", ""period"": ""held""}",hi,1.0785590009260462
+10,e1124/summary.csv,"{""family"": ""A"", ""metric"": ""placebo"", ""period"": ""held""}",point,-0.5377405010918714
+10,e1124/summary.csv,"{""family"": ""A"", ""metric"": ""placebo"", ""period"": ""held""}",lo,-0.8450970292928547
+10,e1124/summary.csv,"{""family"": ""A"", ""metric"": ""placebo"", ""period"": ""held""}",hi,-0.31093270459946204
+11,e1127/gains.csv,"{""budget"": 1.5, ""menu"": ""NL"", ""method"": ""cross"", ""period"": ""held""}",point,0.04068887906441303
+11,e1127/gains.csv,"{""budget"": 1.5, ""menu"": ""NL"", ""method"": ""cross"", ""period"": ""held""}",lo,0.011456911246399594
+11,e1127/gains.csv,"{""budget"": 1.5, ""menu"": ""NL"", ""method"": ""cross"", ""period"": ""held""}",hi,0.051576267634092
+11,e1127/gains.csv,"{""budget"": 2.0, ""menu"": ""NL"", ""method"": ""cross"", ""period"": ""held""}",point,0.05076099918121138
+11,e1127/gains.csv,"{""budget"": 2.0, ""menu"": ""NL"", ""method"": ""cross"", ""period"": ""held""}",lo,0.016665154323858015
+11,e1127/gains.csv,"{""budget"": 2.0, ""menu"": ""NL"", ""method"": ""cross"", ""period"": ""held""}",hi,0.06178926843338209
+12,e1126/verdict.json,held_last_1/maxima/L,value,"{""budget"": 2.0, ""nh_hi"": 0.0934706147504026, ""draws"": 399}"
+12,e1126/verdict.json,held_last_1/maxima/N,value,"{""budget"": 2.0, ""nh_hi"": 0.055193131184109845, ""draws"": 399}"
+10,e1124/summary.csv,"{""family"": ""A"", ""metric"": ""slope"", ""period"": ""dev_raw""}",point,1.1036150025494595
+10,e1124/summary.csv,"{""family"": ""A"", ""metric"": ""slope"", ""period"": ""dev_raw""}",lo,0.7796980934051261
+10,e1124/summary.csv,"{""family"": ""A"", ""metric"": ""slope"", ""period"": ""dev_raw""}",hi,1.4170827093459264
+10,e1124/summary.csv,"{""family"": ""A"", ""metric"": ""placebo"", ""period"": ""dev_raw""}",point,-0.09702804115992612
+10,e1124/summary.csv,"{""family"": ""A"", ""metric"": ""placebo"", ""period"": ""dev_raw""}",lo,-0.2246194526434634
+10,e1124/summary.csv,"{""family"": ""A"", ""metric"": ""placebo"", ""period"": ""dev_raw""}",hi,0.09144246965490187
+11,e1127/gains.csv,"{""budget"": 1.5, ""menu"": ""NL"", ""method"": ""cross"", ""period"": ""dev_raw""}",point,0.012725651667547947
+11,e1127/gains.csv,"{""budget"": 1.5, ""menu"": ""NL"", ""method"": ""cross"", ""period"": ""dev_raw""}",lo,0.002189141600298345
+11,e1127/gains.csv,"{""budget"": 1.5, ""menu"": ""NL"", ""method"": ""cross"", ""period"": ""dev_raw""}",hi,0.02892969937708555
+11,e1127/gains.csv,"{""budget"": 2.0, ""menu"": ""NL"", ""method"": ""cross"", ""period"": ""dev_raw""}",point,0.01984556373411818
+11,e1127/gains.csv,"{""budget"": 2.0, ""menu"": ""NL"", ""method"": ""cross"", ""period"": ""dev_raw""}",lo,0.0018000205517791428
+11,e1127/gains.csv,"{""budget"": 2.0, ""menu"": ""NL"", ""method"": ""cross"", ""period"": ""dev_raw""}",hi,0.03613575316896857
+12,e1126/verdict.json,dev_raw_last_1/maxima/L,value,"{""budget"": 2.5, ""nh_hi"": 0.08325646995270661, ""draws"": 399}"
+12,e1126/verdict.json,dev_raw_last_1/maxima/N,value,"{""budget"": 1.5, ""nh_hi"": 0.08745069715230781, ""draws"": 399}"
+13,e1129/results.csv,"{""low_bands"": 1, ""metric"": ""saving_pct"", ""rule"": ""N25""}",point,0.22431557975280245
+13,e1129/results.csv,"{""low_bands"": 1, ""metric"": ""saving_pct"", ""rule"": ""N25""}",lo,0.10110764335523174
+13,e1129/results.csv,"{""low_bands"": 1, ""metric"": ""saving_pct"", ""rule"": ""N25""}",hi,0.4071308397429044
+13,e1129/results.csv,"{""low_bands"": 1, ""metric"": ""gain"", ""rule"": ""N25""}",point,0.0058479071346112
+13,e1129/results.csv,"{""low_bands"": 1, ""metric"": ""gain"", ""rule"": ""N25""}",lo,-0.002365393340142754
+13,e1129/results.csv,"{""low_bands"": 1, ""metric"": ""gain"", ""rule"": ""N25""}",hi,0.013218775806036812
+13,e1128/verdict.json,held_to_dev_raw_N/1.5/supported,value,false
+14,e1115/diagnostics.csv,"{""condition"": ""dev_raw"", ""group"": ""nh_low"", ""metric"": ""in_window""}",point,782.3482432638758
+14,e1115/diagnostics.csv,"{""condition"": ""dev_raw"", ""group"": ""nh_low"", ""metric"": ""in_window""}",day_lo,741.4382007344972
+14,e1115/diagnostics.csv,"{""condition"": ""dev_raw"", ""group"": ""nh_low"", ""metric"": ""in_window""}",day_hi,827.5121817465804
+14,e1115/diagnostics.csv,"{""condition"": ""dev_raw"", ""group"": ""nh_low"", ""metric"": ""later""}",point,-317.76109967350374
+14,e1115/diagnostics.csv,"{""condition"": ""dev_raw"", ""group"": ""nh_low"", ""metric"": ""later""}",day_lo,-401.41274889696683
+14,e1115/diagnostics.csv,"{""condition"": ""dev_raw"", ""group"": ""nh_low"", ""metric"": ""later""}",day_hi,-218.0390627049217
+14,e1115/diagnostics.csv,"{""condition"": ""dev_raw"", ""group"": ""nh_high"", ""metric"": ""in_window""}",point,1067.2005845556575
+14,e1115/diagnostics.csv,"{""condition"": ""dev_raw"", ""group"": ""nh_high"", ""metric"": ""in_window""}",day_lo,998.650726663839
+14,e1115/diagnostics.csv,"{""condition"": ""dev_raw"", ""group"": ""nh_high"", ""metric"": ""in_window""}",day_hi,1141.7312958186546
+14,e1115/diagnostics.csv,"{""condition"": ""dev_raw"", ""group"": ""nh_high"", ""metric"": ""later""}",point,-826.8202936495024
+14,e1115/diagnostics.csv,"{""condition"": ""dev_raw"", ""group"": ""nh_high"", ""metric"": ""later""}",day_lo,-1082.0551639750254
+14,e1115/diagnostics.csv,"{""condition"": ""dev_raw"", ""group"": ""nh_high"", ""metric"": ""later""}",day_hi,-565.1572983623225
+15,e1118/verdict.json,dev_raw/neutral_mae,value,0.25333188102633664
+15,e1119/verdict.json,dev_raw/terminal_small_abs,value,"[0.03680177077926557, 0.02088276271657173, 0.051623013160703744, 399]"
