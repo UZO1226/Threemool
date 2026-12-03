@@ -60,8 +60,14 @@ def learn(donors,cutoff,scope):
             if not previous.any():
                 return {},[],0
             f = frame[previous].reset_index(drop=True)
-            cost = delta[previous].copy()/len(f)
-            cost[...,0] *= 100/volume[previous].mean(0)
+            if "training_weight" in f:
+                weights = f.training_weight.to_numpy(float,copy=True)
+                weights /= weights.sum()
+                cost = delta[previous]*weights[:,None,None,None]
+                cost[...,0] *= 100/(volume[previous]*weights[:,None]).sum(0)
+            else:
+                cost = delta[previous].copy()/len(f)
+                cost[...,0] *= 100/volume[previous].mean(0)
             pieces.append(cost)
             frames.append(f)
     frame = pd.concat(frames,ignore_index=True)
