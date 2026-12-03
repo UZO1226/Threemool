@@ -1,0 +1,7 @@
+scope,period,common,rule,digits,four,seeds,low,high,mid,flow,release_any,crossed_any
+free,fit,3,9,0100,0,10|13|14,2,3,1,2,5,5
+free,check,5,0,0000,81,10|11|12|13|14,5,4,5,5,4,5
+free,both,3,30,1010,0,10|12|13,2,2,1,2,4,5
+paired,fit,3,9,0100,0,10|13|14,2,3,1,2,4,5
+paired,check,5,0,0000,81,10|11|12|13|14,5,4,5,5,4,5
+paired,both,3,30,1010,0,10|12|13,2,2,1,2,3,5
