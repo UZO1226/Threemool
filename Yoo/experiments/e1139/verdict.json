@@ -1,0 +1,19 @@
+{
+  "train": {
+    "U_N": true,
+    "F_limits": true,
+    "F_joint": false
+  },
+  "held": {
+    "U_N": false,
+    "F_limits": true,
+    "F_joint": false
+  },
+  "dev_raw": {
+    "U_N": true,
+    "F_limits": true,
+    "F_joint": false
+  },
+  "initial_primary": true,
+  "F_all_periods": false
+}
