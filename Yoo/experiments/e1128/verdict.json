@@ -1,0 +1,154 @@
+{
+  "held_to_dev_raw_N": {
+    "1.5": {
+      "band_counts": [
+        [
+          12,
+          9,
+          6
+        ],
+        [
+          11,
+          12,
+          4
+        ]
+      ],
+      "enough_days": true,
+      "supported": false,
+      "transfer_fraction": -7.081085742635113,
+      "clipped_fraction": 1.3982213030166344
+    },
+    "2.0": {
+      "band_counts": [
+        [
+          12,
+          9,
+          6
+        ],
+        [
+          11,
+          12,
+          4
+        ]
+      ],
+      "enough_days": true,
+      "supported": false,
+      "transfer_fraction": -1.2711771383543367,
+      "clipped_fraction": 1.0121289464878889
+    }
+  },
+  "dev_raw_to_held_N": {
+    "1.5": {
+      "band_counts": [
+        [
+          11,
+          12,
+          4
+        ],
+        [
+          12,
+          9,
+          6
+        ]
+      ],
+      "enough_days": true,
+      "supported": false,
+      "transfer_fraction": -0.2043086436289269,
+      "clipped_fraction": 0.5865636573329233
+    },
+    "2.0": {
+      "band_counts": [
+        [
+          11,
+          12,
+          4
+        ],
+        [
+          12,
+          9,
+          6
+        ]
+      ],
+      "enough_days": true,
+      "supported": false,
+      "transfer_fraction": -0.40900015267972417,
+      "clipped_fraction": 0.6755056368579183
+    }
+  },
+  "held_to_dev_raw_NL": {
+    "1.5": {
+      "band_counts": [
+        [
+          12,
+          9,
+          6
+        ],
+        [
+          11,
+          12,
+          4
+        ]
+      ],
+      "enough_days": true,
+      "supported": false,
+      "transfer_fraction": -3.2312984233270052,
+      "clipped_fraction": 1.1406297591423114
+    },
+    "2.0": {
+      "band_counts": [
+        [
+          12,
+          9,
+          6
+        ],
+        [
+          11,
+          12,
+          4
+        ]
+      ],
+      "enough_days": true,
+      "supported": false,
+      "transfer_fraction": -1.8730062135263321,
+      "clipped_fraction": 0.9996597249324838
+    }
+  },
+  "dev_raw_to_held_NL": {
+    "1.5": {
+      "band_counts": [
+        [
+          11,
+          12,
+          4
+        ],
+        [
+          12,
+          9,
+          6
+        ]
+      ],
+      "enough_days": true,
+      "supported": false,
+      "transfer_fraction": -0.45375109411571674,
+      "clipped_fraction": 0.4995763206192118
+    },
+    "2.0": {
+      "band_counts": [
+        [
+          11,
+          12,
+          4
+        ],
+        [
+          12,
+          9,
+          6
+        ]
+      ],
+      "enough_days": true,
+      "supported": false,
+      "transfer_fraction": -0.37680867283548725,
+      "clipped_fraction": 0.6251925346597144
+    }
+  }
+}
