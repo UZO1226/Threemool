@@ -43,7 +43,7 @@ def program(root, folder, stage, world):
     return day, member, code, initial, state, original, trace
 
 
-def simulate(study, stage, world, code, initial, policy, original, method):
+def simulate(study, stage, world, code, initial, policy, original, method, *, constrain_goal=None):
     start = np.where(code, 12+6*((code-1)//3), 120)
     supported = policy["neighbors"] > 0
     picks = initial.copy()
@@ -54,7 +54,8 @@ def simulate(study, stage, world, code, initial, policy, original, method):
         raw_goals[:,t] = goal
         valid = supported & (t>=start+3) & (t<start+6)
         gain = np.where(valid,np.where(goal<base,cut,raise_by),1.)
-        return np.where(gain==1.,goal,base+gain*np.clip(goal-base,-pi.LIMIT,pi.LIMIT))
+        target = np.where(gain==1.,goal,base+gain*np.clip(goal-base,-pi.LIMIT,pi.LIMIT))
+        return target if constrain_goal is None else constrain_goal(t, log, base, target)
 
     def control(t, obs, log, base, goal, candidate, accepted):
         at45 = (t==start+3)
