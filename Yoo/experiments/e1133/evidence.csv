@@ -222,3 +222,80 @@ claim,original,selector,field,value
 14,e1115/diagnostics.csv,"{""condition"": ""dev_raw"", ""group"": ""nh_high"", ""metric"": ""later""}",day_hi,-565.1572983623225
 15,e1118/verdict.json,dev_raw/neutral_mae,value,0.25333188102633664
 15,e1119/verdict.json,dev_raw/terminal_small_abs,value,"[0.03680177077926557, 0.02088276271657173, 0.051623013160703744, 399]"
+5,e1108/verdict.json,new/contrast_cells,value,"[6, 5]"
+5,e1111/verdict.json,encoder_gain_cells,value,3
+5,e1112/verdict.json,probe_gain_cells,value,3
+5,e1113/verdict.json,rescore,value,"""mixed"""
+5,e1109/summary.csv,"{""arm"": ""F-H"", ""condition"": ""held"", ""target"": ""daily""}",mean,0.05361659104792492
+5,e1109/summary.csv,"{""arm"": ""F-H"", ""condition"": ""held"", ""target"": ""daily""}",seed_lo,0.040147310354179594
+5,e1109/summary.csv,"{""arm"": ""F-H"", ""condition"": ""held"", ""target"": ""daily""}",seed_hi,0.06643415969353185
+5,e1109/summary.csv,"{""arm"": ""feasibility"", ""condition"": ""held"", ""target"": ""daily""}",mean,0.06767615579717617
+5,e1109/summary.csv,"{""arm"": ""feasibility"", ""condition"": ""held"", ""target"": ""daily""}",seed_lo,0.056815826612122027
+5,e1109/summary.csv,"{""arm"": ""feasibility"", ""condition"": ""held"", ""target"": ""daily""}",seed_hi,0.07792091648988142
+5,e1109/summary.csv,"{""arm"": ""F-H"", ""condition"": ""held"", ""target"": ""local""}",mean,0.058293409184478756
+5,e1109/summary.csv,"{""arm"": ""F-H"", ""condition"": ""held"", ""target"": ""local""}",seed_lo,0.04456791550920639
+5,e1109/summary.csv,"{""arm"": ""F-H"", ""condition"": ""held"", ""target"": ""local""}",seed_hi,0.07189785434997283
+5,e1109/summary.csv,"{""arm"": ""feasibility"", ""condition"": ""held"", ""target"": ""local""}",mean,0.08314463659302637
+5,e1109/summary.csv,"{""arm"": ""feasibility"", ""condition"": ""held"", ""target"": ""local""}",seed_lo,0.07091804133495336
+5,e1109/summary.csv,"{""arm"": ""feasibility"", ""condition"": ""held"", ""target"": ""local""}",seed_hi,0.09555658256444712
+5,e1109/summary.csv,"{""arm"": ""F-H"", ""condition"": ""dev_raw"", ""target"": ""daily""}",mean,0.030063287045909638
+5,e1109/summary.csv,"{""arm"": ""F-H"", ""condition"": ""dev_raw"", ""target"": ""daily""}",seed_lo,0.012381976538280664
+5,e1109/summary.csv,"{""arm"": ""F-H"", ""condition"": ""dev_raw"", ""target"": ""daily""}",seed_hi,0.04752805852353394
+5,e1109/summary.csv,"{""arm"": ""feasibility"", ""condition"": ""dev_raw"", ""target"": ""daily""}",mean,0.03727415346854344
+5,e1109/summary.csv,"{""arm"": ""feasibility"", ""condition"": ""dev_raw"", ""target"": ""daily""}",seed_lo,0.02781065341609798
+5,e1109/summary.csv,"{""arm"": ""feasibility"", ""condition"": ""dev_raw"", ""target"": ""daily""}",seed_hi,0.046945180198858814
+5,e1109/summary.csv,"{""arm"": ""F-H"", ""condition"": ""dev_raw"", ""target"": ""local""}",mean,0.07616804661406892
+5,e1109/summary.csv,"{""arm"": ""F-H"", ""condition"": ""dev_raw"", ""target"": ""local""}",seed_lo,0.05372508089635464
+5,e1109/summary.csv,"{""arm"": ""F-H"", ""condition"": ""dev_raw"", ""target"": ""local""}",seed_hi,0.09730968384438038
+5,e1109/summary.csv,"{""arm"": ""feasibility"", ""condition"": ""dev_raw"", ""target"": ""local""}",mean,0.04566943843737113
+5,e1109/summary.csv,"{""arm"": ""feasibility"", ""condition"": ""dev_raw"", ""target"": ""local""}",seed_lo,0.030770576118583328
+5,e1109/summary.csv,"{""arm"": ""feasibility"", ""condition"": ""dev_raw"", ""target"": ""local""}",seed_hi,0.0607619067598067
+5,e1109/summary.csv,"{""arm"": ""F-H"", ""condition"": ""dev_refit"", ""target"": ""daily""}",mean,0.02064522415291159
+5,e1109/summary.csv,"{""arm"": ""F-H"", ""condition"": ""dev_refit"", ""target"": ""daily""}",seed_lo,0.00678323378302864
+5,e1109/summary.csv,"{""arm"": ""F-H"", ""condition"": ""dev_refit"", ""target"": ""daily""}",seed_hi,0.03447154668772268
+5,e1109/summary.csv,"{""arm"": ""feasibility"", ""condition"": ""dev_refit"", ""target"": ""daily""}",mean,0.029137799857992124
+5,e1109/summary.csv,"{""arm"": ""feasibility"", ""condition"": ""dev_refit"", ""target"": ""daily""}",seed_lo,0.01864334826786639
+5,e1109/summary.csv,"{""arm"": ""feasibility"", ""condition"": ""dev_refit"", ""target"": ""daily""}",seed_hi,0.0393115953765422
+5,e1109/summary.csv,"{""arm"": ""F-H"", ""condition"": ""dev_refit"", ""target"": ""local""}",mean,0.0707407277039005
+5,e1109/summary.csv,"{""arm"": ""F-H"", ""condition"": ""dev_refit"", ""target"": ""local""}",seed_lo,0.05568937747047477
+5,e1109/summary.csv,"{""arm"": ""F-H"", ""condition"": ""dev_refit"", ""target"": ""local""}",seed_hi,0.08599643914905894
+5,e1109/summary.csv,"{""arm"": ""feasibility"", ""condition"": ""dev_refit"", ""target"": ""local""}",mean,0.07006893322273477
+5,e1109/summary.csv,"{""arm"": ""feasibility"", ""condition"": ""dev_refit"", ""target"": ""local""}",seed_lo,0.058773063687998305
+5,e1109/summary.csv,"{""arm"": ""feasibility"", ""condition"": ""dev_refit"", ""target"": ""local""}",seed_hi,0.08125732924137101
+7,e1116/contrasts.csv,"{""condition"": ""dev_raw"", ""contrast"": ""gain_F_over_H"", ""metric"": ""nh"", ""rule"": ""q50""}",point,0.008931165253265386
+7,e1116/contrasts.csv,"{""condition"": ""dev_raw"", ""contrast"": ""gain_F_over_H"", ""metric"": ""nh"", ""rule"": ""q50""}",lo,0.0003015281140837235
+7,e1116/contrasts.csv,"{""condition"": ""dev_raw"", ""contrast"": ""gain_F_over_H"", ""metric"": ""nh"", ""rule"": ""q50""}",hi,0.020883700947903188
+7,e1116/contrasts.csv,"{""condition"": ""dev_raw"", ""contrast"": ""gain_F_over_NH"", ""metric"": ""nh"", ""rule"": ""q50""}",point,0.030812956985854678
+7,e1116/contrasts.csv,"{""condition"": ""dev_raw"", ""contrast"": ""gain_F_over_NH"", ""metric"": ""nh"", ""rule"": ""q50""}",lo,0.01695878974283199
+7,e1116/contrasts.csv,"{""condition"": ""dev_raw"", ""contrast"": ""gain_F_over_NH"", ""metric"": ""nh"", ""rule"": ""q50""}",hi,0.04775020394353224
+7,e1117/verdict.json,lo,value,0.0047516751332563915
+7,e1117/verdict.json,hi,value,0.018866175896654663
+8,e1122/summary.csv,"{""horizon"": ""6h"", ""metric"": ""clock_minus_recorded"", ""period"": ""dev_raw""}",mean,0.08163274619413377
+8,e1122/summary.csv,"{""horizon"": ""6h"", ""metric"": ""clock_minus_recorded"", ""period"": ""dev_raw""}",lo,-0.09845415105865717
+8,e1122/summary.csv,"{""horizon"": ""6h"", ""metric"": ""clock_minus_recorded"", ""period"": ""dev_raw""}",hi,0.2678020648988238
+8,e1122/summary.csv,"{""horizon"": ""3h"", ""metric"": ""window_mean_error"", ""period"": ""dev_raw""}",mean,0.3382612481480105
+8,e1122/summary.csv,"{""horizon"": ""3h"", ""metric"": ""window_mean_error"", ""period"": ""dev_raw""}",lo,0.29923050284385216
+8,e1122/summary.csv,"{""horizon"": ""3h"", ""metric"": ""window_mean_error"", ""period"": ""dev_raw""}",hi,0.3775541103749764
+8,e1122/summary.csv,"{""horizon"": ""3h"", ""metric"": ""cut_window_magnitude"", ""period"": ""dev_raw""}",mean,0.06957077407123398
+8,e1122/summary.csv,"{""horizon"": ""3h"", ""metric"": ""cut_window_magnitude"", ""period"": ""dev_raw""}",lo,0.05530911220665488
+8,e1122/summary.csv,"{""horizon"": ""3h"", ""metric"": ""cut_window_magnitude"", ""period"": ""dev_raw""}",hi,0.08869032220797216
+8,e1122/verdict.json,dev_raw/window_error_over_cut,value,4.862117069470329
+10,e1124/summary.csv,"{""family"": ""B"", ""metric"": ""slope"", ""period"": ""held""}",point,0.18469841272214713
+10,e1124/summary.csv,"{""family"": ""B"", ""metric"": ""slope"", ""period"": ""held""}",lo,-0.9835057259622043
+10,e1124/summary.csv,"{""family"": ""B"", ""metric"": ""slope"", ""period"": ""held""}",hi,0.772392499301925
+10,e1124/summary.csv,"{""family"": ""B"", ""metric"": ""placebo"", ""period"": ""held""}",point,-0.5017836041828536
+10,e1124/summary.csv,"{""family"": ""B"", ""metric"": ""placebo"", ""period"": ""held""}",lo,-0.9355175134068295
+10,e1124/summary.csv,"{""family"": ""B"", ""metric"": ""placebo"", ""period"": ""held""}",hi,-0.2279605005177682
+4,e1113/agreement.csv,"{""condition"": ""dev_raw"", ""group"": ""halves"", ""scale"": ""member"", ""stage"": ""1:6"", ""target"": ""daily""}",point,0.3916497957853434
+4,e1113/agreement.csv,"{""condition"": ""dev_raw"", ""group"": ""halves"", ""scale"": ""member"", ""stage"": ""1:6"", ""target"": ""daily""}",day_lo,0.29816623934878406
+4,e1113/agreement.csv,"{""condition"": ""dev_raw"", ""group"": ""halves"", ""scale"": ""member"", ""stage"": ""1:6"", ""target"": ""daily""}",day_hi,0.456436800910264
+4,e1113/agreement.csv,"{""condition"": ""dev_raw"", ""group"": ""halves"", ""scale"": ""member"", ""stage"": ""1:6"", ""target"": ""local""}",point,0.66905880709004
+4,e1113/agreement.csv,"{""condition"": ""dev_raw"", ""group"": ""halves"", ""scale"": ""member"", ""stage"": ""1:6"", ""target"": ""local""}",day_lo,0.5732392030717609
+4,e1113/agreement.csv,"{""condition"": ""dev_raw"", ""group"": ""halves"", ""scale"": ""member"", ""stage"": ""1:6"", ""target"": ""local""}",day_hi,0.7224458913576354
+1,e1132/matched.csv,"{""arm"": ""N"", ""budget"": 1.0, ""metric"": ""nh_minutes""}",point,0.08046151504273626
+1,e1132/matched.csv,"{""arm"": ""N"", ""budget"": 1.0, ""metric"": ""nh_minutes""}",lo,0.0
+1,e1132/matched.csv,"{""arm"": ""N"", ""budget"": 1.0, ""metric"": ""nh_minutes""}",hi,0.24899560799237258
+1,e1132/matched.csv,"{""arm"": ""N"", ""budget"": 1.0, ""metric"": ""do_minutes""}",point,0.03735893923077127
+1,e1132/matched.csv,"{""arm"": ""N"", ""budget"": 1.0, ""metric"": ""do_minutes""}",lo,-0.017784546702412755
+1,e1132/matched.csv,"{""arm"": ""N"", ""budget"": 1.0, ""metric"": ""do_minutes""}",hi,0.08948949772287292
+15,e1118/verdict.json,dev_raw/pairs,value,18
