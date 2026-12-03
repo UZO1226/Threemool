@@ -6,7 +6,11 @@ import numpy as np
 import pandas as pd
 
 from budget import CAP, DT, HERE, METHODS, PROJECT, dose
-from e565.verify import measure
+
+
+def measure(path,end):
+    air,nh,oxygen=path[:,:end].transpose(2,0,1)
+    return np.column_stack((air.sum(1)/4., (nh>4).sum(1)*15, (oxygen>2).sum(1)*15, nh.mean(1)))
 
 
 def check_cell(root,seed,stage,world,metrics):
