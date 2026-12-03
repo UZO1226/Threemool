@@ -139,9 +139,13 @@ for world in ("clock", "late"):
         for contrast in ("U-new", "old-new"):
             row(1, 1138, "contrasts.csv", dict(world=world, budget=budget, contrast=contrast), "point,lo,hi,valid")
 
-assert {int(c[1][1:5]) for c in cells} == set(range(1107, 1139))
+for period in ("train", "held", "dev_raw"):
+    for contrast, claim in (("U-N", 1), ("N-F", 7), ("H-F", 7)):
+        row(claim, 1139, "contrasts.csv", dict(period=period,budget=1.0,contrast=contrast), "point,lo,hi,valid")
+
+assert {int(c[1][1:5]) for c in cells} == set(range(1107, 1140))
 with (OUTPUT / "evidence.csv").open("w") as dest:
     writer = csv.writer(dest, lineterminator="\n")
     writer.writerow(["claim", "original", "selector", "field", "value"])
     writer.writerows(cells)
-print(f"{len(cells)} source cells across 32 experiments")
+print(f"{len(cells)} source cells across 33 experiments")
