@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 import numpy as np
 import pandas as pd
-from allocation import HERE,OUT,MODES,base
+from zonal import HERE,OUT,MODES,base
 sys.path.insert(0,str(HERE.parent/'e1145'))
 from review_rank import bootstrap,interval,targets
 
