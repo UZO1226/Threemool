@@ -95,7 +95,7 @@ def select(banks, eligible, query, cost, method):
     return int(direct.IDS[i]), differences
 
 
-def live(study, case, stage, world, dyn, banks, method, selector=select, release_projection=None, forecast_input=None):
+def live(study, case, stage, world, dyn, banks, method, selector=select, release_projection=None, forecast_input=None, pass_decision_date=False):
     start = np.where(case.code,12+6*((case.code-1)//3),120)
     dates = case.day.astype("datetime64[D]")
     dates_used = np.unique(dates)
@@ -136,7 +136,8 @@ def live(study, case, stage, world, dyn, banks, method, selector=select, release
             for j,r in enumerate(rows):
                 query = np.column_stack((np.broadcast_to(x[j],(2,6)),[t,t],flow[j],predicted[j]-x[j,3:5]))
                 args = () if release is None else (release[j],)
-                picks[r], costs = selector(banks,candidates[dates[r]],query,terms[j],method,*args)
+                context = {"decision_date":dates[r]} if pass_decision_date else {}
+                picks[r], costs = selector(banks,candidates[dates[r]],query,terms[j],method,*args,**context)
                 count[r] += 1
                 if costs is not None:
                     predictions[r] = costs
