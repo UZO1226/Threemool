@@ -115,7 +115,7 @@ def verify(paths,code,ref):
     np.testing.assert_array_equal(paths[:12,eq30],paths[12:,eq30])
 
 
-def run(root,seed,pilot,worlds=("raw","refit")):
+def run(root,seed,pilot,worlds=("raw","refit"),batch_id=None):
     study = pi.HistoricalStudy(seed,root/PROJECT)
     pi.calendar_windows(study,("fit","check"))
     for world in worlds:
@@ -124,7 +124,9 @@ def run(root,seed,pilot,worlds=("raw","refit")):
         dest = study.out/world
         dest.mkdir(exist_ok=True)
         parent = root/"e678_unique_prefix_donors"/f"s{seed}"/world
-        for src in ([parent/"batch_2.npz"] if pilot else sorted(parent.glob("batch_*.npz"))):
+        selected = 2 if pilot else batch_id
+        sources = sorted(parent.glob("batch_*.npz")) if selected is None else [parent/f"batch_{selected}.npz"]
+        for src in sources:
             with np.load(src) as f:
                 ref = {k:f[k] for k in f.files}
             with np.load(folder/f"{ref['day'][0]}.npz") as f:
@@ -161,7 +163,9 @@ if __name__=="__main__":
     p=ArgumentParser()
     p.add_argument("root",type=Path)
     p.add_argument("--seed",type=int,required=True,choices=range(10,15))
-    p.add_argument("--pilot",action="store_true")
+    group = p.add_mutually_exclusive_group()
+    group.add_argument("--pilot",action="store_true")
+    group.add_argument("--batch",type=int,choices=range(6))
     p.add_argument("--world",choices=("raw","refit"))
     a=p.parse_args()
-    run(a.root,a.seed,a.pilot,(a.world,) if a.world else ("raw","refit"))
+    run(a.root,a.seed,a.pilot,(a.world,) if a.world else ("raw","refit"),a.batch)
