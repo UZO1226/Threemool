@@ -1,0 +1,12 @@
+stage,active,physical,admissible,paths
+check,False,1,1,45
+check,True,1,1,16
+check,True,2,2,1
+check,True,3,2,1
+check,True,3,3,237
+fit,False,1,1,45
+fit,True,1,1,33
+fit,True,2,2,8
+fit,True,3,1,3
+fit,True,3,2,3
+fit,True,3,3,208
