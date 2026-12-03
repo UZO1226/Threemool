@@ -11,18 +11,18 @@ from e547 import splits
 rp = splits.rp
 
 
-def run(root,seed):
+def run(root,seed,project=splits.PROJECT,methods=("same","cross")):
     study = rp.first.pi.HistoricalStudy(seed,root/rp.first.PROJECT)
     key = ["stage","world","day","member"]
     old = pd.read_csv(root/"e545_guarded_replanning"/f"s{seed}"/"decisions.csv").set_index(key)
-    plans = pd.read_csv(root/splits.PROJECT/f"s{seed}"/"decisions.csv")
+    plans = pd.read_csv(root/project/f"s{seed}"/"decisions.csv")
     ref = pd.read_csv(HERE.parent/"e546"/"bounds.csv").query("seed==@seed and limit=='after45'").set_index(["stage","world"])
     records = []
     for stage in ("fit","check"):
         for world in rp.WORLDS:
             case,menu,_ = rp.available.add_direction(root,study,seed,stage,world)
             rows = np.arange(len(case[0]))
-            for method in ("original","same","cross"):
+            for method in ("original",*methods):
                 source = old if method=="original" else plans.query("method==@method").set_index(key)
                 group = source.xs((stage,world),level=("stage","world"))
                 labels = group.plan.reindex(list(zip(case[0],case[1])),fill_value=0).to_numpy(int)
@@ -38,7 +38,7 @@ def run(root,seed):
                         np.testing.assert_allclose(v,record.saving,atol=2e-7,rtol=0)
                 records.append(dict(seed=seed,stage=stage,world=world,method=method,water=route is not None,
                                     saving=v if np.isfinite(v) else np.nan,half=v>=.5-1e-8))
-    pd.DataFrame(records).to_csv(root/splits.PROJECT/f"s{seed}"/"first_bound.csv",index=False)
+    pd.DataFrame(records).to_csv(root/project/f"s{seed}"/"first_bound.csv",index=False)
 
 
 if __name__=="__main__":

@@ -8,7 +8,7 @@ import pandas as pd
 
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent))
-from e547 import splits
+from e547 import first_bound, splits
 
 rp=splits.rp
 PROJECT="e550_recourse_regret"
@@ -156,8 +156,10 @@ if __name__=="__main__":
     check_scores()
     if a.seed is not None:
         run(a.root,a.seed,a.pilot)
+        if not a.pilot:
+            first_bound.run(a.root,a.seed,PROJECT,METHODS)
     else:
-        for name in ("metrics","decisions","matched"):
+        for name in ("metrics","decisions","matched","first_bound"):
             d=pd.concat([pd.read_csv(a.root/PROJECT/f"s{s}"/f"{name}.csv") for s in range(10,15)])
             d.to_csv(HERE/f"{name}.csv",index=False)
             if name=="metrics":
