@@ -1,0 +1,10 @@
+{
+  "N_minus_local": "better",
+  "N_minus_daily": "better",
+  "daily_minus_local": "unresolved",
+  "small_at_both": false,
+  "F_fraction_point": [
+    0.1488564825326577,
+    0.2785167946774646
+  ]
+}

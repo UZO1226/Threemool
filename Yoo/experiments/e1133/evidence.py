@@ -3,7 +3,9 @@ import csv
 import json
 from pathlib import Path
 
-from ensemble import HERE, OUTPUT
+import numpy as np
+
+from ensemble import HERE, OUTPUT, ROOT
 
 cells = []
 
@@ -73,6 +75,47 @@ for group in ("nh_low", "nh_high"):
         row(14, 1115, "diagnostics.csv", dict(condition="dev_raw", group=group, metric=metric), "point,day_lo,day_hi")
 verdict(15, 1118, "dev_raw/neutral_mae")
 verdict(15, 1119, "dev_raw/terminal_small_abs")
+
+# Additional cells requested in the independent review of the original map.
+for source, key in [(1108,"new/contrast_cells"),(1111,"encoder_gain_cells"),(1112,"probe_gain_cells"),(1113,"rescore")]:
+    verdict(5, source, key)
+for period in ("held","dev_raw","dev_refit"):
+    for target in ("daily","local"):
+        for arm in ("F-H","feasibility"):
+            row(5,1109,"summary.csv",dict(condition=period,target=target,arm=arm),"mean,seed_lo,seed_hi")
+for arm in ("H","NH"):
+    row(7,1116,"contrasts.csv",dict(condition="dev_raw",rule="q50",contrast="gain_F_over_"+arm,metric="nh"))
+for key in ("lo","hi"):
+    verdict(7,1117,key)
+for horizon, metric in [("6h","clock_minus_recorded"),("3h","window_mean_error"),("3h","cut_window_magnitude")]:
+    row(8,1122,"summary.csv",dict(period="dev_raw",horizon=horizon,metric=metric),"mean,lo,hi")
+verdict(8,1122,"dev_raw/window_error_over_cut")
+for metric in ("slope","placebo"):
+    row(10,1124,"summary.csv",dict(family="B",period="held",metric=metric))
+for target in ("daily","local"):
+    row(4,1113,"agreement.csv",dict(condition="dev_raw",scale="member",target=target,group="halves",stage="1:6"),"point,day_lo,day_hi")
+for metric in ("nh_minutes","do_minutes"):
+    row(1,1132,"matched.csv",dict(budget=1.0,arm="N",metric=metric))
+verdict(15,1118,"dev_raw/pairs")
+
+
+# Record derived counts and their denominators as well as individual result cells.
+row(10,1123,"summary.csv",dict(period="dev_raw",group="all",metric="gap_pct"),"point")
+for group in ("new","old"):
+    with (HERE.parent/"e1132/by_fit.csv").open() as f:
+        air = [float(r["air_pct"]) for r in csv.DictReader(f) if r["period"]=="train" and r["group"]==group]
+    cells.append((2,"e1132/by_fit.csv","train/"+group,"count air_pct >= 1 / total",f"{sum(v>=1 for v in air)}/{len(air)}"))
+with (ROOT/"e1123/windows.csv").open() as f:
+    gaps = [float(r["gap_pct"]) for r in csv.DictReader(f) if r["period"]=="dev_raw"]
+cells.append((10,"e1123/windows.csv","raw: dev_raw","count gap_pct < 0 / total",f"{sum(v<0 for v in gaps)}/{len(gaps)}"))
+for family in ("fourier","linear"):
+    coeff = []
+    for fit in range(8):
+        with np.load(ROOT/f"e1130/fit_{fit}.npz") as z:
+            coeff.extend(z["coef_"+family][:,15:25,0].ravel())
+    cells.append((9,"e1130/fit_{0..7}.npz","raw: "+family+" NH4, current and lagged air",
+                  "count coefficient == 0 / total",f"{np.count_nonzero(np.asarray(coeff)==0)}/{len(coeff)}"))
+
 assert {int(c[1][1:5]) for c in cells} == set(range(1107, 1134))
 with (OUTPUT / "evidence.csv").open("w") as dest:
     writer = csv.writer(dest, lineterminator="\n")
