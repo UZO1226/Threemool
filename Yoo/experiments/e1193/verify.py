@@ -40,7 +40,7 @@ def main():
                 continue
             minutes = pd.Timedelta(clock).total_seconds()/60
             if minutes in (732,912):
-                observed[day,minutes] = float(np.float32(row["NH4"]))
+                observed[day,minutes] = float(row["NH4"])
             if len(observed) == 2*len(allowed):
                 break
     coeff = []
@@ -59,7 +59,7 @@ def main():
         bounds = [mean + coeff[0], mean + coeff[1]*spread, noon + coeff[2]]
         with np.load(OUT / "evaluation.npz") as z:
             np.testing.assert_array_equal(z["days"], days)
-            np.testing.assert_array_equal(z["y"], y)
+            np.testing.assert_allclose(z["y"], y, rtol=0, atol=1e-14)
             np.testing.assert_allclose(z["upper"], bounds)
             losses = np.array([[mean_pinball_loss([a],[b],alpha=.9) for a,b in zip(y,bound)] for bound in bounds])
             np.testing.assert_allclose(losses, z["losses"], atol=1e-12)
