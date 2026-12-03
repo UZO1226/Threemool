@@ -29,3 +29,21 @@ def discrete(s):
     return np.maximum(0,np.where((s[:,:,1:]<=LIMIT).all(-1),s[:,:,0],0).max(1))
 add('discrete',discrete(l)-discrete(n))
 pd.DataFrame(rows,columns=['check','point','lo','hi','valid']).to_csv(HERE/'review_scope.csv',index=False)
+
+# 개별 공정 적합의 점추정을 자료 라이브러리에서 별도로 꺼낸다.
+from excluded import FITS,ROOT
+individual=[]
+for fit in FITS:
+    parts=[]
+    with np.load(ROOT/f'e1144/controls_{fit}.npz') as controls:
+        for fold,h in enumerate(np.array_split(np.arange(81),3)):
+            with np.load(ROOT/f'e1153/eval_{fit}_{fold}.npz') as saved:
+                parts.append(np.concatenate([controls['curves'][fold][:,h].mean(2),
+                    saved['metrics'].reshape(5,27,5,4).mean(2)],axis=0))
+    m=np.concatenate(parts,axis=1).mean(1)
+    v=m-m[:1]
+    v[:,0]*=-100/m[0,0]
+    cap_n=best(v[None,1:6]).item()
+    cap_l=best(v[None,6:11]).item()
+    individual.append([fit,cap_n,cap_l,cap_l-cap_n])
+pd.DataFrame(individual,columns=['fit','N','excluded','difference']).to_csv(HERE/'review_fits.csv',index=False)
