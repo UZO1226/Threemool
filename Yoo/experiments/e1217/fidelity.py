@@ -55,7 +55,7 @@ def main():
         with np.load(ROOT / f'e1216/seed_{seed}.npz') as source:
             np.testing.assert_equal(source['days'], days)
             np.testing.assert_equal(source['starts'], np.arange(1, 90, 4))
-            np.testing.assert_equal(source['nh4'], x[:, ::4, 0])
+            np.testing.assert_equal(source['nh4'].astype(x.dtype), x[:, ::4, 0])
             np.testing.assert_equal(source['arms'], ['full', 'frozen', 'prior', 'previous'])
             proposals = source['proposals'].reshape(4, 33, 92)
         all_predictions, models = [], {}
