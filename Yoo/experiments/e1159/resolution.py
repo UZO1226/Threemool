@@ -83,7 +83,34 @@ def verify():
             for name,folder in [('five',HERE.parent/'e1158'),('ten',TABLES)]:
                 ref = pd.read_csv(folder/'contrasts.csv').set_index(['period','contrast'])
                 np.testing.assert_allclose(table.loc[(group+1,arm,name)].values,
-                    ref.loc[(group+1,arm,arm+'-C'+arm)].values,atol=1e-10)
+                    ref.loc[(group+1,arm+'-C'+arm)].values,atol=1e-10)
+        independent = []
+        from verify_excluded import best
+        for directory in (ROOT/'e1158', OUT):
+            panels = []
+            for fit in conditional.FITS:
+                with np.load(directory/f'run_{group}_{fit}.npz') as z:
+                    dates, panel = z['day'], z['panel']
+                controls = panel[16:].reshape(2,2,20,5,27,4)[:,1]
+                panels.append(np.concatenate([panel[:1],panel[6:16],controls.reshape(-1,27,4)]))
+            panel = np.mean(panels,axis=0)
+            offsets = (dates.astype('datetime64[D]')-np.datetime64(dates[0])).astype(int)
+            span = offsets[-1]+1
+            rng = np.random.default_rng(1121)
+            means = [panel.mean(axis=1)]
+            for _ in range(399):
+                starts = rng.integers(span,size=(span+3)//4)
+                indices = [(start+j)%span for start in starts for j in range(4)][:span]
+                means.append(np.average(panel,axis=1,weights=np.bincount(indices,minlength=span)[offsets]))
+            values = np.stack(means)
+            delta = values-values[:,:1]
+            delta[:,:,0] *= -100/values[:,:1,0]
+            caps = np.stack([best(delta[:,i:i+5]) for i in range(1,delta.shape[1],5)])
+            independent.append(caps[:2]-np.median(caps[2:].reshape(2,20,-1),axis=1))
+        for arm,five,ten in zip(conditional.ARMS,*independent):
+            for label,values in [('above_half',ten-five/2),('change',ten-five)]:
+                expected = [values[0], *np.percentile(values[1:], [2.5,97.5]),399]
+                np.testing.assert_allclose(table.loc[group+1,arm,label].values,expected,atol=1e-10)
     print('기존 실제 팔과 무조건 대조의 행동 및 두 구간 너비별 원 대비 일치')
 
 
