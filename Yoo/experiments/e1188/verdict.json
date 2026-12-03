@@ -1,0 +1,5 @@
+{
+  "repeated_reduction": false,
+  "both_within": false,
+  "training_pairs": 30
+}
