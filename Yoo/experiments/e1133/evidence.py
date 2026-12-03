@@ -190,9 +190,11 @@ for name in ("forest-last","forest-N","F-H","F-N"):
     row(26,1150,"ranks.csv",dict(period="equal_periods",condition=name))
 for budget in (1.0,1.5):
     row(27,1151,"contrasts.csv",dict(period="equal_periods",contrast="N-L",budget=budget,metric="nh"))
-assert {int(c[1][1:5]) for c in cells} == set(range(1107, 1142)) | {1143, 1144, 1145, 1146, 1147, 1148, 1149, 1150, 1151}
+row(28,1152,"capacity.csv",dict(block="all",arm="L-N"))
+row(28,1152,"review_scope.csv",dict(check="P-N"))
+assert {int(c[1][1:5]) for c in cells} == set(range(1107, 1142)) | {1143, 1144, 1145, 1146, 1147, 1148, 1149, 1150, 1151, 1152}
 with (OUTPUT / "evidence.csv").open("w") as dest:
     writer = csv.writer(dest, lineterminator="\n")
     writer.writerow(["claim", "original", "selector", "field", "value"])
     writer.writerows(cells)
-print(f"{len(cells)} source cells across 44 experiments")
+print(f"{len(cells)} source cells across 45 experiments")
