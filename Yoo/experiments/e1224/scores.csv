@@ -1,0 +1,9 @@
+world,metric,reference,pairs,own_mae,reference_mae,difference,wins,ties,losses,passes
+past148,do,swapped,16,94.3125,190.125,-95.8125,9,2,5,True
+past148,do,zero,16,94.3125,88.125,6.1875,4,3,9,False
+past148,nh4,swapped,16,430.875,556.875,-126.0,11,0,5,True
+past148,nh4,zero,16,430.875,124.6875,306.1875,3,0,13,False
+v11,do,swapped,16,81.5625,102.375,-20.8125,5,7,4,True
+v11,do,zero,16,81.5625,88.125,-6.5625,6,8,2,True
+v11,nh4,swapped,16,216.5625,423.75,-207.1875,10,3,3,True
+v11,nh4,zero,16,216.5625,124.6875,91.875,3,4,9,False
