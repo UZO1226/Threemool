@@ -1,0 +1,133 @@
+{
+  "primary": false,
+  "cells": [
+    {
+      "period": "held",
+      "model": "original",
+      "budget": 1.0,
+      "arm": "F",
+      "operating": true,
+      "passes": false
+    },
+    {
+      "period": "held",
+      "model": "original",
+      "budget": 1.0,
+      "arm": "N",
+      "operating": true,
+      "passes": false
+    },
+    {
+      "period": "held",
+      "model": "original",
+      "budget": 1.5,
+      "arm": "F",
+      "operating": true,
+      "passes": false
+    },
+    {
+      "period": "held",
+      "model": "original",
+      "budget": 1.5,
+      "arm": "N",
+      "operating": true,
+      "passes": false
+    },
+    {
+      "period": "held",
+      "model": "refits",
+      "budget": 1.0,
+      "arm": "F",
+      "operating": true,
+      "passes": false
+    },
+    {
+      "period": "held",
+      "model": "refits",
+      "budget": 1.0,
+      "arm": "N",
+      "operating": true,
+      "passes": false
+    },
+    {
+      "period": "held",
+      "model": "refits",
+      "budget": 1.5,
+      "arm": "F",
+      "operating": true,
+      "passes": false
+    },
+    {
+      "period": "held",
+      "model": "refits",
+      "budget": 1.5,
+      "arm": "N",
+      "operating": false,
+      "passes": false
+    },
+    {
+      "period": "dev_raw",
+      "model": "original",
+      "budget": 1.0,
+      "arm": "F",
+      "operating": false,
+      "passes": false
+    },
+    {
+      "period": "dev_raw",
+      "model": "original",
+      "budget": 1.0,
+      "arm": "N",
+      "operating": false,
+      "passes": false
+    },
+    {
+      "period": "dev_raw",
+      "model": "original",
+      "budget": 1.5,
+      "arm": "F",
+      "operating": false,
+      "passes": false
+    },
+    {
+      "period": "dev_raw",
+      "model": "original",
+      "budget": 1.5,
+      "arm": "N",
+      "operating": false,
+      "passes": false
+    },
+    {
+      "period": "dev_raw",
+      "model": "refits",
+      "budget": 1.0,
+      "arm": "F",
+      "operating": false,
+      "passes": false
+    },
+    {
+      "period": "dev_raw",
+      "model": "refits",
+      "budget": 1.0,
+      "arm": "N",
+      "operating": false,
+      "passes": false
+    },
+    {
+      "period": "dev_raw",
+      "model": "refits",
+      "budget": 1.5,
+      "arm": "F",
+      "operating": false,
+      "passes": false
+    },
+    {
+      "period": "dev_raw",
+      "model": "refits",
+      "budget": 1.5,
+      "arm": "N",
+      "operating": false,
+      "passes": false
+    }
+  ]
+}
