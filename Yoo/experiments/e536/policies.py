@@ -51,6 +51,8 @@ def command(parent, prefix, slot, rule, state):
 class Study(last.Study):
     project = PROJECT
     methods = METHODS
+    rule_counts = {"fixed": 2, "water": 4, "stale": 5, "all": 5}
+    day_limits = {}
 
     def __init__(self, root, seed, pilot):
         self.plans = {}
@@ -85,6 +87,11 @@ class Study(last.Study):
             self.routes[key] = np.searchsorted(bank_masks, masks)
         return self.routes[key]
 
+    def select_candidate(self, method, date, stage, costs, volumes, counts):
+        score = seq.cal.scores(costs, volumes)
+        violation, air = fb.prior.direct.scores(score)
+        return min(range(len(air)), key=lambda i: (violation[i], air[i]))
+
     def start(self, method, date, stage, original, x):
         primary = guard.option.Study.begin(self, "flex", date, stage, original, x)
         parent, frozen, first, n = primary
@@ -95,20 +102,19 @@ class Study(last.Study):
         prefixes = [first % 4]
         if proposal[2] % 4 != prefixes[0]:
             prefixes.append(proposal[2] % 4)
-        n_rules = {"fixed": 2, "water": 4, "stale": 5, "all": 5}[method]
+        n_rules = self.rule_counts[method]
         options = sorted(product(prefixes, range(n_rules), range(n_rules)),
                          key=lambda o: (int(o[1] >= 2) + int(o[2] >= 2), o[0] != prefixes[0], o[1:]))
-        costs, volumes = [], []
+        costs, volumes, counts = [], [], []
         for world in fb.pi.WORLDS:
             bank = self.banks[world, original % 2]
-            near, _ = self.neighbors(bank, "observed", date, stage, x)
+            near, _ = self.neighbors(bank, "observed", date, stage, x, self.day_limits.get(method, 5))
             columns = np.array([self.donor_paths(world, parent, p, method == "stale", a, b)[near]
                                 for p, a, b in options])
+            counts.append(len(near))
             costs.append(bank.delta[near, columns].mean(axis=1))
             volumes.append(bank.volume[near].mean(0))
-        score = seq.cal.scores(np.stack(costs), np.stack(volumes))
-        violation, air = fb.prior.direct.scores(score)
-        best = min(range(len(options)), key=lambda i: (violation[i], air[i]))
+        best = self.select_candidate(method, date, stage, np.stack(costs), np.stack(volumes), counts)
         p, a, b = options[best]
         key = method, date, stage, parent, p, tuple(x)
         assert self.plans.setdefault(key, (a, b)) == (a, b)

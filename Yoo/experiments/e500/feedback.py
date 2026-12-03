@@ -111,7 +111,7 @@ class Study:
             delta=(planner.contrast.physical(chosen)-neutral).swapaxes(0,1)
             self.banks[world,bit]=Bank(dates,x,delta,neutral[...,0])
 
-    def neighbors(self, bank, method, date, stage, x):
+    def neighbors(self, bank, method, date, stage, x, max_dates=5):
         days=bank.days
         blocked=np.array(self.study.dates[stage],dtype="datetime64[D]")
         banned=np.unique(np.r_[blocked-1,blocked,blocked+1])
@@ -124,7 +124,7 @@ class Study:
         dist=np.square((hist-x)/scale).sum(1)
         order=keep[np.argsort(dist,kind="stable")]
         _,first=np.unique(days[order],return_index=True)
-        near=order[np.sort(first)[:5]]
+        near=order[np.sort(first)[:max_dates]]
         assert len(near)==len(np.unique(days[near])) and (days[near]+1<date).all()
         return near, (bank.x[method][near]-x)/scale
 
