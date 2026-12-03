@@ -1,6 +1,7 @@
 """Frozen surrogate-trained encoders and forward prediction of measured violations."""
 from pathlib import Path
 import csv
+import importlib.util
 import json
 import os
 import sys
@@ -15,8 +16,9 @@ from sklearn.preprocessing import StandardScaler
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "e1112"))
 from supervised import ROOT, T, features
-sys.path.insert(0, str(HERE.parent / "e1121"))
-from report import weights
+spec = importlib.util.spec_from_file_location("date_blocks", HERE.parent / "e1121/report.py")
+blocks = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(blocks)
 
 OUT = Path(os.environ.get("E1180_OUT", ROOT / "e1180"))
 TABLES = Path(os.environ.get("E1180_TABLES", HERE))
@@ -104,7 +106,7 @@ def main():
                         seed_predictions=per_seed, times=TIMES, arms=ARMS)
     levels, contrasts = [], []
     for period, section in (("early", slice(0, 27)), ("late", slice(27, 54))):
-        w = weights(days[81:][section])
+        w = blocks.weights(days[81:][section])
         for k, outcome in enumerate(("NH4", "DO")):
             truth = y[81:][section, :, k]
             eligible = safe[81:][section, :, k]
