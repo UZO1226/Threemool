@@ -136,3 +136,5 @@ if __name__=="__main__":
             if name=="metrics":
                 table.groupby(["seed","method","stage"]).half.all().unstack().to_csv(HERE/"by_seed.csv")
                 rp.policies.guard.six_conditions(table.rename(columns={"saving":"saving_pct"})).to_csv(HERE/"six_conditions.csv",index=False)
+        from e555.accuracy import report
+        report(a.root)
