@@ -7,7 +7,9 @@
       "N": true,
       "L": true
     },
-    "F_additional_gain": true
+    "F_additional_gain": true,
+    "comparison_includes_neutral_reference": true,
+    "interpretation": "\uc6b4\uc804\uc810 \uc120\ud0dd \uc808\ucc28\ub97c \ud3ec\ud568\ud55c \ub4f1\ub85d \ube44\uad50. \ud45c\ud604 \uace0\uc720 \ud6a8\uacfc\ub294 \ubbf8\ud655\uc778."
   },
   "point": {
     "F_saves_within_caps": false,
@@ -17,6 +19,8 @@
       "N": false,
       "L": true
     },
-    "F_additional_gain": false
+    "F_additional_gain": false,
+    "comparison_includes_neutral_reference": false,
+    "interpretation": "\uc6b4\uc804\uc810 \uc120\ud0dd \uc808\ucc28\ub97c \ud3ec\ud568\ud55c \ub4f1\ub85d \ube44\uad50. \ud45c\ud604 \uace0\uc720 \ud6a8\uacfc\ub294 \ubbf8\ud655\uc778."
   }
 }
