@@ -67,9 +67,9 @@ class Study(policies.Study):
 
 
 def audit(root, log, metrics):
-    counts, phases = [], []
+    counts, phases, observations = [], [], []
     reference = pd.read_csv(HERE.parent/"e536"/"decisions.csv").query("method=='all'").set_index(
-        ["seed", "stage", "world", "day", "member"])
+        ["seed", "stage", "world", "day", "member"]).sort_index()
     for (seed, stage, world), group in log.groupby(["seed", "stage", "world"]):
         name = f"{stage}_{world}"
         with np.load(root/"e416_four_flow_choices"/f"s{seed}"/f"{name}.npz") as f:
@@ -88,6 +88,7 @@ def audit(root, log, metrics):
             np.testing.assert_array_equal(d[["parent","at45","neighbors"]],ref[["parent","at45","neighbors"]])
             changed = {2: 0, 3: 0}
             edited = {2: 0, 3: 0}
+            monitored = {2: [], 3: []}
             for key in d[d.neighbors>0].index:
                 cur, orig = d.loc[key], ref.loc[key]
                 r = row_map[key]
@@ -105,10 +106,20 @@ def audit(root, log, metrics):
                     gate = {"base": False, "low": True, "current": o[j] >= 2, "trend": oxy_warn,
                             "protected": oxy_warn and not nh_warn, "only60": slot==2 and oxy_warn and not nh_warn,
                             "only75": slot==3 and oxy_warn and not nh_warn}[method]
+                    if method == "base":
+                        monitored[slot].append((o[j], max(o[j],o[j]+delta[1]), oxy_warn, nh_warn, (nominal >> slot) & 1))
                     expected = allowed_action(0,state,int(cur.parent),prefix,slot) if gate else nominal
                     assert expected == (mask % (2 << slot))
                     edited[slot] += nominal != expected
                     changed[slot] += paths[nominal,r,j+1,0] != a[j+1]
+            if method == "base":
+                for slot, values in monitored.items():
+                    if values:
+                        oxy, projected, warn, ammonia, high = np.asarray(values).T
+                        observations.append(dict(seed=seed,stage=stage,world=world,minute=30+15*slot,
+                                                 n=len(values),max_do=oxy.max(),max_now_or_next=projected.max(),
+                                                 warned=int(warn.sum()),with_high=int((warn*high).sum()),
+                                                 unprotected_high=int((warn*high*(1-ammonia)).sum())))
             counts.append(dict(seed=seed,stage=stage,world=world,method=method,edit60=edited[2],edit75=edited[3],
                                flow60=changed[2],flow75=changed[3]))
             with np.load(root/PROJECT/f"s{seed}"/f"{name}_{method}.npz") as f:
@@ -130,7 +141,7 @@ def audit(root, log, metrics):
                     end = 95 if phase=="later_day" else 120
                     line = metrics.loc[seed,stage,world,method,end]
                     np.testing.assert_allclose(total,line[["air","nh","do"]].to_numpy(float),rtol=0,atol=1e-8)
-    return pd.DataFrame(counts), pd.DataFrame(phases)
+    return pd.DataFrame(counts), pd.DataFrame(phases), pd.DataFrame(observations)
 
 
 def collect(root):
@@ -141,8 +152,9 @@ def collect(root):
     metrics.to_csv(HERE/"metrics.csv",index=False)
     log.to_csv(HERE/"decisions.csv",index=False)
     policies.guard.verify(root,HERE,PROJECT,METHODS,[("base",m) for m in METHODS[1:]])
-    activity, phases = audit(root,log,metrics.set_index(["seed","stage","world","method","end"]))
+    activity, phases, observed = audit(root,log,metrics.set_index(["seed","stage","world","method","end"]))
     activity.to_csv(HERE/"activity.csv",index=False)
+    observed.to_csv(HERE/"observations.csv",index=False)
     phases.to_csv(HERE/"phases.csv",index=False)
     policies.guard.six_conditions(metrics).to_csv(HERE/"six_conditions.csv",index=False)
     metrics.groupby(["seed","method","stage"]).half.all().unstack().to_csv(HERE/"by_seed.csv")
