@@ -20,6 +20,12 @@ def summarize():
         means=np.einsum('bd,adk->bak',stats.weights(ds),panel)
         d=means-means[:,:1]
         d[:,:,0]*=-100/means[:,:1,0]
+        # 초과 시간은 15분 단위 관측의 평균이다. 경계에 정확히 놓인
+        # 유리수를 부동소수점 덧셈 순서에 따라 위반으로 분류하지 않는다.
+        for k in (2,3):
+            exact_limit=stats.LIMIT[k-1]
+            values=d[:,:,k]
+            values[np.abs(values-exact_limit)<1e-12]=exact_limit
         cap=np.stack([capacity(d[:,1+5*i:6+5*i]) for i in range(2+len(SEEDS))])
         gains=cap[2:]-cap[0]
         actual=cap[1]-cap[0]
