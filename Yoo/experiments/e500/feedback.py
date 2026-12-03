@@ -134,6 +134,9 @@ class Study:
     def decision_inputs(self, values, case, rows, plan, base, candidate, accepted):
         return values
 
+    def probe_inputs(self, values, dates, step, previous, current):
+        return values
+
     def live(self,case,stage,world,plan,method):
         start=np.where(case.code>0,12+6*((case.code-1)//3),120)
         dates=case.day.astype("datetime64[D]")
@@ -168,6 +171,7 @@ class Study:
                 if method!="unchanged":
                     values=columns(common[rows],before[rows],predicted[rows],after,self.feature_method(method))
                     values=self.decision_inputs(values,case,rows,plan,base,candidate,accepted)
+                    values=self.probe_inputs(values,dates[rows],t,case.sensors[0,rows],obs[rows])
                     for i,r in enumerate(rows):
                         chosen,count=self.choose(method,dates[r],stage,int(plan[r]),values[i])
                         assert (chosen%2)==(plan[r]%2)
