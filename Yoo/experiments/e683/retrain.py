@@ -1,8 +1,10 @@
 """Fit the 45, 60, and 75 minute decisions using completed paired response trajectories."""
 from argparse import ArgumentParser
+from hashlib import sha256
 from pathlib import Path
 import sys
 from types import SimpleNamespace
+from tempfile import TemporaryDirectory
 
 import numpy as np
 import pandas as pd
@@ -11,6 +13,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent/"e682"))
 from contexts import BOTH, CONTEXTS, prior, native, read
 from e672.prices import learn, metrics
+from e683.controller import Controller, fit_controller
 
 KEY = prior.KEY
 MODES = ("low_full","first_full","requested")
@@ -54,7 +57,7 @@ def augment(bank,x,donor,extra,base):
 
 
 def weekly(bank,x,cuts,calendar,only_rows=None):
-    logs,training = [],[]
+    logs,training,controllers = [],[],{}
     dates = pd.to_datetime(bank.frame.day)
     for cut,rows in calendar.groupby(cuts).indices.items():
         if only_rows is not None:
@@ -63,13 +66,38 @@ def weekly(bank,x,cuts,calendar,only_rows=None):
                 continue
         before = dates+pd.Timedelta(days=1)<pd.Timestamp(cut)
         past = np.flatnonzero(before & bank.frame.stage.isin(("fit","aux")))
-        arms,steps,_ = learn(bank,x,past,rows)
+        # Only fully observed past data enter fitting and constraint-price selection.
+        history = SimpleNamespace(frame=bank.frame.iloc[past].reset_index(drop=True),
+                                  base=bank.base[past],delta=bank.delta[past])
+        historical_x = x[past]
+        fitted,steps,archive = learn(history,historical_x,np.arange(len(past)),np.empty(0,int))
         selected = [s for s in steps if s["mode"]=="pool" and s.get("chosen",False)]
         assert len(selected)==int(bank.frame.iloc[past].query("active").day.nunique()>=2)
         step = selected[0]["step"] if selected else -1
-        logs.append(calendar.iloc[rows][KEY+["active"]].assign(row=rows,cutoff=cut,arm=arms["pool"][rows],step=step))
+        price = archive["pool_prices"][step] if selected else None
+        model = fit_controller(history,historical_x,price)
+        historic = model.follow(len(past),lambda r,b,k: historical_x[r,b,:k])
+        np.testing.assert_array_equal(historic,fitted["pool"])
+        controllers[cut] = model
+        arms = model.follow(len(rows),lambda r,b,k: x[rows[r],b,:k])
+        logs.append(calendar.iloc[rows][KEY+["active"]].assign(row=rows,cutoff=cut,arm=arms,step=step))
         training.extend(dict(cutoff=cut,**s) for s in steps if s["mode"]=="pool")
-    return pd.concat(logs).sort_values("row"),training
+    return pd.concat(logs).sort_values("row"),training,controllers
+
+
+def check_and_save(programs,log,x,path):
+    arrays = {k:data for prefix,model in programs.items() for k,data in model.arrays(prefix).items()}
+    with TemporaryDirectory(dir=path.parent) as directory:
+        temp = Path(directory)/path.name
+        np.savez_compressed(temp,**arrays)
+        with np.load(temp) as archive:
+            for (cut,ctx),g in log.groupby(["cutoff","training_context"]):
+                prefix = f"{'native' if ctx<0 else ctx}_{cut}"
+                model = Controller.restore(archive,prefix)
+                r = g.row.to_numpy()
+                np.testing.assert_array_equal(model.follow(len(r),lambda i,b,k: x[r[i],b,:k]),g.arm)
+        temp.replace(path)
+    (HERE/(path.stem+".sha256")).write_text(f"{sha256(path.read_bytes()).hexdigest()}  {path.name}\n")
 
 
 def score(bank,log):
@@ -84,7 +112,7 @@ def run(root,native_only,pilot):
     x,context = native(root,bank)
     calendar = bank.frame
     selected = np.flatnonzero((cuts=="2021-07-26") & (calendar.seed==11)) if pilot else None
-    original,training = weekly(bank,x,cuts,calendar)
+    original,training,models = weekly(bank,x,cuts,calendar)
     archive = pd.read_csv(HERE.parent/"e672/decisions.csv").query("mode=='pool'").set_index(KEY)
     np.testing.assert_array_equal(original.arm,archive.loc[pd.MultiIndex.from_frame(original[KEY]),"arm"])
     steps = pd.DataFrame(training)
@@ -105,7 +133,11 @@ def run(root,native_only,pilot):
     logs = [original]
     records = [dict(context="native",**row) for row in training]
     print(len(original),"native evaluations and",len(ref),"physical endpoints matched",flush=True)
+    programs = {f"native_{cut}":model for cut,model in models.items()}
+    destination = root/"e683_retrained_controllers"
+    destination.mkdir(exist_ok=True)
     if native_only:
+        check_and_save(programs,original,x,destination/"native_controllers.npz")
         return
     donors = read(root)
     extra,base = neutral_days(root)
@@ -122,7 +154,8 @@ def run(root,native_only,pilot):
         if not use.any():
             continue
         joined,all_x = augment(bank,x,donor,extra,base)
-        full,training = weekly(joined,all_x,cuts,calendar,selected)
+        full,training,models = weekly(joined,all_x,cuts,calendar,selected)
+        programs.update({f"{c}_{cut}":model for cut,model in models.items()})
         records.extend(dict(context=c,**s) for s in training)
         for mode,keep in zip(MODES,use):
             matched = full.loc[keep[full.row.to_numpy()]]
@@ -137,6 +170,7 @@ def run(root,native_only,pilot):
     assert not log.duplicated(["mode","row"]).any() and len(log)==4*len(calendar)
     table,seeds = score(bank,log)
     print(seeds.groupby(["mode","control"])[["fit","check","both"]].sum().to_string())
+    check_and_save(programs,log,x,destination/"controllers.npz")
     for name,frame in (("decisions",log),("training",pd.DataFrame(records)),("metrics",table),("by_seed",seeds)):
         frame.to_csv(HERE/f"{name}.csv",index=False)
 

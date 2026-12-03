@@ -14,7 +14,7 @@ pi = native.pi
 PROJECT = "e680_physical_action_branches"
 
 
-def simulate(study,world,dates,code,high30,allow_low,allow_high,arm,following=None,*,return_audit=False):
+def simulate(study,world,dates,code,high30,allow_low,allow_high,arm,following=None,*,return_audit=False,choose_at=None):
     assert (allow_low|allow_high).all()
     assert np.isin(arm,np.arange(12)).all()
     start = np.where(code>0,12+6*((code-1)//3),200)
@@ -27,6 +27,14 @@ def simulate(study,world,dates,code,high30,allow_low,allow_high,arm,following=No
     ends = np.full((len(code),2),np.nan)
 
     def target(t,obs,history,base,goal):
+        if choose_at is not None:
+            for offset,choices,count in ((3,rank,3),(4,high60,2),(5,correct,2)):
+                rows = np.flatnonzero(start+offset==t)
+                if len(rows):
+                    # Deliver only the two actual readings preceding this supply decision.
+                    picked = choose_at(15*offset,rows,history[-2][rows],history[-1][rows])
+                    assert picked.shape==rows.shape and np.isin(picked,np.arange(count)).all()
+                    choices[rows] = picked
         after = t-start-5
         now = after==0
         sign[now] = np.sign(obs[now,0].astype(float)-native.endpoint.SETPOINT)
