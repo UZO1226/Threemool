@@ -1,0 +1,17 @@
+seed,stage,removed,members,period,daily
+10,check,0,none,True,True
+10,fit,0,none,True,True
+11,check,0,none,True,True
+11,fit,0,none,True,True
+12,check,0,none,True,True
+12,check,1,2021-08-08/0,True,False
+12,check,1,2021-08-08/2,True,False
+12,check,1,2021-08-08/4,True,False
+12,check,2,"2021-08-08/0,2021-08-08/2",True,False
+12,check,2,"2021-08-08/0,2021-08-08/4",True,False
+12,check,2,"2021-08-08/2,2021-08-08/4",True,False
+12,check,3,"2021-08-08/0,2021-08-08/2,2021-08-08/4",True,False
+12,fit,0,none,True,True
+13,fit,0,none,True,True
+14,check,0,none,True,True
+14,fit,0,none,True,True
