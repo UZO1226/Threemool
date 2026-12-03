@@ -32,8 +32,8 @@ class Features:
         return x.cpu().numpy().astype(np.float64)
 
 
-def teacher(env, episodes, world, group):
-    with np.load(old.root/'e1218'/f'{world}_{group}_full.npz') as z:
+def teacher(env, episodes, world, group, teacher_arm='full'):
+    with np.load(old.root/'e1218'/f'{world}_{group}_{teacher_arm}.npz') as z:
         mask = np.isin(z['day'],[day for day,_ in episodes])
         np.testing.assert_array_equal(z['day'][mask],[day for day,_ in episodes])
         np.testing.assert_array_equal(z['member'][mask],[m for _,m in episodes])
