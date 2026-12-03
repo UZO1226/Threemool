@@ -169,9 +169,14 @@ for b in (1.0, 1.5):
     for arm in ("nearest", "outcome5", "outcome1", "own_day"):
         for m in ("air_pct", "nh", "nh_minutes"):
             row(20, 1144, "neighbor_audit.csv", dict(budget=b,method=arm,metric=m), "point,lo,hi,valid")
-assert {int(c[1][1:5]) for c in cells} == set(range(1107, 1142)) | {1143, 1144}
+for b in (1.0,1.5):
+    for arm in ("full","persist","clock"):
+        for metric in ("nh","nh_minutes","do_minutes"):
+            row(21,1145,"gains.csv",dict(block="all",arm=arm,budget=b,metric=metric),"point,lo,hi,valid")
+row(21,1145,"review_rank.csv",dict(condition="z_persist minus persist"))
+assert {int(c[1][1:5]) for c in cells} == set(range(1107, 1142)) | {1143, 1144, 1145}
 with (OUTPUT / "evidence.csv").open("w") as dest:
     writer = csv.writer(dest, lineterminator="\n")
     writer.writerow(["claim", "original", "selector", "field", "value"])
     writer.writerows(cells)
-print(f"{len(cells)} source cells across 37 experiments")
+print(f"{len(cells)} source cells across 38 experiments")
