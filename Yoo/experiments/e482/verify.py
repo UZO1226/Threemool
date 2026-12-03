@@ -18,7 +18,7 @@ def run(root):
     audit.check(root,HERE,project,METHODS)
     timing = pd.read_csv(HERE.parent/"e478"/"timing.csv").set_index(["seed","stage","day"])
     rules = pd.read_csv(HERE/"rules.csv",keep_default_na=False).set_index(["seed","stage","day","method"])
-    rows = []
+    rows, comparisons = [], []
     for seed in range(10,15):
         for stage in ("fit","check"):
             for world in ("raw","refit"):
@@ -26,13 +26,20 @@ def run(root):
                 with np.load(root/"e416_four_flow_choices"/f"s{seed}"/f"{prefix}.npz") as tree:
                     day, member, code = tree["day"], tree["member"], tree["code"]
                     flow, path = tree["sensors"][0,:,5], tree["paths"][0]
-                saved = {}
+                saved, traces = {}, {}
                 for method in METHODS:
                     with np.load(root/project/f"s{seed}"/f"{prefix}_{method}.npz") as out:
                         np.testing.assert_array_equal(day,out["day"])
                         np.testing.assert_array_equal(member,out["member"])
                         saved[method] = out["mask"]
+                        traces[method] = out["trace"]
                         assert (out["mask"][code==0]==0).all()
+                for comparison in ("load","nh","quartile"):
+                    requested = saved["joint"] != saved[comparison]
+                    realized = (traces["joint"] != traces[comparison]).any(axis=(1,2))
+                    assert (~realized | requested).all() and (~requested | (code>0)).all()
+                    comparisons.append(dict(seed=seed,stage=stage,world=world,comparison=comparison,
+                                            active=int((code>0).sum()),commands=int(requested.sum()),paths=int(realized.sum())))
                 for i in np.flatnonzero(code>0):
                     source = timing.loc[(seed,stage,day[i])]
                     step = int(source.step)
@@ -54,8 +61,9 @@ def run(root):
                         masks[method] = saved[method][i]
                         assert masks[method]==options[group]
                     rows.append(dict(seed=seed,stage=stage,world=world,day=day[i],member=member[i],
-                                     load=load,nh_increased=increased,**masks))
+                                     inlet_load=load,nh_increased=increased,**masks))
     pd.DataFrame(rows).to_csv(HERE/"decisions.csv",index=False)
+    pd.DataFrame(comparisons).to_csv(HERE/"comparisons.csv",index=False)
 
 
 if __name__=="__main__":
