@@ -59,7 +59,7 @@ def load(root):
     return cases
 
 
-def forecast(cases):
+def forecast(cases, methods=WIDTH):
     frames, fulls, delayed, volumes = [], [], [], []
     for (_,stage,_),(g,_,full,recovery,base) in cases.items():
         if stage=="fit":
@@ -74,8 +74,10 @@ def forecast(cases):
     full, recovery, base = map(np.concatenate,(fulls,delayed,volumes))
 
     @lru_cache(None)
-    def memory(cutoff,parent):
+    def memory(cutoff,parent,omitted):
         eligible = (days+1<cutoff)&(frame.parent.to_numpy()==parent)
+        if omitted is not None:
+            eligible &= days!=omitted
         if not eligible.any():
             return None
         groups = []
@@ -87,13 +89,14 @@ def forecast(cases):
             groups.append([(day,index[days[index]==day]) for day in dates])
         return x[eligible].std(axis=0),groups
 
-    def predict(cutoff,parent,query):
-        saved = memory(cutoff,parent)
+    def predict(cutoff,parent,query,omitted=None):
+        saved = memory(cutoff,parent,omitted)
         if saved is None:
             return {}
         scale, groups = saved
         answer = {}
-        for method,width in WIDTH.items():
+        for method in methods:
+            width = WIDTH[method]
             by_world, logs = [], []
             varying = scale[:width]>0
             for group in groups:
@@ -111,6 +114,20 @@ def forecast(cases):
             answer[method] = (*[np.stack(values) for values in zip(*by_world)],logs)
         return answer
     return predict
+
+
+def scores(forecasts, name, anchor):
+    initial, delayed, volume, _ = forecasts["current"]
+    _, updated, _, days = forecasts[name]
+    # Change only the candidate's delayed effect relative to this query's anchor.
+    adjustment = updated-delayed
+    estimated = initial + adjustment-adjustment[:,anchor:anchor+1]
+    np.testing.assert_allclose(estimated[:,anchor],initial[:,anchor],rtol=0,atol=1e-9)
+    scaled = estimated.copy()
+    scaled[...,0] *= 100/volume[:,None,:]
+    norm = (scaled.transpose(1,0,2,3).reshape(9,4,4)-part.LIMIT)/part.late.tree.SCALE
+    violation,air = part.late.tree.direct.scores(norm)
+    return violation,air,updated,days
 
 
 def run(root,pilot):
@@ -131,16 +148,7 @@ def run(root,pilot):
             for name in WIDTH:
                 selected,days = anchor,["",""]
                 if forecasts:
-                    initial, delayed, volume, _ = forecasts["current"]
-                    _, updated, _, days = forecasts[name]
-                    # Change only the candidate's delayed effect relative to this query's anchor.
-                    adjustment = updated-delayed
-                    estimated = initial + adjustment-adjustment[:,anchor:anchor+1]
-                    np.testing.assert_allclose(estimated[:,anchor],initial[:,anchor],rtol=0,atol=1e-9)
-                    scaled = estimated.copy()
-                    scaled[...,0] *= 100/volume[:,None,:]
-                    norm = (scaled.transpose(1,0,2,3).reshape(9,4,4)-part.LIMIT)/part.late.tree.SCALE
-                    violation,air = part.late.tree.direct.scores(norm)
+                    violation,air,updated,days = scores(forecasts,name,anchor)
                     selected = min(menu,key=lambda a:(violation[a],air[a],a!=anchor,a))
                     wi = mixture.WORLDS.index(world)
                     for a in menu[menu!=anchor]:
