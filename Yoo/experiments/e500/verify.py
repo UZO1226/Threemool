@@ -15,9 +15,12 @@ def integrate(trace,end):
     return np.array([.25*a.sum(),15*(n>4).sum(),15*(o>2).sum(),n.sum()/end])/len(trace)
 
 
-def verify(root):
-    summary=pd.read_csv(HERE/"metrics.csv").set_index(["seed","stage","world","method","end"])
-    decisions=pd.read_csv(HERE/"decisions.csv").set_index(["seed","stage","world","method"]).sort_index()
+COMPARISONS = (("forecast","observed"),("forecast","innovation"),("prior","observed"),("observed","innovation"))
+
+
+def verify(root, here=HERE, project=PROJECT, methods=METHODS, pairs=COMPARISONS):
+    summary=pd.read_csv(here/"metrics.csv").set_index(["seed","stage","world","method","end"])
+    decisions=pd.read_csv(here/"decisions.csv").set_index(["seed","stage","world","method"]).sort_index()
     comparisons=[]
     for seed in range(10,15):
         folder=f"s{seed}"
@@ -36,8 +39,8 @@ def verify(root):
                 active=rows[code>0]
                 step=15+6*((code[active]-1)//3)
                 saved={}
-                for method in METHODS:
-                    with np.load(root/PROJECT/folder/f"{name}_{method}.npz") as f:
+                for method in methods:
+                    with np.load(root/project/folder/f"{name}_{method}.npz") as f:
                         picks,trace=f["mask"],f["trace"]
                         np.testing.assert_array_equal(f["day"],day)
                         np.testing.assert_array_equal(f["member"],member)
@@ -62,14 +65,14 @@ def verify(root):
                         np.testing.assert_allclose([*diff,pct],record[["air","nh","do","mean_nh","saving_pct"]].to_numpy(float),atol=1e-8,rtol=0)
                         assert record.half==((diff[1:]<=np.array([0.,0.,.05])+1e-9).all() and pct>=.5-1e-9)
                     saved[method]=picks,trace
-                for first,second in (("forecast","observed"),("forecast","innovation"),("prior","observed"),("observed","innovation")):
+                for first,second in pairs:
                     a,b=saved[first],saved[second]
                     mask=a[0]!=b[0]
                     changed=(a[1]!=b[1]).any(axis=(1,2))
                     assert (~changed|mask).all()
                     comparisons.append(dict(seed=seed,stage=stage,world=world,first=first,second=second,
                                             masks=int(mask.sum()),paths=int(changed.sum())))
-    pd.DataFrame(comparisons).to_csv(HERE/"comparisons.csv",index=False)
+    pd.DataFrame(comparisons).to_csv(here/"comparisons.csv",index=False)
 
 
 if __name__=="__main__":

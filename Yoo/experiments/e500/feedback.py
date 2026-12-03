@@ -130,6 +130,9 @@ class Study:
         _,(j,)=prior.direct.best_index(np.concatenate(scores,axis=1))
         return int(masks[j]),min(counts)
 
+    def decision_inputs(self, values, case, rows, plan, base, candidate, accepted):
+        return values
+
     def live(self,case,stage,world,plan,method):
         start=np.where(case.code>0,12+6*((case.code-1)//3),120)
         dates=case.day.astype("datetime64[D]")
@@ -163,6 +166,7 @@ class Study:
                 np.testing.assert_array_equal(common[rows,-1],log[-1][rows,0])
                 if method!="unchanged":
                     values=columns(common[rows],before[rows],predicted[rows],after,self.feature_method(method))
+                    values=self.decision_inputs(values,case,rows,plan,base,candidate,accepted)
                     for i,r in enumerate(rows):
                         chosen,count=self.choose(method,dates[r],stage,int(plan[r]),values[i])
                         assert (chosen%2)==(plan[r]%2)
