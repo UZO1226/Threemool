@@ -1,0 +1,5 @@
+scope,budget,status,supported,air_pct,nh,nh_minutes,do_minutes,t,gain_nh,gain_minutes,dual_t
+common,1.0,Optimization terminated successfully. (HiGHS Status 7: Optimal),False,1.0,0.05,3.5089848701203934,-1.7966343018182904,-0.6521083075093558,-0.007311988259033203,-2.807688546220837,-0.6521083075093561
+clairvoyant,1.0,Optimization terminated successfully. (HiGHS Status 7: Optimal),True,1.0,-0.18237529443680858,-18.73148148148148,-3.574074074074074,4.501266123555507,0.22506330617777537,19.432777805381036,4.5012661204791184
+common,1.5,The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is Infeasible),False,,,,,,,,
+clairvoyant,1.5,Optimization terminated successfully. (HiGHS Status 7: Optimal),True,1.4999999999999978,-0.18817402837442862,-20.794770282854245,-3.992872265038014,5.07168980489156,0.253584490244578,21.83644228169921,5.071689820265638
