@@ -38,7 +38,7 @@ def load(root, seeds):
                 assert g.loc[active, "change_nh"].notna().all()
                 assert (g.parent.notna() == active).all()
                 f = g[keys].assign(seed=seed, stage=stage, parent=g.parent.fillna(-1).astype(int),
-                                   delivery=np.where(active, tag.delivery, -1),
+                                   change_nh=g.change_nh, delivery=np.where(active, tag.delivery, -1),
                                    rising=np.where(active, g.change_nh > 0, -1))
                 frames.append(f)
                 bank[seed, stage, world] = delta, base
