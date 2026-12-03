@@ -143,9 +143,16 @@ for period in ("train", "held", "dev_raw"):
     for contrast, claim in (("U-N", 1), ("N-F", 7), ("H-F", 7)):
         row(claim, 1139, "contrasts.csv", dict(period=period,budget=1.0,contrast=contrast), "point,lo,hi,valid")
 
-assert {int(c[1][1:5]) for c in cells} == set(range(1107, 1140))
+for period in ("train", "held", "dev_raw"):
+    row(2, 1139, "operating.csv", dict(period=period,arm="N",setting=25), "cut_fraction")
+    for contrast in ("N-F", "H-F"):
+        row(7, 1139, "contrasts.csv", dict(period=period,budget=1.5,contrast=contrast), "point,lo,hi,valid")
+for model in ("original", "refits", "original_minus_refits"):
+    row(7, 1140, "gaps.csv", dict(period="train",budget=1.0,model=model,contrast="N-F"), "point,lo,hi,valid")
+
+assert {int(c[1][1:5]) for c in cells} == set(range(1107, 1141))
 with (OUTPUT / "evidence.csv").open("w") as dest:
     writer = csv.writer(dest, lineterminator="\n")
     writer.writerow(["claim", "original", "selector", "field", "value"])
     writer.writerows(cells)
-print(f"{len(cells)} source cells across 33 experiments")
+print(f"{len(cells)} source cells across 34 experiments")
