@@ -28,6 +28,31 @@ def six_conditions(metrics):
     table["recovered_air_nh"]=(table.saving_pct>1e-9)&(table.nh<=1e-9)
     return table[keys+["method","prior_pct","prior_nh","saving_pct","nh","do","mean_nh","recovered_air_nh","half"]]
 
+
+def do_opportunities(root,seed):
+    src=root/PROJECT/f"s{seed}"
+    pairs=pd.read_csv(src/"pairs.csv")
+    metrics=pd.read_csv(src/"metrics.csv").set_index(["stage","world","method","end"])
+    out=[]
+    for (stage,world,method,end),g in pairs[pairs.method!="anticipate"].groupby(["stage","world","method","end"]):
+        ids=["day","member"]
+        beneficial=g["do"] < -1e-9
+        selected=g["chosen"]==g["mask"]
+        scored=g.assign(best=g["do"].clip(upper=0),actual=beneficial,
+                        detected=beneficial & (g.pred_do < -1e-9),used=beneficial & selected)
+        events=scored.groupby(ids).agg(best=("best","min"),actual=("actual","any"),
+                                      detected=("detected","any"),used=("used","any"))
+        with np.load(src/f"{stage}_{world}_baseline.npz") as f:
+            n=len(f["day"])
+        current=metrics.loc[stage,world,method,end]["do"]
+        base=metrics.loc[stage,world,"baseline",end]["do"]
+        floor=base+events.best.sum()/n
+        assert floor <= current+1e-8
+        out.append(dict(seed=seed,stage=stage,world=world,method=method,end=end,total=n,
+                        can_improve=int(events.actual.sum()),detected=int(events.detected.sum()),
+                        used=int(events.used.sum()),base_do=base,actual_do=current,best_do_only=floor))
+    return pd.DataFrame(out)
+
 def audit(root,seed):
     folder=f"s{seed}"
     src=root/PROJECT/folder
@@ -115,3 +140,4 @@ if __name__=="__main__":
     if a.seed is None:
         pd.DataFrame(stats).to_csv(HERE/"changes.csv",index=False)
         six_conditions(pd.read_csv(HERE/"metrics.csv")).to_csv(HERE/"six_conditions.csv",index=False)
+        pd.concat([do_opportunities(a.root,s) for s in range(10,15)]).to_csv(HERE/"do_opportunities.csv",index=False)
