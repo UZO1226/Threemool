@@ -1,0 +1,11 @@
+seed,mode,check,fit
+10,calendar,True,False
+10,free,True,False
+11,calendar,False,False
+11,free,False,False
+12,calendar,True,False
+12,free,True,False
+13,calendar,True,False
+13,free,True,False
+14,calendar,True,False
+14,free,True,False

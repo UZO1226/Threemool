@@ -16,3 +16,4 @@ for group in '10 11' '12 13' '14'; do
     if (( failed )); then exit 1; fi
 done
 "$runner" "$script" "$root"
+"$runner" "$(dirname "$0")/verify.py" "$root"
