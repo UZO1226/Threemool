@@ -1,0 +1,13 @@
+stage,horizon,field,total,outcome_tie,score_only_tie,evaluable,correct
+check,hour,nh,132,132,0,0,0
+check,hour,do,132,132,0,0,0
+check,hour,combined,132,132,0,0,0
+check,morning,nh,132,126,0,6,5
+check,morning,do,132,131,0,1,1
+check,morning,combined,132,126,0,6,5
+fit,hour,nh,112,111,0,1,1
+fit,hour,do,112,112,0,0,0
+fit,hour,combined,112,111,0,1,1
+fit,morning,nh,112,108,0,4,3
+fit,morning,do,112,111,0,1,0
+fit,morning,combined,112,107,0,5,3
