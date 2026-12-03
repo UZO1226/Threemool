@@ -814,3 +814,18 @@ claim,original,selector,field,value
 23,e1147/rank.csv,"{""condition"": ""forest minus last""}",point,-0.06878952122854562
 23,e1147/rank.csv,"{""condition"": ""forest minus last""}",lo,-0.20512335775726961
 23,e1147/rank.csv,"{""condition"": ""forest minus last""}",hi,0.05094559528720859
+24,e1148/review_windows.csv,"{""arm"": ""last"", ""baseline"": ""N"", ""window"": 0}",point,0.05942465203723988
+24,e1148/review_windows.csv,"{""arm"": ""last"", ""baseline"": ""N"", ""window"": 0}",lo,-0.03677397798822301
+24,e1148/review_windows.csv,"{""arm"": ""last"", ""baseline"": ""N"", ""window"": 0}",hi,0.17344209147024528
+24,e1148/review_windows.csv,"{""arm"": ""mean"", ""baseline"": ""N"", ""window"": 0}",point,0.005250457517516923
+24,e1148/review_windows.csv,"{""arm"": ""mean"", ""baseline"": ""N"", ""window"": 0}",lo,-0.087628783053061
+24,e1148/review_windows.csv,"{""arm"": ""mean"", ""baseline"": ""N"", ""window"": 0}",hi,0.09554678427150315
+24,e1148/review_windows.csv,"{""arm"": ""simulated"", ""baseline"": ""N"", ""window"": 0}",point,-0.009364869191305759
+24,e1148/review_windows.csv,"{""arm"": ""simulated"", ""baseline"": ""N"", ""window"": 0}",lo,-0.10757671605281147
+24,e1148/review_windows.csv,"{""arm"": ""simulated"", ""baseline"": ""N"", ""window"": 0}",hi,0.08078772458937226
+24,e1148/review_windows.csv,"{""arm"": ""omit"", ""baseline"": ""N"", ""window"": 0}",point,-0.04045113838733105
+24,e1148/review_windows.csv,"{""arm"": ""omit"", ""baseline"": ""N"", ""window"": 0}",lo,-0.1318268486199241
+24,e1148/review_windows.csv,"{""arm"": ""omit"", ""baseline"": ""N"", ""window"": 0}",hi,0.05188765907283567
+24,e1148/ranks.csv,"{""condition"": ""measured minus simulated""}",point,0.1177845528455285
+24,e1148/ranks.csv,"{""condition"": ""measured minus simulated""}",lo,0.05940608764937441
+24,e1148/ranks.csv,"{""condition"": ""measured minus simulated""}",hi,0.1635118173071869
