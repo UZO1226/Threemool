@@ -66,7 +66,7 @@ def run(root,seed):
     low=root/"e538_late_oxygen_limit"/folder
     log=pd.read_csv(source/"decisions.csv").query("method=='all'")
     baseline=pd.read_csv(source/"metrics.csv").query("method=='all'")
-    records,witness,physical=[],[],[]
+    records,witness,physical,individual=[],[],[],[]
     menus={"hold":[("keep","keep")],"at60":[("keep","keep"),("low","keep")],
            "at75":[("keep","keep"),("keep","low")],"down":list(product(("keep","low"),repeat=2)),
            "both":FLAGS}
@@ -103,6 +103,24 @@ def run(root,seed):
                     witness.extend(dict(**key,day=d,member=j,raw=a,refit=b)
                                    for d,j,(a,b) in zip(*cases[0][:2],masks))
             assert vals[mode,True]<=vals[mode,False]+2e-7
+            separate = []
+            for w,world in enumerate(bound.edit.WORLDS):
+                case = cases[w]
+                menus_by_row = [np.unique(m) for m in arms[w][ids].T]
+                row = np.repeat(np.arange(len(case[0])), [len(m) for m in menus_by_row])
+                labels = np.concatenate(menus_by_row)
+                pick, value = bound.optimize(case[0],row,case[4][row,labels],False,solver_options=selection.schedule.OPTIONS)
+                separate.append(value)
+                report = dict(seed=seed,stage=stage,world=world,mode=mode,water=pick is not None)
+                if pick is not None:
+                    data = details(case,labels[pick])
+                    assert max(data["do_day"],data["do_total"],data["nh_total"])<=1e-8 and data["mean_nh"]<=.05+1e-8
+                    np.testing.assert_allclose(min(data["pct_day"],data["pct_total"]),value,atol=2e-7,rtol=0)
+                    report.update(data)
+                individual.append(report)
+            assert np.isfinite(min(separate)) == np.isfinite(vals[mode,False])
+            if np.isfinite(min(separate)):
+                np.testing.assert_allclose(min(separate),vals[mode,False],rtol=0,atol=2e-7)
         for shared in (True,False):
             for m in ("at60","at75"):
                 assert vals["hold",shared]<=vals[m,shared]+2e-7 and vals[m,shared]<=vals["down",shared]+2e-7
@@ -110,6 +128,7 @@ def run(root,seed):
     dst=root/PROJECT/folder
     dst.mkdir(exist_ok=True,parents=True)
     pd.DataFrame(records).to_csv(dst/"bounds.csv",index=False)
+    pd.DataFrame(individual).to_csv(dst/"individual.csv",index=False)
     pd.DataFrame(physical).to_csv(dst/"physical.csv",index=False)
     pd.DataFrame(witness,columns=["seed","stage","mode","shared","day","member","raw","refit"]).to_csv(dst/"witness.csv",index=False)
     print(seed,"two reference controllers, causal branch prefixes, directional bounds and water integrals verified",flush=True)
@@ -121,7 +140,7 @@ if __name__=="__main__":
     p.add_argument("--seed",type=int,choices=range(10,15))
     args=p.parse_args()
     if args.seed is None:
-        for name in ("bounds","physical","witness"):
+        for name in ("bounds","physical","witness","individual"):
             d=pd.concat([pd.read_csv(args.root/PROJECT/f"s{s}"/f"{name}.csv") for s in range(10,15)])
             d.to_csv(HERE/f"{name}.csv",index=False)
             if name=="bounds":
