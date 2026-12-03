@@ -2,12 +2,14 @@
 from argparse import ArgumentParser
 from hashlib import sha256
 from pathlib import Path
+import sys
 
 import numpy as np
 import pandas as pd
 
-from collect import HERE,PROJECT,verify
-from audit_pairs import count as audit_pairs
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from e681.collect import HERE,PROJECT,verify
+from e681.audit_pairs import count as audit_pairs
 
 
 def totals(x,end):
