@@ -32,7 +32,7 @@ def minimum(cost,changed,covered):
     rr,actions,values,penalties = [],[],[],[]
     for i in range(n):
         p = changed[i] & ~covered[i]
-        f = cost[i].reshape(9,-1)
+        f = cost[i].reshape(cost.shape[1],-1)
         _,ids = np.unique(np.column_stack((f,p)),axis=0,return_index=True)
         rr.extend([i]*len(ids))
         actions.extend(ids)
