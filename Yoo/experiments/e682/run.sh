@@ -9,4 +9,5 @@ export PYTHONPATH="$root/e113/accel-deps:/home/jio/fcsrl_src/FCSRL${PYTHONPATH:+
 nice -n 19 "$runner" -u "$here/route.py" "$root" "$@"
 if [ "$#" -eq 0 ]; then
     nice -n 19 "$runner" -u "$here/verify.py" "$root"
+    nice -n 19 "$runner" -u "$here/recovery_bound.py" "$root"
 fi
