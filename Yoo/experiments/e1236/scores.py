@@ -1,9 +1,10 @@
 """Compare each trio to its own solo members and to the original four."""
 from itertools import product
+from runpy import run_path
 import numpy as np
 import pandas as pd
 from omit import GROUPS, HERE, OUT, old, allowed_days, native
-from report import daily
+daily = run_path(str(HERE.parent / 'e1218' / 'report.py'))['daily']
 
 
 def main():
