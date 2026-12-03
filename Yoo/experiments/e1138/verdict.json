@@ -1,0 +1,26 @@
+{
+  "recorded": {
+    "q25_frequency_shift": 0.0,
+    "frequency_ok": true,
+    "both_positive": true,
+    "supported": true
+  },
+  "daily": {
+    "q25_frequency_shift": 0.01913580246913582,
+    "frequency_ok": true,
+    "both_positive": true,
+    "supported": true
+  },
+  "clock": {
+    "q25_frequency_shift": 0.1452160493827161,
+    "frequency_ok": false,
+    "both_positive": false,
+    "supported": false
+  },
+  "late": {
+    "q25_frequency_shift": 0.3645061728395063,
+    "frequency_ok": false,
+    "both_positive": true,
+    "supported": false
+  }
+}
