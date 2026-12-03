@@ -61,6 +61,7 @@ def main():
     ctx=pd.read_csv(OUT/'context.csv')
     train=json.loads((HERE.parent/'e30/data_manifest.json').read_text())['splits']['train']
     assert list(ctx.day)==train[148:161]+train[168:188]
+    data=data.loc[data.index.strftime('%Y-%m-%d').isin(ctx.day)]
     first=data.groupby(data.index.strftime('%Y-%m-%d')).apply(lambda rows: rows.nh4.loc[rows.index.min()])
     np.testing.assert_allclose(first.loc[ctx.day],ctx.first_nh)
     cutoff=np.median(first.loc[ctx.day[:16]])
