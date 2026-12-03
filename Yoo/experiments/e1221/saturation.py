@@ -72,7 +72,7 @@ def run(world, folder, days, records):
                          observed_mean=observed.mean() if n else np.nan,
                          observed_at_most_4=(observed <= 4).mean() if n else np.nan,
                          qualifies=date_count >= 5 and n > 0 and 2*surviving >= n))
-    np.savez_compressed(OUT/f'{world}.npz', features=features, post=post, measured=measured,
+    np.savez_compressed(OUT/f'{world}.npz', features=features, post=post, observations=measured,
                         day=[d for d,m in episodes], member=env.member, cap=cap, **deltas)
     return rows
 
