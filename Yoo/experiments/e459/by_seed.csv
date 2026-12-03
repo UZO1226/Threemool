@@ -1,0 +1,16 @@
+seed,method,check,fit
+10,nearest,False,False
+10,terminal,False,False
+10,zero_tail,False,False
+11,nearest,False,False
+11,terminal,False,False
+11,zero_tail,False,False
+12,nearest,False,False
+12,terminal,False,False
+12,zero_tail,True,False
+13,nearest,False,False
+13,terminal,False,False
+13,zero_tail,False,False
+14,nearest,True,False
+14,terminal,False,False
+14,zero_tail,False,False
