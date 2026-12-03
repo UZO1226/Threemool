@@ -1,0 +1,14 @@
+{
+  "original": {
+    "intervals_containing_zero": 3,
+    "complete_support": 2,
+    "F_better": false,
+    "H_better": false
+  },
+  "new": {
+    "intervals_containing_zero": 3,
+    "complete_support": 2,
+    "F_better": false,
+    "H_better": false
+  }
+}
