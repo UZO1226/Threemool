@@ -16,3 +16,5 @@
 ~~~bash
 OPENBLAS_NUM_THREADS=1 /home/jio/fcsrl_src/.venv-skl191/bin/python Yoo/experiments/e472/information.py /home/jio/fcsrl_src/results
 ~~~
+
+불가능 판정은 0번 순서를 암묵적 기준으로 둔 모형과 모든 순서를 명시해 집단마다 정확히 하나를 강제한 모형으로 대조했다. 두 번째 모형은 연속 완화에서 불가능하면 이를 사용하고, 연속 완화에 해가 있으면 이진 변수를 적용한다. 동일 원자료에서 전체 표를 다시 생성해 기존 값과의 일치를 확인했다.

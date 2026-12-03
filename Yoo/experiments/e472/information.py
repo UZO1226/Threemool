@@ -5,7 +5,7 @@ import sys
 
 import numpy as np
 import pandas as pd
-from scipy.optimize import Bounds, LinearConstraint, milp
+from scipy.optimize import Bounds, LinearConstraint, linprog, milp
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "e466"))
@@ -50,8 +50,8 @@ def labels(day, member, signs, method):
             np.testing.assert_array_equal(member[group], np.arange(5))
             result[:, group] = signs[:, np.roll(group, shift)]
             # Preserve the paired raw/refit labels within this date.
-            np.testing.assert_array_equal(np.unique(result[:, group].T, axis=0, return_counts=True)[1],
-                                          np.unique(signs[:, group].T, axis=0, return_counts=True)[1])
+            np.testing.assert_array_equal(sorted(map(tuple, result[:, group].T)),
+                                          sorted(map(tuple, signs[:, group].T)))
     pair = np.column_stack((np.tile(day, len(signs)), result.ravel().astype(str)))
     _, ids = np.unique(pair, axis=0, return_inverse=True)
     return ids.reshape(signs.shape)
@@ -71,6 +71,18 @@ def feasible(group_cost, water_only):
                   constraints=[LinearConstraint(one, -np.inf, 1), LinearConstraint(delta.T, -np.inf, upper)],
                   options={"mip_rel_gap": 0.})
     if result.status == 2:
+        # Cross-check infeasibility with every schedule represented explicitly.
+        full = group_cost[:, :, :, included].reshape(n*k, -1).T
+        bound = np.tile(LIMIT[included], group_cost.shape[2])
+        select_one = np.repeat(np.eye(n), k, axis=1)
+        objective = np.zeros(n*k)
+        check = linprog(objective, A_ub=full, b_ub=bound, A_eq=select_one,
+                        b_eq=np.ones(n), bounds=(0, 1), method="highs")
+        if check.success:
+            check = milp(objective, bounds=Bounds(0, 1), integrality=np.ones(n*k),
+                         constraints=[LinearConstraint(select_one, 1, 1),
+                                      LinearConstraint(full, -np.inf, bound)])
+        assert check.status == 2, check.message
         return None
     assert result.success, result.message
     flag = np.rint(result.x).astype(int).reshape(n, k - 1)
@@ -87,6 +99,7 @@ def run(root, smoke):
             day, member, code = cases[0][:3]
             for i in range(3):
                 np.testing.assert_array_equal(cases[1][i], cases[0][i])
+            assert all(np.unique(code[day == d]).size == 1 for d in np.unique(day))
             signs = np.stack([c[3] for c in cases])
             outcomes = {}
             for method in METHODS:
