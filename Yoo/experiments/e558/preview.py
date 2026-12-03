@@ -51,16 +51,13 @@ class Predictor(reg.Predictor):
                 np.testing.assert_allclose(costs[match,j],costs[match,k],rtol=0,atol=1e-8)
         paired = costs-costs[:,:1]
         paired[:,:,:,0] -= .25*(flows-flows[:,:1])[:,:,None]
-        return reg.fit(features,paired,days),days.max()
+        return self.fit_data(features,paired,days),days.max()
 
     def predict(self,ctx,slot,directions,prior,x,date,blocked,flows):
         outputs = []
         for w,h in enumerate(self.histories):
             model,latest = self.model(w,ctx,slot,tuple(directions),date,tuple(blocked))
-            center,scale,intercept,slope = model
-            mean = intercept.reshape(3,2,4)
-            query = np.r_[x,supply_features(flows)]
-            regression = mean+(((query-center)/scale)@slope).reshape(3,2,4)
+            regression,mean = self.forecast(model,np.r_[x,supply_features(flows)])
             menu = h.menu(*ctx)
             features = np.column_stack((h.data.features[slot,menu[directions[0]],h.rows],h.extras(ctx[1]%2)))
             near = rp.neighbors(h,features,date,blocked,x)

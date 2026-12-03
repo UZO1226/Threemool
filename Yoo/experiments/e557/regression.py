@@ -21,6 +21,13 @@ class Predictor:
     def __init__(self,histories):
         self.histories = histories
 
+    fit_data = staticmethod(fit)
+
+    def forecast(self,model,x):
+        center,scale,intercept,slope = model
+        mean = intercept.reshape(3,2,4)
+        return mean+(((x-center)/scale)@slope).reshape(3,2,4),mean
+
     @lru_cache(maxsize=512)
     def model(self,w,ctx,slot,directions,date,blocked):
         h = self.histories[w]
@@ -31,16 +38,14 @@ class Predictor:
         ids = np.array(directions)
         features = np.column_stack((h.data.features[slot,menu[ids[0],rows],rows],h.extras(ctx[1]%2)[rows]))
         costs = h.data.delta[menu[ids][:,rows],rows].swapaxes(0,1)
-        model = fit(features,costs-costs[:,:1],days)
+        model = self.fit_data(features,costs-costs[:,:1],days)
         return model,days.max()
 
     def predict(self,ctx,slot,directions,prior,x,date,blocked,flows=None):
         outputs = []
         for w,h in enumerate(self.histories):
             model,latest = self.model(w,ctx,slot,tuple(directions),date,tuple(blocked))
-            center,scale,intercept,slope = model
-            mean = intercept.reshape(3,2,4)
-            effects = mean+(((x-center)/scale)@slope).reshape(3,2,4)
+            effects,mean = self.forecast(model,x)
             menu = h.menu(*ctx)
             features = np.column_stack((h.data.features[slot,menu[directions[0]],h.rows],h.extras(ctx[1]%2)))
             near = rp.neighbors(h,features,date,blocked,x)
@@ -99,7 +104,7 @@ def errors(pred):
     return pd.DataFrame(out)
 
 
-def run(root,seed,pilot,project=PROJECT,predictor_type=Predictor,controller_type=Controller):
+def run(root,seed,pilot,project=PROJECT,predictor_type=Predictor,controller_type=Controller,methods=METHODS):
     study = rp.first.pi.HistoricalStudy(seed,root/rp.first.PROJECT)
     histories = [rp.history(root,seed,w,False) for w in rp.WORLDS]
     pred = predictor_type(histories)
@@ -107,7 +112,7 @@ def run(root,seed,pilot,project=PROJECT,predictor_type=Predictor,controller_type
     pairs = pd.read_csv(root/pair.paired.PROJECT/f"s{seed}"/"pairs.csv").query("last==0")
     metrics,logs,forecasts,matched = [],[],[],[]
     for stage in ("fit","check"):
-        for method in METHODS:
+        for method in methods:
             cells = []
             for world in rp.WORLDS:
                 control = controller_type(pred,method)
@@ -151,11 +156,12 @@ def run(root,seed,pilot,project=PROJECT,predictor_type=Predictor,controller_type
                     metrics.extend(rp.metrics(data,c,dict(seed=seed,stage=stage,world=world,method=name)))
             print(seed,stage,method,"verified",flush=True)
             if pilot:
-                return
+                return pred
     dest = root/project/f"s{seed}"
     dest.mkdir(parents=True,exist_ok=True)
     for name,items in (("metrics",metrics),("decisions",logs),("forecasts",forecasts),("matched",matched)):
         pd.DataFrame(items).to_csv(dest/f"{name}.csv",index=False)
+    return pred
 
 
 if __name__=="__main__":
