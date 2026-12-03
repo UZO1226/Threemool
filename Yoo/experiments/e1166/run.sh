@@ -7,3 +7,4 @@ py=/home/jio/fcsrl_src/.venv-skl191/bin/python
 "$py" curves.py 113101
 seq 113102 113108 | xargs -P4 -n1 "$py" curves.py
 "$py" compare.py
+"$py" verify.py
