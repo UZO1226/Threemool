@@ -1,6 +1,7 @@
 """One output-layer policy gradient step with two optional water-quality constraints."""
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+import os
 import sys
 
 import numpy as np
@@ -12,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'e1207'))
 from replay import allowed_days, native, old
 
-OUT = old.root / 'e1241'
+OUT = Path(os.environ.get('E1241_OUT',old.root / 'e1241'))
 ARMS = ('original', 'air', 'projected')
 
 
