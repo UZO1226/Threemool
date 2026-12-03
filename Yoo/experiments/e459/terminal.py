@@ -49,7 +49,7 @@ def build(case):
 
 
 @torch.no_grad()
-def project(study, dyn, obs, exo, frac, prev_zone, initial, first_water):
+def project(study, dyn, obs, exo, frac, prev_zone, initial, first_water, *, cost_steps=None):
     n, masks, guards = len(obs), len(direct.IDS), dyn.n_members
     assert guards == 5
     copies = masks * guards
@@ -64,7 +64,8 @@ def project(study, dyn, obs, exo, frac, prev_zone, initial, first_water):
     guard = pi.recovery_brake(study.forecast)
     flow = np.repeat(initial[:,model.FIRST], guards, axis=1).ravel()
     np.testing.assert_array_equal(flow.reshape(n,masks,guards), np.broadcast_to(initial[:,model.FIRST,None], (n,masks,guards)))
-    for slot in range(4):
+    costs = []
+    for slot in range(4 if cost_steps is None else cost_steps):
         nh = state[:,0].astype(float)
         if slot:
             clock = angle + 2*np.pi*slot/96
@@ -76,22 +77,31 @@ def project(study, dyn, obs, exo, frac, prev_zone, initial, first_water):
             actor = study.agent.act_det(state)[:,0]
             command,_ = guard(state, actor, context)
             base = pi.old.action_to_air(command)
-            wanted = pi.limits(base, pi.pi_target(flow, nh, last_nh), "both")
-            proposed = actor.copy()
-            moving = wanted != base
-            proposed[moving] = pi.request_for(wanted[moving], base[moving], actor.dtype)
-            alternate,_ = guard(state, proposed, context)
-            alternative = pi.old.action_to_air(alternate)
-            feasible = np.where(moving & pi.inside(alternative-base, wanted-base), alternative, base)
-            flow = np.where(mask & (1 << slot), np.maximum(base, feasible), np.minimum(base, feasible))
+            if slot >= 4:
+                flow = base
+            else:
+                wanted = pi.limits(base, pi.pi_target(flow, nh, last_nh), "both")
+                proposed = actor.copy()
+                moving = wanted != base
+                proposed[moving] = pi.request_for(wanted[moving], base[moving], actor.dtype)
+                alternate,_ = guard(state, proposed, context)
+                alternative = pi.old.action_to_air(alternate)
+                feasible = np.where(moving & pi.inside(alternative-base, wanted-base), alternative, base)
+                flow = np.where(mask & (1 << slot), np.maximum(base, feasible), np.minimum(base, feasible))
         zones = fraction * flow[:,None]
         water = model.quality.forecast(dyn, state[:,:5], covariates, zones, last_zone)
         if slot == 0:
             check = np.column_stack((water[:,0],water[:,2:].max(axis=1))).reshape(n,masks,guards,2)
             np.testing.assert_allclose(check, np.broadcast_to(first_water[:,model.FIRST,None], check.shape), atol=1e-8, rtol=0)
+        if cost_steps is not None:
+            oxygen = water[:,2:].max(axis=1)
+            point = np.column_stack((.25*flow, 15.*(water[:,0]>4), 15.*(oxygen>2), water[:,0]))
+            costs.append(point.reshape(n,masks,guards,4).mean(axis=2))
         state[:,:5] = water
         state[:,-1] = flow/pi.AIR_MAX
         last_zone, last_nh = zones, nh
+    if cost_steps is not None:
+        return np.stack(costs,axis=2)
     terminal = np.column_stack((water[:,0],water[:,2:].max(axis=1),flow)).reshape(n,masks,guards,3)
     contrast = (terminal-terminal[:, :1]).mean(axis=2)
     np.testing.assert_array_equal(contrast[:,0], np.zeros((n,3)))

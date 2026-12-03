@@ -95,7 +95,7 @@ def select(banks, eligible, query, cost, method):
     return int(direct.IDS[i]), differences
 
 
-def live(study, case, stage, world, dyn, banks, method, selector=select, release_projection=None):
+def live(study, case, stage, world, dyn, banks, method, selector=select, release_projection=None, forecast_input=None):
     start = np.where(case.code,12+6*((case.code-1)//3),120)
     dates = case.day.astype("datetime64[D]")
     dates_used = np.unique(dates)
@@ -116,10 +116,13 @@ def live(study, case, stage, world, dyn, banks, method, selector=select, release
             assert env.t==t
             np.testing.assert_array_equal(obs[rows],case.sensors[0,rows])
             np.testing.assert_array_equal(flow,case.actions[0,rows,:2])
+            forecast_obs, forecast_exo = obs[rows], env.x["exo"][rows,t]
+            if forecast_input is not None:
+                forecast_obs, forecast_exo = forecast_input(dates[rows],t,forecast_obs,forecast_exo)
             water = []
             for bit in range(2):
                 zones = env.x["frac"][rows,t]*flow[:,bit,None]
-                forecast = quality.forecast(dyn,obs[rows,:5],env.x["exo"][rows,t],zones,env.prev_zone[rows])
+                forecast = quality.forecast(dyn,forecast_obs[:,:5],forecast_exo,zones,env.prev_zone[rows])
                 water.append(np.column_stack((forecast[:,0],forecast[:,2:].max(axis=1))))
             predicted = np.stack(water,axis=1)
             if np.any(flow[:,0]==flow[:,1]):
@@ -128,7 +131,7 @@ def live(study, case, stage, world, dyn, banks, method, selector=select, release
             terms = immediate(flow,predicted)
             release = None
             if release_projection is not None:
-                release = release_projection(study, dyn, obs[rows], env.x["exo"][rows,t], env.x["frac"][rows,t],
+                release = release_projection(study, dyn, forecast_obs, forecast_exo, env.x["frac"][rows,t],
                                              env.prev_zone[rows], flow, predicted)
             for j,r in enumerate(rows):
                 query = np.column_stack((np.broadcast_to(x[j],(2,6)),[t,t],flow[j],predicted[j]-x[j,3:5]))
