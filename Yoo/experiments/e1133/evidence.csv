@@ -829,3 +829,12 @@ claim,original,selector,field,value
 24,e1148/ranks.csv,"{""condition"": ""measured minus simulated""}",point,0.1177845528455285
 24,e1148/ranks.csv,"{""condition"": ""measured minus simulated""}",lo,0.05940608764937441
 24,e1148/ranks.csv,"{""condition"": ""measured minus simulated""}",hi,0.1635118173071869
+25,e1149/review_audit.csv,"{""contrast"": ""forest-last"", ""period"": ""all""}",point,0.09451595904847943
+25,e1149/review_audit.csv,"{""contrast"": ""forest-last"", ""period"": ""all""}",lo,0.00446723354081041
+25,e1149/review_audit.csv,"{""contrast"": ""forest-last"", ""period"": ""all""}",hi,0.18922865454631574
+25,e1149/review_audit.csv,"{""contrast"": ""forest-N"", ""period"": ""all""}",point,0.07373839929297699
+25,e1149/review_audit.csv,"{""contrast"": ""forest-N"", ""period"": ""all""}",lo,-0.032980710219948355
+25,e1149/review_audit.csv,"{""contrast"": ""forest-N"", ""period"": ""all""}",hi,0.17938084794015507
+25,e1149/review_audit.csv,"{""contrast"": ""last-N"", ""period"": ""all""}",point,-0.02077755975550244
+25,e1149/review_audit.csv,"{""contrast"": ""last-N"", ""period"": ""all""}",lo,-0.1128173929266896
+25,e1149/review_audit.csv,"{""contrast"": ""last-N"", ""period"": ""all""}",hi,0.07976288667440179

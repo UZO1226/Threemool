@@ -184,9 +184,11 @@ row(23,1147,"rank.csv",dict(condition="forest minus last"))
 for arm in ("last","mean","simulated","omit"):
     row(24,1148,"review_windows.csv",dict(arm=arm,baseline="N",window=0))
 row(24,1148,"ranks.csv",dict(condition="measured minus simulated"))
-assert {int(c[1][1:5]) for c in cells} == set(range(1107, 1142)) | {1143, 1144, 1145, 1146, 1147, 1148}
+for contrast in ("forest-last","forest-N","last-N"):
+    row(25,1149,"review_audit.csv",dict(period="all",contrast=contrast))
+assert {int(c[1][1:5]) for c in cells} == set(range(1107, 1142)) | {1143, 1144, 1145, 1146, 1147, 1148, 1149}
 with (OUTPUT / "evidence.csv").open("w") as dest:
     writer = csv.writer(dest, lineterminator="\n")
     writer.writerow(["claim", "original", "selector", "field", "value"])
     writer.writerows(cells)
-print(f"{len(cells)} source cells across 41 experiments")
+print(f"{len(cells)} source cells across 42 experiments")
