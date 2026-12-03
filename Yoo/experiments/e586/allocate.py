@@ -66,12 +66,12 @@ def shuffle_metrics(paths, neutral, routes, labels, days, active, info):
                    **dict(zip(("air", "nh", "do", "mean_nh"), diff)))
 
 
-def run(root, seed, pilot):
+def run(root, seed, pilot, *, chooser=decisions, methods=METHODS, project=PROJECT, primary="allocated"):
     archives = [past.Archive(root, seed, w) for w in past.dose.pi.WORLDS]
     a, b = archives
     for col in ("day", "member"):
         np.testing.assert_array_equal(getattr(a, col), getattr(b, col))
-    study = past.dose.pi.HistoricalStudy(seed, root/PROJECT)
+    study = past.dose.pi.HistoricalStudy(seed, root/project)
     previous = pd.read_csv(past.HERE/"decisions.csv").query("seed==@seed")
     metrics, records = [], []
     for stage in ("fit", "check"):
@@ -86,7 +86,7 @@ def run(root, seed, pilot):
             supported = np.flatnonzero(state["neighbors"] > 0)
             steps = 15+6*((code[supported]-1)//3)
             queries = past.features(baseline[supported], steps)
-            output = {m: np.zeros(len(day), int) for m in METHODS}
+            output = {m: np.zeros(len(day), int) for m in methods}
             for r, query in zip(supported, queries):
                 date = dates[r]
                 mature = (a.day+1 < date) & ~np.isin(a.day, blocked)
@@ -107,7 +107,7 @@ def run(root, seed, pilot):
                     proxy.append(np.stack([normalized(table[:, hist.day == d].mean(1), vol) for d in recent]))
                 now = np.stack(current, axis=1).reshape(27, 16)
                 context = np.stack(proxy, axis=2).reshape(len(recent), 27, 16)
-                picks = decisions(now, context)
+                picks = chooser(now, context)
                 for name, label in picks.items():
                     output[name][r] = label
                 records.append(dict(**keys, day=day[r], member=member[r], recent=" ".join(map(str, recent)), **ids, **picks))
@@ -115,11 +115,11 @@ def run(root, seed, pilot):
             for method, labels in output.items():
                 trace = paths[routes[labels, rr], rr]
                 np.testing.assert_array_equal(past.features(trace[supported], steps), queries)
-                if method == "allocated" and (seed, stage, world) == (10, "fit", "raw"):
+                if method == primary and (seed, stage, world) == (10, "fit", "raw"):
                     programs = np.asarray(past.control.PROGRAMS)[labels]
                     np.testing.assert_array_equal(trace, past.control.live(study, stage, world, info, programs))
                 metrics.extend(past.budget.measures(trace, neutral, dict(**keys, method=method)))
-            metrics.extend(shuffle_metrics(paths, neutral, routes, output["allocated"], dates, supported, keys))
+            metrics.extend(shuffle_metrics(paths, neutral, routes, output[primary], dates, supported, keys))
             if pilot:
                 return
     for name, rows in (("metrics", metrics), ("decisions", records)):

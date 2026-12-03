@@ -12,9 +12,9 @@ from e541.dose import program
 from e581.verify import integrate
 
 
-def run(root):
-    metrics = pd.read_csv(HERE/"metrics.csv").set_index(["seed", "stage", "world", "method", "end"])
-    logs = pd.read_csv(HERE/"decisions.csv")
+def run(root, *, folder_path=HERE, methods=("current", "price", "allocated"), primary="allocated"):
+    metrics = pd.read_csv(folder_path/"metrics.csv").set_index(["seed", "stage", "world", "method", "end"])
+    logs = pd.read_csv(folder_path/"decisions.csv")
     for (seed, stage, world), g in logs.groupby(["seed", "stage", "world"]):
         folder = f"s{seed}"
         day, member, _, _, state, _, baseline = program(root, folder, stage, world)
@@ -43,9 +43,9 @@ def run(root):
             # Compute row-level statistics directly and permute complete programs within dates.
             a, n, o = np.moveaxis(paths[:, :, :end], -1, 0)
             values = np.stack((.25*a.sum(2), 15*(n>4).sum(2), 15*(o>2).sum(2), n.mean(2)), axis=-1)
-            for method in ("current", "price", "allocated", "shuffle"):
+            for method in (*methods, "shuffle"):
                 label = np.zeros(len(r), int)
-                label[use] = g["allocated" if method == "shuffle" else method]
+                label[use] = g[primary if method == "shuffle" else method]
                 selected = values[routes[label, r], r].copy()
                 if method == "shuffle":
                     for d in np.unique(day[use]):
@@ -58,8 +58,8 @@ def run(root):
                 np.testing.assert_allclose(np.r_[diff, gain], v[["air","nh","do","mean_nh","saving"]].to_numpy(float), rtol=0, atol=2e-8)
                 safe = (diff[1:] <= np.array([0.,0.,.05])+1e-9).all()
                 assert v.water == safe and v.half == (safe and gain>=.5-1e-9)
-    assert len(metrics) == 160
-    print(len(logs), "decisions and 160 endpoints including exact within-day permutations")
+    assert len(metrics) == 40*(len(methods)+1)
+    print(len(logs), "decisions and", len(metrics), "endpoints including exact within-day permutations")
 
 
 if __name__ == "__main__":
