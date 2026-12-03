@@ -33,10 +33,21 @@ def summarize(root):
                 first = masks[:,0]%2
                 assert (masks%2==first[:,None]).all()
                 distinct = active & (a[0,:,0]!=a[0,:,1])
+                offered = (masks & 2) != 0
+                both = offered.any(axis=1) & (~offered).any(axis=1)
+                candidates = a[1+first, np.arange(len(code)), :2]
+                low, high = candidates.T
+                np.testing.assert_array_equal(ends[active,0], np.where(offered.all(axis=1),high,low)[active])
+                np.testing.assert_array_equal(ends[active,1], np.where(offered.any(axis=1),high,low)[active])
+                no_gap = low == high
+                restricted = ~both & ~no_gap
+                distinct45 = ends[:,0] != ends[:,1]
+                assert ((no_gap.astype(int)+restricted+distinct45)[active] == 1).all()
                 result.append(dict(seed=seed,stage=stage,world=world,rows=len(code),
                     active=active.sum(),traces=int(g.rows.sum()),active_traces=int(g.active.sum()),
                     distinct30=distinct.sum(),low30=(distinct&(first==0)).sum(),high30=(distinct&(first==1)).sum(),
-                    distinct45=(active&(ends[:,0]!=ends[:,1])).sum()))
+                    distinct45=(active&distinct45).sum(),equal45=(active&no_gap).sum(),
+                    restricted45=(active&restricted).sum()))
     records = pd.DataFrame(result)
     records.to_csv(HERE/"validation.csv",index=False)
     print(records.groupby("stage")[["traces","active_traces","distinct30","low30","high30","distinct45"]].sum().to_string())
