@@ -50,7 +50,7 @@ def source(root, seed, stage, world, decisions):
     return days,member,code,bits,ends,np.stack(expected),neutral
 
 
-def simulate(study, stage, world, code, bits, ends, side):
+def simulate(study, stage, world, code, bits, ends, side, *, high_at_60=None):
     start = np.where(code,12+6*((code-1)//3),200)
     signal = np.full((len(code),len(SIGNALS)),np.nan)
     full_goal = np.zeros(len(code))
@@ -64,6 +64,9 @@ def simulate(study, stage, world, code, bits, ends, side):
             col = int(side=="high")
             high = (bits[:,col] & (1<<j)) != 0
             use[at] = np.where(high[at],candidate[at]>base[at],candidate[at]<base[at])
+        if high_at_60 is not None:
+            at60 = start+4==t
+            use[at60] = (candidate[at60]>base[at60]) if high_at_60 else (candidate[at60]<base[at60])
         at = start+3==t
         full_goal[at] = pi.limits(base[at],goal[at],"both")
         base_flow[at] = base[at]
