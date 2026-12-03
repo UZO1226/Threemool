@@ -299,3 +299,9 @@ claim,original,selector,field,value
 1,e1132/matched.csv,"{""arm"": ""N"", ""budget"": 1.0, ""metric"": ""do_minutes""}",lo,-0.017784546702412755
 1,e1132/matched.csv,"{""arm"": ""N"", ""budget"": 1.0, ""metric"": ""do_minutes""}",hi,0.08948949772287292
 15,e1118/verdict.json,dev_raw/pairs,value,18
+10,e1123/summary.csv,"{""group"": ""all"", ""metric"": ""gap_pct"", ""period"": ""dev_raw""}",point,-11.347320901427208
+2,e1132/by_fit.csv,train/new,count air_pct >= 1 / total,1/8
+2,e1132/by_fit.csv,train/old,count air_pct >= 1 / total,2/7
+10,e1123/windows.csv,raw: dev_raw,count gap_pct < 0 / total,116/135
+9,e1130/fit_{0..7}.npz,"raw: fourier NH4, current and lagged air",count coefficient == 0 / total,304/400
+9,e1130/fit_{0..7}.npz,"raw: linear NH4, current and lagged air",count coefficient == 0 / total,302/400

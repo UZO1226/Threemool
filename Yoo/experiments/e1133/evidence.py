@@ -3,7 +3,9 @@ import csv
 import json
 from pathlib import Path
 
-from ensemble import HERE, OUTPUT
+import numpy as np
+
+from ensemble import HERE, OUTPUT, ROOT
 
 cells = []
 
@@ -95,6 +97,24 @@ for target in ("daily","local"):
 for metric in ("nh_minutes","do_minutes"):
     row(1,1132,"matched.csv",dict(budget=1.0,arm="N",metric=metric))
 verdict(15,1118,"dev_raw/pairs")
+
+
+# Record derived counts and their denominators as well as individual result cells.
+row(10,1123,"summary.csv",dict(period="dev_raw",group="all",metric="gap_pct"),"point")
+for group in ("new","old"):
+    with (HERE.parent/"e1132/by_fit.csv").open() as f:
+        air = [float(r["air_pct"]) for r in csv.DictReader(f) if r["period"]=="train" and r["group"]==group]
+    cells.append((2,"e1132/by_fit.csv","train/"+group,"count air_pct >= 1 / total",f"{sum(v>=1 for v in air)}/{len(air)}"))
+with (ROOT/"e1123/windows.csv").open() as f:
+    gaps = [float(r["gap_pct"]) for r in csv.DictReader(f) if r["period"]=="dev_raw"]
+cells.append((10,"e1123/windows.csv","raw: dev_raw","count gap_pct < 0 / total",f"{sum(v<0 for v in gaps)}/{len(gaps)}"))
+for family in ("fourier","linear"):
+    coeff = []
+    for fit in range(8):
+        with np.load(ROOT/f"e1130/fit_{fit}.npz") as z:
+            coeff.extend(z["coef_"+family][:,15:25,0].ravel())
+    cells.append((9,"e1130/fit_{0..7}.npz","raw: "+family+" NH4, current and lagged air",
+                  "count coefficient == 0 / total",f"{np.count_nonzero(np.asarray(coeff)==0)}/{len(coeff)}"))
 
 assert {int(c[1][1:5]) for c in cells} == set(range(1107, 1134))
 with (OUTPUT / "evidence.csv").open("w") as dest:
