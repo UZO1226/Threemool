@@ -1,0 +1,30 @@
+{
+  "108": {
+    "days": 29,
+    "common": 29,
+    "valid_draws": 399,
+    "feasible_by_seed": [
+      29,
+      29,
+      29,
+      29,
+      29
+    ],
+    "support_ok": true,
+    "passed": false
+  },
+  "148": {
+    "days": 33,
+    "common": 30,
+    "valid_draws": 399,
+    "feasible_by_seed": [
+      32,
+      31,
+      32,
+      33,
+      32
+    ],
+    "support_ok": true,
+    "passed": false
+  }
+}
