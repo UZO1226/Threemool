@@ -13,4 +13,5 @@ esac
 nice -n 19 "$runner" -u "$here/retrain.py" "$root" "$@"
 if [ "$#" -eq 0 ]; then
     nice -n 19 "$runner" -u "$here/live.py" "$root" --mode requested
+    nice -n 19 "$runner" -u "$here/../e682/recovery_bound.py" "$root" --decisions-dir "$here"
 fi

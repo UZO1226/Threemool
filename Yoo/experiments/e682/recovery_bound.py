@@ -42,9 +42,13 @@ def bounds(bank, decisions, name):
                            scope=scope, possible=pick is not None)
 
 
-def run(root, reference):
+def run(root, reference, directory=None):
     bank, _, _ = prior.nearby.load(root)
     inputs = [("e674", "sensor"), ("e679", "expanded")] if reference else [("e682", m) for m in MODES]
+    destination = HERE if directory is None else directory
+    if directory is not None:
+        modes = pd.read_csv(directory/"decisions.csv",usecols=["mode"])["mode"].unique()
+        inputs = [(directory.resolve(),m) for m in modes]
     records = []
     for experiment, mode in inputs:
         decisions = pd.read_csv(HERE.parent / experiment / "decisions.csv")
@@ -64,15 +68,17 @@ def run(root, reference):
     result = cells[["paired", "independent"]].stack().unstack("stage")
     result["both"] = result.fit & result.check
     prefix = "reference_" if reference else ""
-    table.to_csv(HERE / f"{prefix}recovery_bounds.csv", index=False)
-    result.to_csv(HERE / f"{prefix}recovery_by_seed.csv")
+    table.to_csv(destination / f"{prefix}recovery_bounds.csv", index=False)
+    result.to_csv(destination / f"{prefix}recovery_by_seed.csv")
     print(result.groupby(["method", "fixed_through", "scope"]).sum().to_string(), flush=True)
 
 
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
-    parser.add_argument("--reference", action="store_true")
+    choices = parser.add_mutually_exclusive_group()
+    choices.add_argument("--reference", action="store_true")
+    choices.add_argument("--decisions-dir",type=Path)
     args = parser.parse_args()
     warnings.filterwarnings("ignore", message="Unrecognized options detected", category=RuntimeWarning)
-    run(args.root, args.reference)
+    run(args.root, args.reference, args.decisions_dir)
