@@ -147,6 +147,23 @@ def run(root,seed,pilot):
         pd.DataFrame(items).to_csv(dst/f"{name}.csv",index=False)
 
 
+def required_changes(decisions):
+    cases=pd.read_csv(HERE.parent/"e548"/"necessity.csv").query("method=='original' and kind=='physical'")
+    ref=pd.read_csv(HERE.parent/"e545"/"decisions.csv")
+    key=["seed","stage","day","member"]
+    base=ref.pivot(index=key,columns="world",values="delta45")
+    records=[]
+    for method in METHODS:
+        current=decisions[decisions.method==method].pivot(index=key,columns="world",values="delta45")
+        diff=(current-base).reindex(pd.MultiIndex.from_frame(cases[key]))
+        assert diff.notna().all().all()
+        for row,change in zip(cases.itertuples(),diff.itertuples()):
+            records.append(dict(seed=row.seed,stage=row.stage,day=row.day,member=row.member,method=method,
+                                mandatory_all=row.mandatory_all,raw_change=change.raw,refit_change=change.refit,
+                                changed=abs(change.raw)>1e-8 or abs(change.refit)>1e-8))
+    pd.DataFrame(records).to_csv(HERE/"required.csv",index=False)
+
+
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("root",type=Path)
@@ -162,6 +179,8 @@ if __name__=="__main__":
         for name in ("metrics","decisions","matched","first_bound"):
             d=pd.concat([pd.read_csv(a.root/PROJECT/f"s{s}"/f"{name}.csv") for s in range(10,15)])
             d.to_csv(HERE/f"{name}.csv",index=False)
+            if name=="decisions":
+                required_changes(d)
             if name=="metrics":
                 d.groupby(["seed","method","stage"]).half.all().unstack().to_csv(HERE/"by_seed.csv")
                 rp.policies.guard.six_conditions(d.rename(columns={"saving":"saving_pct"})).to_csv(HERE/"six_conditions.csv",index=False)

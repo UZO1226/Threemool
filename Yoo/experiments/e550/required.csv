@@ -1,0 +1,13 @@
+seed,stage,day,member,method,mandatory_all,raw_change,refit_change,changed
+11,fit,2021-06-03,0,first,False,-449.99999925494194,0.0,True
+11,fit,2021-07-15,4,first,True,0.0,192.34925508499143,True
+12,fit,2021-07-15,0,first,True,-385.9689384698868,0.0,True
+14,fit,2021-07-15,3,first,True,0.0,0.0,False
+11,fit,2021-06-03,0,late,False,0.0,0.0,False
+11,fit,2021-07-15,4,late,True,0.0,0.0,False
+12,fit,2021-07-15,0,late,True,0.0,0.0,False
+14,fit,2021-07-15,3,late,True,0.0,0.0,False
+11,fit,2021-06-03,0,both,False,-449.99999925494194,0.0,True
+11,fit,2021-07-15,4,both,True,0.0,192.34925508499143,True
+12,fit,2021-07-15,0,both,True,-385.9689384698868,0.0,True
+14,fit,2021-07-15,3,both,True,0.0,0.0,False
