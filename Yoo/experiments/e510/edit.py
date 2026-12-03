@@ -17,18 +17,19 @@ MODES = ("parent", "late", "raise", "one", "two")
 COUNTS = np.array([m.bit_count() for m in range(16)])
 
 
-def tables(plan):
+def tables(plan, available=(1, 2, 3)):
+    allowed_bits = sum(1 << t for t in available)
     choices = [plan]
     result = {"parent": np.stack(choices, axis=1)}
-    for t in (1, 2, 3):
+    for t in available:
         bit = 1 << t
         choices.append(np.where(COUNTS[plan % bit] == 2, plan | bit, plan))
     result["late"] = np.stack(choices, axis=1)
-    for t in (1, 2, 3):
+    for t in available:
         choices.append(plan | (1 << t))
     result["raise"] = np.stack(choices, axis=1)
     for size, mode in ((1, "one"), (2, "two")):
-        for slots in combinations((1, 2, 3), size):
+        for slots in combinations(available, size):
             for actions in product(("low", "high", "flip"), repeat=size):
                 edited = plan.copy()
                 for t, how in zip(slots, actions):
@@ -43,7 +44,7 @@ def tables(plan):
         result[mode] = np.stack(choices, axis=1)
         for r, mask in enumerate(plan):
             expected = {m for m in range(16) if m%2 == mask%2 and int(m).bit_count() <= 3
-                        and int(m ^ mask).bit_count() <= size}
+                        and (int(m ^ mask) & ~allowed_bits) == 0 and int(m ^ mask).bit_count() <= size}
             assert set(result[mode][r]) == expected
     return result
 
