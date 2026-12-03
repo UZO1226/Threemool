@@ -124,8 +124,11 @@ def bounds(data,rows,obs,y,candidates):
     return [r|dict(separate=int(ever[scope].sum())) for scope,r in records.items()]
 
 
-def run(root,pilot):
+def run(root,pilot,*,additional=None,output=HERE):
     data,obs,_,novel = fb.prev.load(root)
+    if additional is not None:
+        aligned = additional.loc[pd.MultiIndex.from_frame(data.frame[policy.KEY+policy.ID])]
+        obs = np.column_stack((obs,aligned.to_numpy()))
     later = fb.cluster.histories(root,data)[1]
     frame = data.frame
     code = pd.read_csv(HERE.parent/"e659/decisions.csv").query("mode=='flow'").set_index(policy.KEY+policy.ID)
@@ -173,7 +176,7 @@ def run(root,pilot):
         seeds = table.groupby(["mode","control","seed","stage"]).half.all().unstack("stage")
         seeds["joint"] = seeds.all(axis=1)
         for name,items in (("rules",rules),("decisions",log.drop(columns="row")),("bounds",ceiling),("metrics",table),("by_seed",seeds.reset_index())):
-            pd.DataFrame(items).to_csv(HERE/f"{name}.csv",index=False)
+            pd.DataFrame(items).to_csv(output/f"{name}.csv",index=False)
 
 
 if __name__=="__main__":

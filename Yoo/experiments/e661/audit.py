@@ -15,14 +15,14 @@ def sense(trace,t):
     return np.r_[np.round(v/4),np.round([n,o,n-prev[1],o-prev[2]],2)]
 
 
-def run(root):
-    rules = pd.read_csv(HERE/"rules.csv",dtype={"early":str}).set_index(["mode","cutoff"])
-    ceiling = pd.read_csv(HERE/"bounds.csv",dtype={"early":str}).set_index("scope")
+def run(root,*,additional=None,output=HERE):
+    rules = pd.read_csv(output/"rules.csv",dtype={"early":str}).set_index(["mode","cutoff"])
+    ceiling = pd.read_csv(output/"bounds.csv",dtype={"early":str}).set_index("scope")
     centers = pd.read_csv(HERE.parent/"e656/centers.csv").query("method=='expanded' and minute==60").groupby("cutoff")
     centers = {k:(np.stack([np.fromstring(c,sep="|") for c in g.sort_values("state").center]),
                   np.fromstring(g.scale.iloc[0],sep="|")) for k,g in centers}
-    logs = pd.read_csv(HERE/"decisions.csv").groupby(policy.KEY+["mode"])
-    table = pd.read_csv(HERE/"metrics.csv").set_index(policy.KEY+["mode","control","end"])
+    logs = pd.read_csv(output/"decisions.csv").groupby(policy.KEY+["mode"])
+    table = pd.read_csv(output/"metrics.csv").set_index(policy.KEY+["mode","control","end"])
     calendar = pd.read_csv(HERE.parent/"e638/decisions.csv").groupby(policy.KEY)
     fb_logs = pd.read_csv(HERE.parent/"e647/decisions.csv").query("method=='both'").groupby(policy.KEY)
     train_obs,train_dates,witnesses = [],[],[]
@@ -39,6 +39,8 @@ def run(root):
             for i,row in enumerate(g.itertuples()):
                 t = 15+6*((code[i]-1)//3) if code[i] else 2
                 v = sense(paths[0,i],t)
+                if additional is not None:
+                    v = np.r_[v,additional.loc[(*key,row.day,row.member)].to_numpy()]
                 if key[1]=="fit" and mode=="joint" and code[i]:
                     train_obs.append(v)
                     train_dates.append(d[i])
