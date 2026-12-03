@@ -43,8 +43,8 @@ def project(direction, constraints):
     return result
 
 
-def fit(env, agent, seed, episodes):
-    rng = np.random.default_rng(124100+seed)
+def fit(env, agent, seed, episodes, *, rng_base=124100, out=OUT):
+    rng = np.random.default_rng(rng_base+seed)
     obs = env.reset(episodes*4)
     n = len(obs)
     observations = np.empty((n,env.T,obs.shape[-1]),dtype=obs.dtype)
@@ -71,7 +71,7 @@ def fit(env, agent, seed, episodes):
             v.fill(0)
         else:
             v *= .02/np.sqrt(np.mean((phi@v)**2))
-    old.put(OUT/f'fit_{seed}.npz',dict(obs=replicas(observations),eps=replicas(eps),sigma=sigma,
+    old.put(out/f'fit_{seed}.npz',dict(obs=replicas(observations),eps=replicas(eps),sigma=sigma,
             means=replicas(means),values=replicas(values),grads=g,steps=steps,
             day=[d for d,_ in episodes],member=[m for _,m in episodes]))
     return steps
