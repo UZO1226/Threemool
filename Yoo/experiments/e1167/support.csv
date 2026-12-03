@@ -1,0 +1,13 @@
+budget,calibration,arm,point_reached,draws,neutral_draws
+0.9,old,F,True,399,0
+0.9,old,H,True,399,0
+0.9,old,N,True,399,72
+0.9,new,F,True,399,0
+0.9,new,H,True,399,0
+0.9,new,N,True,399,50
+1.0,old,F,True,399,0
+1.0,old,H,True,399,0
+1.0,old,N,True,399,18
+1.0,new,F,True,399,0
+1.0,new,H,True,399,0
+1.0,new,N,True,399,13
