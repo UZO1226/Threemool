@@ -44,3 +44,5 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMBA_NUM_THREADS=1 /
 원 관측 학생은 교사보다 공기를 10.8~16.2% 더 쓰고 NH4 초과 시간을 네 조건 모두 줄였다. 학습 표현 학생은 고정 표현 학생보다 공기를 네 조건에서 덜 썼고 NH4 초과 시간은 세 조건에서 줄였다. 세 학생 중 교사의 공기 수준을 지킨 조건은 없었다. 첫 구성원 제안의 MAE는 506.5~728.0 m³/h였다. [심사 대조 코드](review_teachers.py), [대조별 오차](review_teachers.csv).
 
 재현 시 E1232_OUT은 경로 배열 및 판독기 저장 위치에 적용된다. scores.csv와 gates.csv는 실행 코드가 위치한 실험 폴더에 쓴다.
+
+추가 교사 대조는 위와 같은 Python 환경에서 review_teachers.py를 실행하면 재현된다. [추가 입력 체크섬](review_inputs.sha256)
