@@ -1,0 +1,9 @@
+period,metric,q95,target_scale,within
+early,air_pct,4.158697121671779,1.0,False
+early,mean_nh4,0.2624669138175073,0.05,False
+early,nh4_minutes,52.5,4.305555555555555,False
+early,do_minutes,34.5,1.6666666666666667,False
+late,air_pct,2.0064493278216697,1.0,False
+late,mean_nh4,0.18695892616499754,0.05,False
+late,nh4_minutes,13.125,4.305555555555555,False
+late,do_minutes,16.875,1.6666666666666667,False
