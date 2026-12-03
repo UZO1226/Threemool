@@ -16,7 +16,7 @@ LIMIT = np.array([-.5, 0., 0., .05])
 METHODS = ("day", "observed", "shift1", "shift2", "shift3", "shift4", "member")
 
 
-def read(root, seed, stage, world):
+def read(root, seed, stage, world, masks=MASKS):
     name = f"{stage}_{world}.npz"
     with np.load(root / "e416_four_flow_choices" / f"s{seed}" / name) as br, np.load(
             root / "e325_overnight" / f"s{seed}" / stage / world / "neutral.npz") as off:
@@ -27,7 +27,7 @@ def read(root, seed, stage, world):
         active = code > 0
         assert ((base[active] == low[active]) | (base[active] == high[active])).all()
         sign = (high > base).astype(int) - (low < base).astype(int)
-        paths = br["paths"][MASKS]
+        paths = br["paths"][masks]
         neutral = np.stack([off[k] for k in ("air", "nh4", "max_do")], axis=-1)
         contributions = []
         for end in (95, 120):

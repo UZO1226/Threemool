@@ -46,6 +46,7 @@ class Bank:
 class Study:
     project = PROJECT
     methods = METHODS
+    masks = IDS
 
     def feature_method(self, method):
         return method
@@ -78,7 +79,7 @@ class Study:
         np.testing.assert_array_equal(before,recent[:,-1,1:].astype(np.float32))
         neutral=planner.contrast.physical(case.neutral[rows])
         for bit,flow in enumerate((low,high)):
-            masks=IDS[IDS%2==bit]
+            masks=self.masks[self.masks%2==bit]
             first=case.paths[bit,rows,start]
             np.testing.assert_array_equal(first[:,0],flow)
             after=first[:,1:].astype(np.float32).astype(float)
