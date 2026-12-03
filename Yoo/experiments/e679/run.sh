@@ -9,4 +9,5 @@ export PYTHONPATH="$root/e113/accel-deps:/home/jio/fcsrl_src/FCSRL${PYTHONPATH:+
 nice -n 19 "$runner" -u "$here/expanded.py" "$root" "$@"
 if [ "$#" -eq 0 ]; then
     nice -n 19 "$runner" -u "$here/check.py" "$root"
+    nice -n 19 "$runner" -u "$here/supported_bound.py" "$root"
 fi

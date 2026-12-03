@@ -19,7 +19,7 @@ def audit(root):
     allowed = {}
     for w,g in history.query("eligible>0").groupby("world"):
         allowed[w] = set(g.day) | set(train[train.world==w].day)
-    counts = []
+    counts,contributions = [],[]
     inputs = reached.logs()
     for key,rows in b.frame.groupby(nearby.policy.KEY).indices.items():
         day,members,code,_,off,release,_ = sources(root,key,inputs)
@@ -57,6 +57,19 @@ def audit(root):
                           unique_path_changed=(same_prefix & changed).sum()))
             for end in nearby.ENDS:
                 neutral = physical(off,end).mean(axis=0)
+                if mode!="original":
+                    change = physical(outcome,end)-physical(old_path,end)
+                    parts = []
+                    for label,subset in (("same",same_prefix),("other",~same_prefix)):
+                        piece = change[subset].sum(axis=0)/len(rows)
+                        parts.append(piece)
+                        contributions.append(dict(zip(nearby.policy.KEY,key))|dict(mode=mode,end=end,
+                            subset=label,rows=int(subset.sum()),saving_change=-100*piece[0]/neutral[0])
+                            |dict(zip(nearby.FIELDS,piece)))
+                    actual = metric.loc[(*key,mode,"policy",end)]
+                    origin = metric.loc[(*key,"original","policy",end)]
+                    np.testing.assert_allclose(np.sum(parts,axis=0),
+                        (actual[list(nearby.FIELDS)]-origin[list(nearby.FIELDS)]).to_numpy(float),atol=1e-7,rtol=0)
                 expected = np.zeros(4)
                 all_cost = physical(paths,end)
                 for d in np.unique(day):
@@ -71,6 +84,7 @@ def audit(root):
                     assert rec.half==((saving>=.5-1e-9) and (diff[1:]<=nearby.policy.LIMIT[1:]+1e-9).all())
     count = pd.DataFrame(counts)
     count.to_csv(HERE/"support.csv",index=False)
+    pd.DataFrame(contributions).to_csv(HERE/"support_changes.csv",index=False)
     print(count.groupby(["mode","stage"])[["active","extra_used","expert_changed","arm_changed","path_changed"]].sum().to_string())
     print(len(metric),"physical endpoints verified",flush=True)
 
