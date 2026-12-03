@@ -117,6 +117,8 @@ class Study(cal.rescue.Study):
     def live(self, case, stage, world, plan, method):
         picks = plan.copy()
         provisional = plan.copy()
+        finalize75 = getattr(self, "finalize75", None)
+        at60_log = plan.copy() if finalize75 else None
         active = np.flatnonzero(case.code)
         steps = 15 + 6*((case.code-1)//3)
         dates = case.day.astype("datetime64[D]")
@@ -131,15 +133,26 @@ class Study(cal.rescue.Study):
             for i, (r, (p, frozen, at45, n)) in enumerate(zip(rows, starts)):
                 chosen, late_n = self.advance(method, dates[r], stage, p, at45, n, features, i)
                 assert at45 % 4 == chosen % 4 and int(chosen ^ p).bit_count() <= 2
+                if finalize75:
+                    at60 = chosen
+                    third = case.paths[at60 % 8, r, t+1]
+                    change = third[1:].astype(np.float32).astype(float) - fb.water(after[i:i+1])[0].astype(float)
+                    chosen = finalize75(method, dates[r], stage, p, at45, at60, n,
+                                        features["water"][i], third[0], change)
+                    assert chosen % 8 == at60 % 8 and int(chosen ^ p).bit_count() <= 2
+                    at60_log[r] = at60
                 provisional[r], picks[r] = at45, chosen
                 self.audit.append(dict(stage=stage, world=world, method=method, day=case.day[r], member=case.member[r],
                                        step=t, step60=t+1, original=plan[r], parent=p, frozen=frozen, at45=at45,
                                        chosen=chosen, neighbors=n, late_neighbors=late_n, second_flow=flow[i],
                                        nh_change=features["water"][i,-2], do_change=features["water"][i,-1]))
+                if finalize75:
+                    self.audit[-1].update(at60=at60, third_flow=third[0], last_nh=change[0], last_do=change[1])
         trace = case.paths[picks, np.arange(len(plan))]
         if self.pilot:
             actual = self.closed_loop(case, stage, world, plan, method)
-            for got, expected in zip(actual, (provisional, picks, trace)):
+            expected_run = (provisional, picks, trace, at60_log) if finalize75 else (provisional, picks, trace)
+            for got, expected in zip(actual, expected_run, strict=True):
                 np.testing.assert_array_equal(got, expected)
         if method == "frozen":
             other = self.root/cal.PROJECT/self.study.out.name/f"{stage}_{world}_plain.npz"
@@ -158,6 +171,11 @@ class Study(cal.rescue.Study):
         common, x45 = np.zeros((size, 8)), np.zeros((size, 10))
         before = np.zeros((size, 2))
         middle = np.zeros((size, case.sensors.shape[-1]))
+        finalize75 = getattr(self, "finalize75", None)
+        if finalize75:
+            x60 = np.zeros((size, 13))
+            water60 = np.zeros((size, 2))
+            at60_log = plan.copy()
 
         def control(t, obs, log, base, goal, candidate, accepted):
             action = (t == start) & (candidate < base)
@@ -182,6 +200,14 @@ class Study(cal.rescue.Study):
                 features = later_features(x45[r], log[-1][r,0], middle[r], obs[r])
                 for i, j in enumerate(r):
                     picks[j], _ = self.advance(method, dates[j], stage, parent[j], at45[j], count[j], features, i)
+                if finalize75:
+                    x60[r], water60[r], at60_log[r] = features["water"], fb.water(obs[r]), picks[r]
+            if finalize75:
+                r = np.flatnonzero(t == start+5)
+                last = fb.water(obs[r]).astype(float) - water60[r] if len(r) else []
+                for i, j in enumerate(r):
+                    picks[j] = finalize75(method, dates[j], stage, parent[j], at45[j], picks[j], count[j],
+                                          x60[j], log[-1][j,0], last[i])
             r = np.flatnonzero((t >= start+2) & (t < start+6))
             if len(r):
                 high = (picks[r] & (1 << (t-start[r]-2))) != 0
@@ -190,7 +216,7 @@ class Study(cal.rescue.Study):
 
         trace, _ = fb.pi.simulate(self.study, world, self.study.dates[stage], case.code, "both",
                                   initial_pulse=False, recovery_switch=control)
-        return at45, picks, trace
+        return (at45, picks, trace, at60_log) if finalize75 else (at45, picks, trace)
 
 
 if __name__ == "__main__":
