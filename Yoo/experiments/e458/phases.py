@@ -76,6 +76,17 @@ def select(estimates, actual):
     return direct.IDS[np.where(tie, air, np.inf).argmin(axis=1)]
 
 
+def physical_rows(seed, stage, world, cell, masks):
+    for bits, ids in enumerate(masks):
+        delta = cell.delta[np.arange(len(ids)), np.searchsorted(stable.MASKS, ids)].mean(axis=0)
+        for j, end in enumerate(stable.CONDITIONS):
+            d = delta[j]
+            pct = -100*d[0]/cell.air_base[j]
+            safe = (d[1:] <= stable.LIMIT[1:]+1e-9).all()
+            yield dict(seed=seed, stage=stage, world=world, bits=bits, endpoint=end, saving_pct=pct,
+                                safe=safe, half=safe and pct>=.5-1e-9, **dict(zip(direct.MEASURES, d)))
+
+
 def run(root, seed, smoke):
     banks = [training(root, seed, w) for w in stable.WORLDS]
     folder = f"s{seed}"
@@ -123,14 +134,7 @@ def run(root, seed, smoke):
                 print(seed, stage, world, "both saved anchors and volume identities verified", flush=True)
                 return
             planner.prior.pi.publish(dest/f"{stage}_{world}.npz", day=case.day, member=case.member, masks=masks)
-            for bits, ids in enumerate(masks):
-                delta = cell.delta[np.arange(len(days)), np.searchsorted(stable.MASKS, ids)].mean(axis=0)
-                for j, end in enumerate(stable.CONDITIONS):
-                    d = delta[j]
-                    pct = -100*d[0]/cell.air_base[j]
-                    safe = (d[1:] <= stable.LIMIT[1:]+1e-9).all()
-                    metrics.append(dict(seed=seed, stage=stage, world=world, bits=bits, endpoint=end, saving_pct=pct,
-                                        safe=safe, half=safe and pct>=.5-1e-9, **dict(zip(direct.MEASURES, d))))
+            metrics.extend(physical_rows(seed, stage, world, cell, masks))
     pd.DataFrame(metrics).to_csv(dest/"metrics.csv", index=False)
     pd.DataFrame(errors).to_csv(dest/"errors.csv", index=False)
     print(seed, "complete", flush=True)
