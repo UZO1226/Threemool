@@ -200,16 +200,20 @@ def verify_online(study,stage,world,code,state,original,histories,expected,choos
             rs = np.flatnonzero(supported & (step+slot==t))
             if not len(rs):
                 continue
-            if slot==0:
+            preview = getattr(choose_command,"choose_with_flows",None)
+            if slot==0 or preview is not None:
                 actor = study.agent.act_det(obs)[:,0]
                 wanted = first.pi.limits(base,goal,"both")
                 update_rows = (t>=start)&(wanted!=base)
                 proposal = actor.copy()
                 proposal[update_rows] = first.pi.request_for(wanted[update_rows],base[update_rows],actor.dtype)
                 cmd,_ = guard(obs,proposal,study.envs[world])
-                diff = first.pi.old.action_to_air(cmd)-base
-                extra[rs,0] = base[rs]
-                extra[rs,1] = np.where(first.pi.inside(diff,wanted-base),diff,0.)[rs]
+                candidate = first.pi.old.action_to_air(cmd)
+                diff = candidate-base
+                usable = update_rows & first.pi.inside(diff,wanted-base)
+                if slot==0:
+                    extra[rs,0] = base[rs]
+                    extra[rs,1] = np.where(usable,diff,0.)[rs]
             for r in rs:
                 ctx = (int(state["parent"][r]),int(state["at45"][r])%4,
                        int(state["rule60"][r]),int(state["rule75"][r]))
@@ -221,7 +225,17 @@ def verify_online(study,stage,world,code,state,original,histories,expected,choos
                 width = (36,9,3)[slot]
                 first_id = (plan[r]//width)*width
                 ids = OPTIONS[first_id:first_id+width]
-                plan[r],_,_ = choose_command(histories,ctx,slot,ids,plan[r],x,dates[r],blocked)
+                if slot and preview is not None:
+                    flows = np.full(3,base[r],dtype=float)
+                    for flag,rule in enumerate((ctx[slot+1],0,1)):
+                        command = first.dose.allowed_action(rule,(delta[0],-delta[1],drop),
+                                                            ctx[0],int(current[r]),slot+1)
+                        high = bool(command & (1<<(slot+1)))
+                        if usable[r] and (diff[r]>0 if high else diff[r]<0):
+                            flows[flag] = candidate[r]
+                    plan[r],_,_ = preview(histories,ctx,slot,ids,plan[r],x,dates[r],blocked,flows)
+                else:
+                    plan[r],_,_ = choose_command(histories,ctx,slot,ids,plan[r],x,dates[r],blocked)
                 mode = plan[r]//9
                 if slot==0:
                     prefix = ctx[1]
@@ -280,7 +294,13 @@ def evaluate(root,seed,stage,world,study,histories,choose_command=choose):
         def pick(slot,ids,pref):
             x = data.features[slot,menu[pref,r],r]
             np.testing.assert_array_equal(data.features[slot,menu[ids,r],r],np.broadcast_to(x,(len(ids),len(x))))
-            return choose_command(histories,ctx,slot,ids,pref,np.r_[x,base,signed],data.day[r],blocked)
+            query = np.r_[x,base,signed]
+            preview = getattr(choose_command,"choose_with_flows",None)
+            if slot and preview is not None:
+                candidates = ids[::3] if slot==1 else ids
+                flows = data.flow[slot,menu[candidates,r],r]
+                return preview(histories,ctx,slot,ids,pref,query,data.day[r],blocked,flows)
+            return choose_command(histories,ctx,slot,ids,pref,query,data.day[r],blocked)
         fixed,n,_ = pick(0,OPTIONS[::9],0)
         best,n2,last = pick(0,OPTIONS,0)
         assert n==n2

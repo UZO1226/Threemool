@@ -34,7 +34,7 @@ class Predictor:
         model = fit(features,costs-costs[:,:1],days)
         return model,days.max()
 
-    def predict(self,ctx,slot,directions,prior,x,date,blocked):
+    def predict(self,ctx,slot,directions,prior,x,date,blocked,flows=None):
         outputs = []
         for w,h in enumerate(self.histories):
             model,latest = self.model(w,ctx,slot,tuple(directions),date,tuple(blocked))
@@ -58,7 +58,7 @@ class Controller:
         self.method = method
         self.forecasts = []
 
-    def __call__(self,histories,ctx,slot,ids,preferred,x,date,blocked):
+    def __call__(self,histories,ctx,slot,ids,preferred,x,date,blocked,flows=None):
         if slot==0:
             return rp.choose(histories,ctx,slot,ids,preferred,x,date,blocked)
         if slot==1:
@@ -71,7 +71,7 @@ class Controller:
             base,n,last = rp.choose(histories,ctx,slot,ids,preferred,x,date,blocked)
         if not n:
             return int(directions[prior]),0,None
-        ridge,mean,local,volume,latest = self.predictor.predict(ctx,slot,directions,prior,x,date,blocked)
+        ridge,mean,local,volume,latest = self.predictor.predict(ctx,slot,directions,prior,x,date,blocked,flows)
         assert latest+1<date
         pred = ridge
         if slot==1 and self.method=="last":
@@ -99,10 +99,10 @@ def errors(pred):
     return pd.DataFrame(out)
 
 
-def run(root,seed,pilot):
+def run(root,seed,pilot,project=PROJECT,predictor_type=Predictor,controller_type=Controller):
     study = rp.first.pi.HistoricalStudy(seed,root/rp.first.PROJECT)
     histories = [rp.history(root,seed,w,False) for w in rp.WORLDS]
-    pred = Predictor(histories)
+    pred = predictor_type(histories)
     prev = pd.read_csv(pair.HERE/"decisions.csv").query("method=='guard' and seed==@seed")
     pairs = pd.read_csv(root/pair.paired.PROJECT/f"s{seed}"/"pairs.csv").query("last==0")
     metrics,logs,forecasts,matched = [],[],[],[]
@@ -110,9 +110,11 @@ def run(root,seed,pilot):
         for method in METHODS:
             cells = []
             for world in rp.WORLDS:
-                control = Controller(pred,method)
+                control = controller_type(pred,method)
                 cell = rp.evaluate(root,seed,stage,world,study,histories,control)
                 data,menu,plans,log = cell
+                if hasattr(control,"verify_previews") and seed==10 and world=="raw":
+                    control.verify_previews(len(log))
                 cells.append(cell)
                 rec = pd.DataFrame(log).set_index(["day","member"])
                 ref = prev.query("stage==@stage and world==@world").set_index(["day","member"]).loc[rec.index]
@@ -150,7 +152,7 @@ def run(root,seed,pilot):
             print(seed,stage,method,"verified",flush=True)
             if pilot:
                 return
-    dest = root/PROJECT/f"s{seed}"
+    dest = root/project/f"s{seed}"
     dest.mkdir(parents=True,exist_ok=True)
     for name,items in (("metrics",metrics),("decisions",logs),("forecasts",forecasts),("matched",matched)):
         pd.DataFrame(items).to_csv(dest/f"{name}.csv",index=False)
