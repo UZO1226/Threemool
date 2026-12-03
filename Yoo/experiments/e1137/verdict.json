@@ -1,0 +1,20 @@
+{
+  "recorded": {
+    "N_over_U": true,
+    "F_over_H_N": false,
+    "operating_shift": false,
+    "neutral_shift": false
+  },
+  "daily": {
+    "N_over_U": true,
+    "F_over_H_N": false,
+    "operating_shift": false,
+    "neutral_shift": false
+  },
+  "clock": {
+    "N_over_U": false,
+    "F_over_H_N": false,
+    "operating_shift": true,
+    "neutral_shift": false
+  }
+}
