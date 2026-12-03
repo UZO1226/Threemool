@@ -1,0 +1,13 @@
+fold,direction,budget,teacher_available,status
+0,0,1.0,True,Optimization terminated successfully. (HiGHS Status 7: Optimal)
+0,0,1.5,True,Optimization terminated successfully. (HiGHS Status 7: Optimal)
+0,1,1.0,True,Optimization terminated successfully. (HiGHS Status 7: Optimal)
+0,1,1.5,True,Optimization terminated successfully. (HiGHS Status 7: Optimal)
+1,0,1.0,True,Optimization terminated successfully. (HiGHS Status 7: Optimal)
+1,0,1.5,True,Optimization terminated successfully. (HiGHS Status 7: Optimal)
+1,1,1.0,True,Optimization terminated successfully. (HiGHS Status 7: Optimal)
+1,1,1.5,True,Optimization terminated successfully. (HiGHS Status 7: Optimal)
+2,0,1.0,True,Optimization terminated successfully. (HiGHS Status 7: Optimal)
+2,0,1.5,True,Optimization terminated successfully. (HiGHS Status 7: Optimal)
+2,1,1.0,True,Optimization terminated successfully. (HiGHS Status 7: Optimal)
+2,1,1.5,True,Optimization terminated successfully. (HiGHS Status 7: Optimal)

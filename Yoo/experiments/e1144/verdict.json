@@ -1,0 +1,37 @@
+{
+  "cells": [
+    {
+      "budget": 1.0,
+      "arm": "nearest",
+      "available": true,
+      "operating": false,
+      "both_nh": false,
+      "passes": false
+    },
+    {
+      "budget": 1.0,
+      "arm": "unconditional",
+      "available": true,
+      "operating": false,
+      "both_nh": false,
+      "passes": false
+    },
+    {
+      "budget": 1.5,
+      "arm": "nearest",
+      "available": true,
+      "operating": false,
+      "both_nh": false,
+      "passes": false
+    },
+    {
+      "budget": 1.5,
+      "arm": "unconditional",
+      "available": true,
+      "operating": false,
+      "both_nh": false,
+      "passes": false
+    }
+  ],
+  "primary": false
+}
