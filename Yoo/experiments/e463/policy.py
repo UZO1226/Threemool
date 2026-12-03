@@ -64,13 +64,22 @@ class Policy:
     def training_problem(self,z,cost,banks,keep,method):
         return objective, (z,cost,method)
 
+    def training_features(self,banks,keep,method):
+        return [b.history.feature[k] for b,k in zip(banks,keep)]
+
+    def projection(self,method):
+        return None
+
+    def current_features(self,banks,eligible,q,method,extra):
+        return rank.features(q)
+
     def fit(self,banks,keep,method):
         key = method,tuple((id(b),k.tobytes()) for b,k in zip(banks,keep))
         if key not in self.cache:
-            features, costs, active = [],[],[]
+            features = self.training_features(banks,keep,method)
+            costs, active = [],[]
             for bank,k in zip(banks,keep):
                 h = bank.history
-                features.append(h.feature[k])
                 active.append(h.active[k])
                 physical = h.delta[k].copy()
                 air_base = h.neutral[k,:,0].mean(axis=0)
@@ -104,7 +113,7 @@ class Policy:
         active = np.flatnonzero(case.code)
         steps = 14+6*((case.code[active]-1)//3)
         visits = iter(active[np.argsort(steps,kind="stable")])
-        def choose(histories,eligible,q,cost,kind):
+        def choose(histories,eligible,q,cost,kind,*extra):
             row = next(visits)
             assert int(q[0,6])==14+6*((case.code[row]-1)//3)
             np.testing.assert_array_equal(q[:,7],case.actions[0,row,:2])
@@ -114,10 +123,12 @@ class Policy:
                 prob[row] = direct.IDS==ident
             else:
                 center,scale,coef = self.fit(banks,eligible,kind)
-                x = np.r_[1.,(rank.features(q)-center)/scale][:len(coef)]
+                features = self.current_features(banks,eligible,q,kind,extra)
+                x = np.r_[1.,(features-center)/scale][:len(coef)]
                 prob[row] = softmax(x@coef)
             return int(direct.IDS[prob[row].argmax()]),None
-        result = model.live(study,case,stage,world,dyn,[b.history for b in banks],method,selector=choose)
+        result = model.live(study,case,stage,world,dyn,[b.history for b in banks],method,selector=choose,
+                            release_projection=self.projection(method))
         assert next(visits,None) is None
         np.testing.assert_array_equal(result[0],direct.IDS[prob.argmax(axis=1)])
         np.testing.assert_allclose(prob.sum(axis=1),1,rtol=0,atol=1e-12)

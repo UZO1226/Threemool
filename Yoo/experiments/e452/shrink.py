@@ -64,10 +64,11 @@ def select(banks,eligible,query,cost,method):
     return int(direct.IDS[i]),physical
 
 
-def run(root,seed,smoke,*,build=prepare,selector=select,project_name=PROJECT,methods=("mix","mean"),audit_baseline=False,live=model.live):
+def run(root,seed,smoke,*,build=prepare,selector=select,project_name=PROJECT,methods=("mix","mean"),audit_baseline=False,live=model.live,study=None):
     banks=[build(planner.expanded.load(root,seed,w)) for w in stable.WORLDS]
     dyn=model.quality.observer(root)
-    study=planner.prior.pi.HistoricalStudy(seed,root/project_name)
+    if study is None:
+        study=planner.prior.pi.HistoricalStudy(seed,root/project_name)
     previous=root/effect.PROJECT/f"s{seed}"
     known=pd.read_csv(previous/"metrics.csv").query("method=='anchored'").set_index(["stage","world","endpoint"])
     metrics,errors=[],[]
