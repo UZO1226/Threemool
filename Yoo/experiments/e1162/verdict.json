@@ -1,0 +1,48 @@
+{
+  "worlds": {
+    "recorded": {
+      "F": {
+        "saves_within_caps": true,
+        "upper_within": true
+      },
+      "H": {
+        "saves_within_caps": true,
+        "upper_within": true
+      },
+      "N": {
+        "saves_within_caps": true,
+        "upper_within": true
+      }
+    },
+    "daily": {
+      "F": {
+        "saves_within_caps": true,
+        "upper_within": true
+      },
+      "H": {
+        "saves_within_caps": true,
+        "upper_within": true
+      },
+      "N": {
+        "saves_within_caps": true,
+        "upper_within": true
+      }
+    },
+    "clock": {
+      "F": {
+        "saves_within_caps": false,
+        "upper_within": false
+      },
+      "H": {
+        "saves_within_caps": false,
+        "upper_within": false
+      },
+      "N": {
+        "saves_within_caps": true,
+        "upper_within": false
+      }
+    }
+  },
+  "F_transfers_both": false,
+  "F_over_H_in_all_worlds": false
+}
