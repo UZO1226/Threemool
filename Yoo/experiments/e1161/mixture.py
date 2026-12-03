@@ -50,7 +50,7 @@ def evaluate():
     lock=json.loads((OUT/'locked.json').read_text())
     with np.load(ROOT/'e1160/evaluation.npz') as data:
         dates = data['day']
-        assert len(dates)==27 and np.min(dates).astype('datetime64[D]')==np.datetime64('2021-08-24')
+        assert len(dates)==27 and dates.astype('datetime64[D]').min()==np.datetime64('2021-08-24')
         endpoint = changes(dates,data['daily'][:,:2])[:,:,1]
     common=min(lock['F']['partial'],lock['H']['partial'])
     outcomes={}

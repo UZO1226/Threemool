@@ -96,7 +96,9 @@ def evaluate():
             margins[ref] = bool(np.percentile(values[1:,0],2.5)>0)
         primary = bool(safe['F'] and np.percentile(curves['F'][1:,0],2.5)>0)
         verdict[mode] = dict(F_saves_within_caps=primary, caps=safe,
-            F_additional_gain=primary and all(safe[a] and margins[a] for a in ('N','H')))
+            F_additional_gain=primary and all(safe[a] and margins[a] for a in ('N','H')),
+            comparison_includes_neutral_reference=any(selected[a]==0 for a in ('N','H')),
+            interpretation='운전점 선택 절차를 포함한 등록 비교. 표현 고유 효과는 미확인.')
     columns = ['metric','point','lo','hi','n']
     pd.DataFrame(rows,columns=['mode','arm','q',*columns,'within_limit']).to_csv(TABLES/'operating.csv',index=False)
     pd.DataFrame(contrasts,columns=['mode','contrast',*columns]).to_csv(TABLES/'contrasts.csv',index=False)
