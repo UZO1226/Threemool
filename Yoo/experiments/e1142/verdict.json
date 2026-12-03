@@ -1,0 +1,118 @@
+{
+  "point": "mixed",
+  "interval": "mixed",
+  "joint": [
+    {
+      "period": "held",
+      "source": "original4",
+      "budget": 1.0,
+      "operating": true,
+      "passes": false
+    },
+    {
+      "period": "held",
+      "source": "original4",
+      "budget": 1.5,
+      "operating": true,
+      "passes": false
+    },
+    {
+      "period": "held",
+      "source": "original5",
+      "budget": 1.0,
+      "operating": true,
+      "passes": false
+    },
+    {
+      "period": "held",
+      "source": "original5",
+      "budget": 1.5,
+      "operating": true,
+      "passes": false
+    },
+    {
+      "period": "held",
+      "source": "refits4",
+      "budget": 1.0,
+      "operating": true,
+      "passes": false
+    },
+    {
+      "period": "held",
+      "source": "refits4",
+      "budget": 1.5,
+      "operating": true,
+      "passes": false
+    },
+    {
+      "period": "held",
+      "source": "refits5",
+      "budget": 1.0,
+      "operating": true,
+      "passes": false
+    },
+    {
+      "period": "held",
+      "source": "refits5",
+      "budget": 1.5,
+      "operating": true,
+      "passes": false
+    },
+    {
+      "period": "dev_raw",
+      "source": "original4",
+      "budget": 1.0,
+      "operating": false,
+      "passes": false
+    },
+    {
+      "period": "dev_raw",
+      "source": "original4",
+      "budget": 1.5,
+      "operating": false,
+      "passes": false
+    },
+    {
+      "period": "dev_raw",
+      "source": "original5",
+      "budget": 1.0,
+      "operating": true,
+      "passes": false
+    },
+    {
+      "period": "dev_raw",
+      "source": "original5",
+      "budget": 1.5,
+      "operating": false,
+      "passes": false
+    },
+    {
+      "period": "dev_raw",
+      "source": "refits4",
+      "budget": 1.0,
+      "operating": true,
+      "passes": false
+    },
+    {
+      "period": "dev_raw",
+      "source": "refits4",
+      "budget": 1.5,
+      "operating": false,
+      "passes": false
+    },
+    {
+      "period": "dev_raw",
+      "source": "refits5",
+      "budget": 1.0,
+      "operating": true,
+      "passes": false
+    },
+    {
+      "period": "dev_raw",
+      "source": "refits5",
+      "budget": 1.5,
+      "operating": false,
+      "passes": false
+    }
+  ]
+}
