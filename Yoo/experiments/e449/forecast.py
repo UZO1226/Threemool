@@ -155,8 +155,10 @@ def live(study, case, stage, world, dyn, banks, method, selector=select):
     for r, forecasts in predictions.items():
         actual = truth.outcomes[r]-truth.neutral[r,None]
         abs_error = np.abs(forecasts[w]-actual).mean(axis=0)
+        paired_air_error = np.abs((forecasts[w][:,:,0]-forecasts[w][:1,:,0])-(actual[:,:,0]-actual[:1,:,0]))[1:].mean(axis=0)
         for j,end in enumerate((95,120)):
-            fits.append(dict(day=case.day[r],member=case.member[r],end=end,**dict(zip(direct.MEASURES,abs_error[j]))))
+            fits.append(dict(day=case.day[r],member=case.member[r],end=end,air_contrast_mae=paired_air_error[j],
+                             **dict(zip(direct.MEASURES,abs_error[j]))))
     return picks, trace, errors, fits
 
 

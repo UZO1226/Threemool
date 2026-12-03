@@ -64,10 +64,10 @@ def select(banks,eligible,query,cost,method):
     return int(direct.IDS[i]),physical
 
 
-def run(root,seed,smoke):
-    banks=[prepare(planner.expanded.load(root,seed,w)) for w in stable.WORLDS]
+def run(root,seed,smoke,*,build=prepare,selector=select,project_name=PROJECT,methods=("mix","mean"),audit_baseline=False):
+    banks=[build(planner.expanded.load(root,seed,w)) for w in stable.WORLDS]
     dyn=model.quality.observer(root)
-    study=planner.prior.pi.HistoricalStudy(seed,root/PROJECT)
+    study=planner.prior.pi.HistoricalStudy(seed,root/project_name)
     previous=root/effect.PROJECT/f"s{seed}"
     known=pd.read_csv(previous/"metrics.csv").query("method=='anchored'").set_index(["stage","world","endpoint"])
     metrics,errors=[],[]
@@ -79,13 +79,15 @@ def run(root,seed,smoke):
                 np.testing.assert_array_equal(original["day"],case.day)
                 np.testing.assert_array_equal(original["member"],case.member)
                 original_ids,old_trace=original["mask"],original["trace"]
-            if smoke:
-                ids,trace,_,_=model.live(study,case,stage,world,dyn,banks,"anchored",selector=effect.select)
+            if smoke or audit_baseline:
+                ids,trace,_,baseline_scores=model.live(study,case,stage,world,dyn,banks,"anchored",selector=effect.select)
                 np.testing.assert_array_equal(ids,original_ids)
                 np.testing.assert_array_equal(trace,old_trace)
+                if audit_baseline:
+                    errors.extend(dict(seed=seed,stage=stage,world=world,method="nearest",**v) for v in baseline_scores)
             result={"nearest":(original_ids,old_trace)}
-            for method in ("mix","mean"):
-                ids,trace,_,scores=model.live(study,case,stage,world,dyn,banks,method,selector=select)
+            for method in methods:
+                ids,trace,_,scores=model.live(study,case,stage,world,dyn,banks,method,selector=selector)
                 result[method]=ids,trace
                 errors.extend(dict(seed=seed,stage=stage,world=world,method=method,**v) for v in scores)
                 if not smoke:
@@ -104,7 +106,7 @@ def run(root,seed,smoke):
                                         safe=safe,half=safe and pct>=.5-1e-9,changed_paths=(trace!=old_trace).any(axis=(1,2)).sum(),
                                         **dict(zip(direct.MEASURES,d))))
             if smoke:
-                print(seed,stage,world,"verified same calendar, nearest reproduction and both shrinkage controls",flush=True)
+                print(seed,stage,world,"verified nearest reproduction and both alternative controls",flush=True)
                 return
         print(seed,stage,"complete",flush=True)
     for name,rows in (("metrics",metrics),("cost_error",errors)):
