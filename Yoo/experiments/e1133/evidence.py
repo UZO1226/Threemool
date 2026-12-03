@@ -174,9 +174,13 @@ for b in (1.0,1.5):
         for metric in ("nh","nh_minutes","do_minutes"):
             row(21,1145,"gains.csv",dict(block="all",arm=arm,budget=b,metric=metric),"point,lo,hi,valid")
 row(21,1145,"review_rank.csv",dict(condition="z_persist minus persist"))
-assert {int(c[1][1:5]) for c in cells} == set(range(1107, 1142)) | {1143, 1144, 1145}
+for arm in ("last","mean","window","day"):
+    row(22,1146,"alignment.csv",dict(condition=arm))
+for arm in ("N","last minus N","mean minus N"):
+    row(22,1146,"review_stage.csv",dict(stage=0,condition=arm))
+assert {int(c[1][1:5]) for c in cells} == set(range(1107, 1142)) | {1143, 1144, 1145, 1146}
 with (OUTPUT / "evidence.csv").open("w") as dest:
     writer = csv.writer(dest, lineterminator="\n")
     writer.writerow(["claim", "original", "selector", "field", "value"])
     writer.writerows(cells)
-print(f"{len(cells)} source cells across 38 experiments")
+print(f"{len(cells)} source cells across 39 experiments")

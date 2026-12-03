@@ -778,3 +778,24 @@ claim,original,selector,field,value
 21,e1145/review_rank.csv,"{""condition"": ""z_persist minus persist""}",point,0.3204607046070462
 21,e1145/review_rank.csv,"{""condition"": ""z_persist minus persist""}",lo,0.22279619843994372
 21,e1145/review_rank.csv,"{""condition"": ""z_persist minus persist""}",hi,0.40093483030598465
+22,e1146/alignment.csv,"{""condition"": ""last""}",point,0.3054464016862391
+22,e1146/alignment.csv,"{""condition"": ""last""}",lo,0.23201109917017795
+22,e1146/alignment.csv,"{""condition"": ""last""}",hi,0.3714467143932788
+22,e1146/alignment.csv,"{""condition"": ""mean""}",point,0.25127220716651616
+22,e1146/alignment.csv,"{""condition"": ""mean""}",lo,0.14250904779037543
+22,e1146/alignment.csv,"{""condition"": ""mean""}",hi,0.34299618232452994
+22,e1146/alignment.csv,"{""condition"": ""window""}",point,0.4754968383017164
+22,e1146/alignment.csv,"{""condition"": ""window""}",lo,0.40384680349851393
+22,e1146/alignment.csv,"{""condition"": ""window""}",hi,0.5389718277388883
+22,e1146/alignment.csv,"{""condition"": ""day""}",point,0.6259071062932853
+22,e1146/alignment.csv,"{""condition"": ""day""}",lo,0.5514841349459447
+22,e1146/alignment.csv,"{""condition"": ""day""}",hi,0.6805445428590701
+22,e1146/review_stage.csv,"{""condition"": ""N"", ""stage"": 0}",point,0.24602174964899923
+22,e1146/review_stage.csv,"{""condition"": ""N"", ""stage"": 0}",lo,0.12932752383658186
+22,e1146/review_stage.csv,"{""condition"": ""N"", ""stage"": 0}",hi,0.34095769958851413
+22,e1146/review_stage.csv,"{""condition"": ""last minus N"", ""stage"": 0}",point,0.05942465203723987
+22,e1146/review_stage.csv,"{""condition"": ""last minus N"", ""stage"": 0}",lo,-0.03677397798822299
+22,e1146/review_stage.csv,"{""condition"": ""last minus N"", ""stage"": 0}",hi,0.17344209147024528
+22,e1146/review_stage.csv,"{""condition"": ""mean minus N"", ""stage"": 0}",point,0.005250457517516932
+22,e1146/review_stage.csv,"{""condition"": ""mean minus N"", ""stage"": 0}",lo,-0.08762878305306099
+22,e1146/review_stage.csv,"{""condition"": ""mean minus N"", ""stage"": 0}",hi,0.09554678427150315
