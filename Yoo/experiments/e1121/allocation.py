@@ -84,6 +84,32 @@ def calibrate():
     np.savez(OUT/'cutoffs.npz', **cutoffs)
 
 
+def replay_rules(env,floor,fb,obs,rules,models,ref,cutoffs,config,n):
+    history=[obs[:,0].copy() for _ in range(4)]
+    trace=np.empty((len(rules),n,95,3))
+    actions=np.zeros((len(rules),n,7),bool)
+    for j in range(7):
+        if j:
+            x=np.column_stack([obs,obs[:,0]-history[-1],obs[:,0]-history[0]]).reshape(len(rules),n,13)
+            for arm in sorted({ARMS[a] for a, _, _ in rules if a in ARMS}):
+                ids=[i for i,(a,q,last) in enumerate(rules) if ARMS.get(a)==arm
+                     and (last or j!=6) and (a!='M' or j!=config['stage'])]
+                if not ids: continue
+                batch=x[ids].reshape(-1,13)
+                unique,inv=np.unique(batch,axis=0,return_inverse=True)
+                sig=None if arm=='nh4' else base.signals(models[arm],unique)
+                scores=base.decision_score(arm,unique,sig,ref,j-1)[inv].reshape(len(ids),n)
+                for i,s in zip(ids,scores):
+                    actions[i,:,j]=s<=cutoffs[arm][QUANTILES.index(rules[i][1]),j-1]
+        for t in range(12*j,95 if j==6 else 12*(j+1)):
+            scale=np.where(actions[:,:,j].ravel(),.9,1.) if t<84 else 1.
+            history=[*history[1:],obs[:,0].copy()]
+            obs,val=base.T.p.advance(env,fb,scale,floor)
+            trace[:,:,t]=val.reshape(len(rules),n,3)
+    assert np.isfinite(trace).all()
+    return trace,actions
+
+
 def evaluate(fit,smoke):
     config=json.loads((HERE/'mask.json').read_text())
     assert choose()==config
@@ -96,28 +122,7 @@ def evaluate(fit,smoke):
         assert not set(dates)&set(ref['day'])
         n=len(dates)*5
         env,floor,digest,fb,obs=start(fit,dates,range(5),len(rules))
-        history=[obs[:,0].copy() for _ in range(4)]
-        trace=np.empty((len(rules),n,95,3))
-        actions=np.zeros((len(rules),n,7),bool)
-        for j in range(7):
-            if j:
-                x=np.column_stack([obs,obs[:,0]-history[-1],obs[:,0]-history[0]]).reshape(len(rules),n,13)
-                for arm in base.ARMS:
-                    ids=[i for i,(a,q,last) in enumerate(rules) if ARMS.get(a)==arm
-                         and (last or j!=6) and (a!='M' or j!=config['stage'])]
-                    if not ids: continue
-                    batch=x[ids].reshape(-1,13)
-                    unique,inv=np.unique(batch,axis=0,return_inverse=True)
-                    sig=None if arm=='nh4' else base.signals(models[arm],unique)
-                    scores=base.decision_score(arm,unique,sig,ref,j-1)[inv].reshape(len(ids),n)
-                    for i,s in zip(ids,scores):
-                        actions[i,:,j]=s<=cutoffs[arm][QUANTILES.index(rules[i][1]),j-1]
-            for t in range(12*j,95 if j==6 else 12*(j+1)):
-                scale=np.where(actions[:,:,j].ravel(),.9,1.) if t<84 else 1.
-                history=[*history[1:],obs[:,0].copy()]
-                obs,val=base.T.p.advance(env,fb,scale,floor)
-                trace[:,:,t]=val.reshape(len(rules),n,3)
-        assert np.isfinite(trace).all()
+        trace,actions=replay_rules(env,floor,fb,obs,rules,models,ref,cutoffs,config,n)
         with np.load(base.OUT/f'{cond}_{fit}.npz') as z:
             old=z['trace'];old_a=z['actions']
             assert digest==z['digest'].item()
