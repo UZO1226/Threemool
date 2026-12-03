@@ -48,3 +48,5 @@ bash run.sh
 export PYTHONPATH=/home/jio/fcsrl_src/results/e113/accel-deps:/home/jio/fcsrl_src/FCSRL
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 /home/jio/fcsrl_src/.venv-skl191/bin/python verify.py
 ```
+
+기록 운전에서 같은 학습 정책에 모의 센서를 넣으면 실측 센서를 넣을 때보다 제안이 v11에서 평균 122, past148에서 1,134 m³/h 높았다. 두 모형의 폐루프 공기 차이에 대한 단서이며 되먹임 인과를 직접 측정하지 않았다. [212회차](../e1212/README.md)
