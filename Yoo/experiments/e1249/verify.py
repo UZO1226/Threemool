@@ -4,7 +4,7 @@ import json
 import numpy as np
 import pandas as pd
 import torch
-from evaluate import ARMS, HERE, OUT, SOURCE, old
+from paired_actions import ARMS, HERE, OUT, SOURCE, old
 
 
 @torch.no_grad()
