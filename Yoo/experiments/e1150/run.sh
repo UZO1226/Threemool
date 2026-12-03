@@ -6,4 +6,4 @@ export PYTHONPATH=/home/jio/fcsrl_src/results/e113/accel-deps:/home/jio/fcsrl_sr
 py=/home/jio/fcsrl_src/.venv-skl191/bin/python
 "$py" forward.py prepare
 printf '%s\n' 0 198 1 2 3 4 5 6 {113101..113108} | xargs -P8 -n1 "$py" forward.py
-"$py" assess.py
+"$py" forward_report.py
