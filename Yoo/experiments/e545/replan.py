@@ -385,3 +385,5 @@ if __name__=="__main__":
             table.to_csv(HERE/f"{name}.csv",index=False)
             if name=="metrics":
                 table.groupby(["seed","method","stage"]).half.all().unstack().to_csv(HERE/"by_seed.csv")
+                ref = table.rename(columns={"saving":"saving_pct"})
+                policies.guard.six_conditions(ref).to_csv(HERE/"six_conditions.csv",index=False)
