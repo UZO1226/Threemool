@@ -1,0 +1,5 @@
+{
+  "mean_candidate": false,
+  "window_approximates_day": false,
+  "later_allocation_adds": true
+}
