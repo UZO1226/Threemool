@@ -45,7 +45,9 @@ def rollout(study, stage, world, code, mask, supported, expected=None, mode=None
 
 
 def run(root, seed, pilot):
-    study = pi.HistoricalStudy(seed, root/PROJECT)
+    study = pi.HistoricalStudy(seed, root/rp.first.PROJECT)
+    dest = root/PROJECT/f"s{seed}"
+    dest.mkdir(parents=True, exist_ok=True)
     folder = f"s{seed}"
     logs = pd.read_csv(root/reached.prices.PROJECT/folder/"decisions.csv").query("method=='guarded'")
     ref = pd.read_csv(root/reached.prices.PROJECT/folder/"metrics.csv").query("method=='guarded'")
@@ -102,7 +104,7 @@ def run(root, seed, pilot):
             assert not (changed & ~supported).any()
             events.extend(dict(**key, day=days[r], member=members[r], supported=supported[r],
                                gate=gate[r], changed=changed[r]) for r in rows)
-            pi.publish(study.out/f"{stage}_{world}.npz", day=days, member=members, code=code, stop=stop, gate=gate)
+            pi.publish(dest/f"{stage}_{world}.npz", day=days, member=members, code=code, stop=stop, gate=gate)
             print(seed, stage, world, "prefix and released supply verified", flush=True)
             if pilot:
                 return
@@ -110,7 +112,7 @@ def run(root, seed, pilot):
             bounds.append(dict(seed=seed, stage=stage, scope=scope, water=np.isfinite(v),
                                saving=v if np.isfinite(v) else np.nan, half=v >= .5-1e-8))
     for name, table in (("metrics", metrics), ("bounds", bounds), ("events", events)):
-        pd.DataFrame(table).to_csv(study.out/f"{name}.csv", index=False)
+        pd.DataFrame(table).to_csv(dest/f"{name}.csv", index=False)
 
 
 if __name__ == "__main__":
