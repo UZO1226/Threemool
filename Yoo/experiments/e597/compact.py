@@ -47,7 +47,7 @@ def solve(frame,cost,cols,scope,shortlist=False):
                 row_id.append(eq)
                 col_id.append(select)
                 coefficients.append(-1.)
-                effects = cost[members].sum(0).reshape(9,-1)
+                effects = cost[members].sum(0).reshape(cost.shape[1],-1)
                 _,ids = np.unique(effects,axis=0,return_index=True)
                 vars_for_leaf = []
                 for action in np.sort(ids):
