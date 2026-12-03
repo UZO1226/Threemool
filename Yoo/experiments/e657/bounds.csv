@@ -1,0 +1,10 @@
+mode,scope,common,separate,four,best_rule,seeds
+native,fit,0,0,0,0,
+native,check,2,4,0,66,12|14
+native,both,0,0,0,0,
+same,fit,0,0,0,0,
+same,check,2,4,0,256,12|14
+same,both,0,0,0,0,
+expanded,fit,1,1,0,676,10
+expanded,check,3,4,0,366,10|11|12
+expanded,both,0,0,0,0,
