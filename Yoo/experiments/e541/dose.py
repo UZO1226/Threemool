@@ -43,7 +43,7 @@ def program(root, folder, stage, world):
     return day, member, code, initial, state, original, trace
 
 
-def simulate(study, stage, world, code, initial, policy, original, method, *, constrain_goal=None):
+def simulate(study, stage, world, code, initial, policy, original, method, *, constrain_goal=None, select_direction=None):
     start = np.where(code, 12+6*((code-1)//3), 120)
     supported = policy["neighbors"] > 0
     picks = initial.copy()
@@ -60,6 +60,9 @@ def simulate(study, stage, world, code, initial, policy, original, method, *, co
     def control(t, obs, log, base, goal, candidate, accepted):
         at45 = (t==start+3)
         picks[at45] = policy["at45"][at45]
+        if select_direction is not None:
+            rows = np.flatnonzero(at45 & supported & accepted)
+            picks[rows] = select_direction(rows, picks[rows], base[rows], candidate[rows])
         action = (t==start) & (candidate<base)
         for slot in (2,3):
             rows = np.flatnonzero(supported & (t==start+slot+2))
