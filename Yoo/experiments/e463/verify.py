@@ -18,9 +18,9 @@ METHODS = ("constant","path","period")
 PROJECT = "e463_period_constraint_policy"
 
 
-def verify(root):
-    check(root,HERE,PROJECT,METHODS)
-    mixture = pd.read_csv(HERE/"mixture.csv").set_index(["seed","stage","world","method","endpoint"])
+def verify(root,project=PROJECT,report_dir=HERE,methods=METHODS):
+    check(root,report_dir,project,methods)
+    mixture = pd.read_csv(report_dir/"mixture.csv").set_index(["seed","stage","world","method","endpoint"])
     for seed in range(10,15):
         folder = f"s{seed}"
         for stage in ("fit","check"):
@@ -31,8 +31,8 @@ def verify(root):
                         root/"e325_overnight"/folder/stage/world/"neutral.npz") as off:
                     neutral = np.stack([off[k] for k in ("air","nh4","max_do")],axis=-1)
                     arrays = branches["paths"][tails["masks"]]
-                    for method in METHODS:
-                        base = root/PROJECT/folder
+                    for method in methods:
+                        base = root/project/folder
                         with np.load(base/f"{prefix}_{method}_probs.npz") as recorded, np.load(base/f"{prefix}_{method}.npz") as chosen:
                             for key in ("day","member"):
                                 for source in (off,tails,branches,chosen):

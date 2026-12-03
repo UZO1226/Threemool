@@ -61,6 +61,9 @@ class Policy:
         self.cache = {}
         self.smoke = smoke
 
+    def training_problem(self,z,cost,banks,keep,method):
+        return objective, (z,cost,method)
+
     def fit(self,banks,keep,method):
         key = method,tuple((id(b),k.tobytes()) for b,k in zip(banks,keep))
         if key not in self.cache:
@@ -87,7 +90,8 @@ class Policy:
                 z = z[...,:1]
             cost = np.stack(costs)
             initial = np.zeros(z.shape[-1]*len(direct.IDS))
-            fit = minimize(objective,initial,jac=True,args=(z,cost,method),method="L-BFGS-B",
+            loss, arguments = self.training_problem(z,cost,banks,keep,method)
+            fit = minimize(loss,initial,jac=True,args=arguments,method="L-BFGS-B",
                            options={"ftol":1e-12,"gtol":1e-7,"maxiter":300})
             if not fit.success or np.abs(fit.jac).max()>1e-4:
                 raise RuntimeError(f"period fit {fit.message}, gradient {np.abs(fit.jac).max()}")
@@ -135,15 +139,15 @@ def test_gradients():
         assert np.isfinite(value)
 
 
-def report(root):
+def report(root,project=PROJECT,report_dir=HERE,methods=METHODS):
     physical,mixtures = [],[]
     for seed in range(10,15):
-        dest = root/PROJECT/f"s{seed}"
+        dest = root/project/f"s{seed}"
         physical.append(pd.read_csv(dest/"metrics.csv"))
         for stage in stable.STAGES:
             for world in stable.WORLDS:
                 cell = stable.load(root,seed,stage,world)
-                for method in METHODS:
+                for method in methods:
                     with np.load(dest/f"{stage}_{world}_{method}_probs.npz") as f:
                         np.testing.assert_array_equal(f["day"],cell.day)
                         np.testing.assert_array_equal(f["member"],cell.member)
@@ -157,9 +161,9 @@ def report(root):
                         mixtures.append(dict(seed=seed,stage=stage,world=world,method=method,endpoint=end,
                                              safe=safe,half=safe and pct>=.5-1e-9,saving_pct=pct,**dict(zip(direct.MEASURES,d))))
     for name,frame in (("metrics",pd.concat(physical)),("mixture",pd.DataFrame(mixtures))):
-        frame.to_csv(HERE/f"{name}.csv",index=False)
+        frame.to_csv(report_dir/f"{name}.csv",index=False)
         f = "by_seed.csv" if name=="metrics" else "mixture_by_seed.csv"
-        frame.query("endpoint in ['day','carry']").groupby(["seed","method","stage"]).half.all().unstack().to_csv(HERE/f)
+        frame.query("endpoint in ['day','carry']").groupby(["seed","method","stage"]).half.all().unstack().to_csv(report_dir/f)
 
 
 if __name__=="__main__":
