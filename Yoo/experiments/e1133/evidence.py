@@ -156,9 +156,16 @@ for world in ("daily", "clock", "late"):
 row(7, 1116, "summary.csv", dict(condition="dev_raw",mode="closed",rule="nh50",metric="air_pct"), "point")
 row(7, 1116, "summary.csv", dict(condition="dev_raw",mode="closed",rule="F50",metric="nh"), "point")
 
-assert {int(c[1][1:5]) for c in cells} == set(range(1107, 1141))
+for period in ("held", "dev_raw"):
+    for arm in ("F", "H", "N", "U"):
+        for metric in ("air_pct", "nh"):
+            row(18, 1141, "operating.csv", dict(period=period, model="refits", budget=1.0, arm=arm, metric=metric), "point,lo,hi,valid")
+    for ref in ("H", "N"):
+        row(18, 1141, "matched_audit.csv", dict(period=period, reference=ref), "F_air_pct,gain,lo,hi,valid")
+
+assert {int(c[1][1:5]) for c in cells} == set(range(1107, 1142))
 with (OUTPUT / "evidence.csv").open("w") as dest:
     writer = csv.writer(dest, lineterminator="\n")
     writer.writerow(["claim", "original", "selector", "field", "value"])
     writer.writerows(cells)
-print(f"{len(cells)} source cells across 34 experiments")
+print(f"{len(cells)} source cells across 35 experiments")
