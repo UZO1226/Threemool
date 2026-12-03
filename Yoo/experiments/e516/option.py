@@ -63,16 +63,19 @@ class Study(seq.Study):
         eligible = np.flatnonzero(cal.COUNTS[masks ^ masks[parent]] <= 2)
         frozen = seq.preferred(score, eligible, parent)
         events = [self.success[w,bit][j] for w,j in zip(fb.pi.WORLDS, near)]
-        fixed, flex = early_rates(masks, eligible, events)
-        rate = fixed if method == "fixed" else flex
         default_h = (int(masks[frozen]) >> 1) & 1
-        h = default_h if rate[default_h] == rate.max() else int(rate.argmax())
+        h = self.direction(method, stage, date, bit, int(masks[parent]), x, masks, eligible, events, default_h)
         choice = frozen
         if h != default_h:
             prefix = bit+2*h
             default = (int(masks[parent]) & ~3) | prefix
             choice = seq.preferred(score, eligible[masks[eligible]%4 == prefix], np.searchsorted(masks, default))
         return int(masks[parent]), int(masks[frozen]), int(masks[choice]), min(map(len,near))
+
+    def direction(self, method, stage, date, bit, parent, x, masks, eligible, events, default_h):
+        fixed, flex = early_rates(masks, eligible, events)
+        rate = fixed if method == "fixed" else flex
+        return default_h if rate[default_h] == rate.max() else int(rate.argmax())
 
     def advance(self, method, date, stage, parent, at45, n, features, row):
         if method not in ("both", "late") or not n:
