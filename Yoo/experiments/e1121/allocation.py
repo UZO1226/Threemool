@@ -91,7 +91,7 @@ def replay_rules(env,floor,fb,obs,rules,models,ref,cutoffs,config,n):
     for j in range(7):
         if j:
             x=np.column_stack([obs,obs[:,0]-history[-1],obs[:,0]-history[0]]).reshape(len(rules),n,13)
-            for arm in sorted({ARMS[a] for a, _, _ in rules if a in ARMS}):
+            for arm in base.ARMS:
                 ids=[i for i,(a,q,last) in enumerate(rules) if ARMS.get(a)==arm
                      and (last or j!=6) and (a!='M' or j!=config['stage'])]
                 if not ids: continue
