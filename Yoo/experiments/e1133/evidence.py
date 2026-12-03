@@ -194,9 +194,11 @@ row(28,1152,"capacity.csv",dict(block="all",arm="L-N"))
 row(28,1152,"review_scope.csv",dict(check="P-N"))
 row(29,1153,"capacity.csv",dict(block="all",arm="excluded-N"))
 row(29,1153,"capacity.csv",dict(block="2",arm="excluded-N"))
-assert {int(c[1][1:5]) for c in cells} == set(range(1107, 1142)) | {1143, 1144, 1145, 1146, 1147, 1148, 1149, 1150, 1151, 1152, 1153}
+for block in (1,2,3):
+    row(30,1154,"review_blend.csv",dict(block=block,exp="e1153"),"gain,lo,hi,capacity")
+assert {int(c[1][1:5]) for c in cells} == set(range(1107, 1142)) | {1143, 1144, 1145, 1146, 1147, 1148, 1149, 1150, 1151, 1152, 1153, 1154}
 with (OUTPUT / "evidence.csv").open("w") as dest:
     writer = csv.writer(dest, lineterminator="\n")
     writer.writerow(["claim", "original", "selector", "field", "value"])
     writer.writerows(cells)
-print(f"{len(cells)} source cells across 46 experiments")
+print(f"{len(cells)} source cells across 47 experiments")

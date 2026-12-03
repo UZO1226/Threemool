@@ -868,3 +868,15 @@ claim,original,selector,field,value
 29,e1153/capacity.csv,"{""arm"": ""excluded-N"", ""block"": ""2""}",point,-0.16160055825900255
 29,e1153/capacity.csv,"{""arm"": ""excluded-N"", ""block"": ""2""}",lo,-0.41334586573258075
 29,e1153/capacity.csv,"{""arm"": ""excluded-N"", ""block"": ""2""}",hi,0.06714624928990746
+30,e1154/review_blend.csv,"{""block"": 1, ""exp"": ""e1153""}",gain,0.13207163207163208
+30,e1154/review_blend.csv,"{""block"": 1, ""exp"": ""e1153""}",lo,0.024871421058475455
+30,e1154/review_blend.csv,"{""block"": 1, ""exp"": ""e1153""}",hi,0.22081798513686987
+30,e1154/review_blend.csv,"{""block"": 1, ""exp"": ""e1153""}",capacity,0.3677359453502202
+30,e1154/review_blend.csv,"{""block"": 2, ""exp"": ""e1153""}",gain,0.004782254782254913
+30,e1154/review_blend.csv,"{""block"": 2, ""exp"": ""e1153""}",lo,-0.08930339043417235
+30,e1154/review_blend.csv,"{""block"": 2, ""exp"": ""e1153""}",hi,0.15395826940779384
+30,e1154/review_blend.csv,"{""block"": 2, ""exp"": ""e1153""}",capacity,-0.1616005582590025
+30,e1154/review_blend.csv,"{""block"": 3, ""exp"": ""e1153""}",gain,0.21845746845746855
+30,e1154/review_blend.csv,"{""block"": 3, ""exp"": ""e1153""}",lo,0.10012130464463727
+30,e1154/review_blend.csv,"{""block"": 3, ""exp"": ""e1153""}",hi,0.3649021972239191
+30,e1154/review_blend.csv,"{""block"": 3, ""exp"": ""e1153""}",capacity,0.5663164335611142
