@@ -1,0 +1,9 @@
+{
+  "matched_clock_nh4": "higher",
+  "cap_by_world": {
+    "recorded": false,
+    "clock": false
+  },
+  "cap_both": false,
+  "matched_mean_cuts": 1.7416666666666667
+}

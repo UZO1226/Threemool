@@ -6,3 +6,4 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_WAIT_POLIC
 py=/home/jio/fcsrl_src/.venv-skl191/bin/python
 seq 113101 113108 | xargs -P4 -n1 "$py" quota.py
 "$py" summarize.py
+"$py" verify.py
