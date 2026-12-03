@@ -331,3 +331,19 @@ claim,original,selector,field,value
 17,e1135/contrasts.csv,"{""budget"": 1.5, ""left"": ""share"", ""right"": ""full""}",hi,0.04080465605370327
 17,e1135/contrasts.csv,"{""budget"": 1.5, ""left"": ""share"", ""right"": ""full""}",valid,397
 17,e1135/retained.csv,"{""arm"": ""share"", ""budget"": 1.5}",fraction,0.3337616271095137
+17,e1136/contrasts.csv,"{""budget"": 1.0, ""contrast"": ""N_minus_new"", ""mode"": ""persist""}",point,0.018894001129091557
+17,e1136/contrasts.csv,"{""budget"": 1.0, ""contrast"": ""N_minus_new"", ""mode"": ""persist""}",lo,0.005794235255040119
+17,e1136/contrasts.csv,"{""budget"": 1.0, ""contrast"": ""N_minus_new"", ""mode"": ""persist""}",hi,0.03023011682977693
+17,e1136/contrasts.csv,"{""budget"": 1.0, ""contrast"": ""N_minus_new"", ""mode"": ""persist""}",valid,399
+17,e1136/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""N_minus_new"", ""mode"": ""persist""}",point,0.023051518168398656
+17,e1136/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""N_minus_new"", ""mode"": ""persist""}",lo,0.007197494925952578
+17,e1136/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""N_minus_new"", ""mode"": ""persist""}",hi,0.04592242731994328
+17,e1136/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""N_minus_new"", ""mode"": ""persist""}",valid,399
+17,e1136/contrasts.csv,"{""budget"": 1.0, ""contrast"": ""N_minus_new"", ""mode"": ""clock""}",point,0.009591494525323319
+17,e1136/contrasts.csv,"{""budget"": 1.0, ""contrast"": ""N_minus_new"", ""mode"": ""clock""}",lo,-0.0017905871774635481
+17,e1136/contrasts.csv,"{""budget"": 1.0, ""contrast"": ""N_minus_new"", ""mode"": ""clock""}",hi,0.019562183333392966
+17,e1136/contrasts.csv,"{""budget"": 1.0, ""contrast"": ""N_minus_new"", ""mode"": ""clock""}",valid,399
+17,e1136/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""N_minus_new"", ""mode"": ""clock""}",point,0.016647330799468
+17,e1136/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""N_minus_new"", ""mode"": ""clock""}",lo,0.00018960957777476733
+17,e1136/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""N_minus_new"", ""mode"": ""clock""}",hi,0.038439948333364345
+17,e1136/contrasts.csv,"{""budget"": 1.5, ""contrast"": ""N_minus_new"", ""mode"": ""clock""}",valid,399
