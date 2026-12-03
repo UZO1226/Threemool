@@ -1,0 +1,13 @@
+{
+  "operating_moved": {
+    "dev_raw": false,
+    "held": false,
+    "train": false
+  },
+  "concentrated_repeated": true,
+  "agreement": {
+    "low_and_local_higher": true,
+    "high": false,
+    "cross_lower_daily": false
+  }
+}
