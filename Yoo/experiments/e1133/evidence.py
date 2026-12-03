@@ -120,9 +120,13 @@ for arm in ("daily","local"):
     for b in (1.0,1.5):
         row(16,1134,"contrasts.csv",dict(reference="N",arm=arm,budget=b),"point,lo,hi,valid")
 
-assert {int(c[1][1:5]) for c in cells} == set(range(1107, 1135))
+for b in (1.0,1.5):
+    row(17,1135,"contrasts.csv",dict(left="share",right="full",budget=b),"point,lo,hi,valid")
+    row(17,1135,"retained.csv",dict(arm="share",budget=b),"fraction")
+
+assert {int(c[1][1:5]) for c in cells} == set(range(1107, 1136))
 with (OUTPUT / "evidence.csv").open("w") as dest:
     writer = csv.writer(dest, lineterminator="\n")
     writer.writerow(["claim", "original", "selector", "field", "value"])
     writer.writerows(cells)
-print(f"{len(cells)} source cells across 28 experiments")
+print(f"{len(cells)} source cells across 29 experiments")

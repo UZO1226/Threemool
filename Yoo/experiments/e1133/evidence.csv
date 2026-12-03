@@ -321,3 +321,13 @@ claim,original,selector,field,value
 16,e1134/contrasts.csv,"{""arm"": ""local"", ""budget"": 1.5, ""reference"": ""N""}",lo,0.008985204443169763
 16,e1134/contrasts.csv,"{""arm"": ""local"", ""budget"": 1.5, ""reference"": ""N""}",hi,0.05244655614837197
 16,e1134/contrasts.csv,"{""arm"": ""local"", ""budget"": 1.5, ""reference"": ""N""}",valid,399
+17,e1135/contrasts.csv,"{""budget"": 1.0, ""left"": ""share"", ""right"": ""full""}",point,0.019112333316860852
+17,e1135/contrasts.csv,"{""budget"": 1.0, ""left"": ""share"", ""right"": ""full""}",lo,0.00663665316103146
+17,e1135/contrasts.csv,"{""budget"": 1.0, ""left"": ""share"", ""right"": ""full""}",hi,0.030805528315320747
+17,e1135/contrasts.csv,"{""budget"": 1.0, ""left"": ""share"", ""right"": ""full""}",valid,399
+17,e1135/retained.csv,"{""arm"": ""share"", ""budget"": 1.0}",fraction,0.18920750629149463
+17,e1135/contrasts.csv,"{""budget"": 1.5, ""left"": ""share"", ""right"": ""full""}",point,0.02341368952151941
+17,e1135/contrasts.csv,"{""budget"": 1.5, ""left"": ""share"", ""right"": ""full""}",lo,0.009273131517461893
+17,e1135/contrasts.csv,"{""budget"": 1.5, ""left"": ""share"", ""right"": ""full""}",hi,0.04080465605370327
+17,e1135/contrasts.csv,"{""budget"": 1.5, ""left"": ""share"", ""right"": ""full""}",valid,397
+17,e1135/retained.csv,"{""arm"": ""share"", ""budget"": 1.5}",fraction,0.3337616271095137
