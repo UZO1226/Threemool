@@ -56,7 +56,7 @@ def route(paths,actions,rows,start,ctx,program):
     return prefix
 
 
-def live(study,stage,world,info,program):
+def live(study,stage,world,info,program,*,after_command=None):
     days,members,code,initial,state,_,_=info
     start=np.where(code,12+6*((code-1)//3),120)
     support=state["neighbors"]>0
@@ -85,7 +85,7 @@ def live(study,stage,world,info,program):
         slot=t-start-2
         high=(picks&(1<<np.clip(slot,0,3)))!=0
         return ((slot==-2)&(candidate<base))|((slot>=0)&(slot<4)&np.where(high,candidate>base,candidate<base))
-    trace,_=dose.pi.simulate(study,world,study.dates[stage],code,"both",initial_pulse=False,recovery_switch=switch)
+    trace,_=dose.pi.simulate(study,world,study.dates[stage],code,"both",initial_pulse=False,recovery_switch=switch,after_command=after_command)
     return trace
 
 

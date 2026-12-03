@@ -40,7 +40,7 @@ def request_for(wanted, base, dtype):
 
 
 @torch.no_grad()
-def simulate(study, world, dates, codes, arm, *, check_candidate=None, oxygen_target=None, initial_pulse=True, recovery_switch=None, recovery_weight=None, following=None, flow_target=None):
+def simulate(study, world, dates, codes, arm, *, check_candidate=None, oxygen_target=None, initial_pulse=True, recovery_switch=None, recovery_weight=None, following=None, flow_target=None, after_command=None):
     env = study.envs[world]
     env.reset(old.all_episodes(dates,5))
     guard = recovery_brake(study.forecast)
@@ -84,6 +84,8 @@ def simulate(study, world, dates, codes, arm, *, check_candidate=None, oxygen_ta
                 choose = check_candidate(t, env, obs, command, alternate, choose)
             command[choose] = alternate[choose]
             audit[active,t] = np.column_stack((base,goal,candidate))[active]
+        if after_command is not None:
+            command = after_command(t, env, obs, actor, command, guard)
         _,_,_,_,info = env.step(command)
         np.testing.assert_array_equal(info["air"],old.action_to_air(command))
         values.append(np.column_stack((info["air"],env.state[:,0],env.state[:,2:].max(axis=1))))
