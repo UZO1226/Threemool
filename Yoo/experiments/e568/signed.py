@@ -85,8 +85,10 @@ def compare_signs(paths,rows,start):
         assert position[r]<t<position[r]+3
         np.testing.assert_array_equal(absolute[r,:t],sep[r,:t])
         prior=sep[r,position[r]:t,0]-base[r,position[r]:t]
-        assert ((prior>0).any() if sep[r,t,0]<base[r,t] else (prior<0).any()) or (
-            (prior>0).any() if absolute[r,t,0]<base[r,t] else (prior<0).any())
+        direction = np.sign(sep[r,t,0]-base[r,t])
+        if direction == 0:
+            direction = np.sign(absolute[r,t,0]-base[r,t])
+        assert direction != 0 and (direction*prior < 0).any()
     return active
 
 
