@@ -42,7 +42,19 @@ def inspect(trace, audit, original, code, mask, gains):
     if gains == (1.,1.):
         np.testing.assert_array_equal(trace, original)
     delivered = trace[:,:,0]-base
-    return dict(changed_paths=len(changed), cuts=int(((delivered<0)&window).sum()),
+    # Pair with the full-strength rollout on exactly the same route.
+    volume = .25 * (trace[:,:,0] - original[:,:,0])
+    t = np.arange(120)[None,:]
+    pulse_day = np.where(window & (t < 95),volume,0.).sum(1)
+    pulse_night = np.where(window & (t >= 95),volume,0.).sum(1)
+    post_day = np.where((slot >= 4) & (t < 95),volume,0.).sum(1)
+    post_night = np.where((slot >= 4) & (t >= 95),volume,0.).sum(1)
+    np.testing.assert_allclose(pulse_day+post_day,volume[:,:95].sum(1),rtol=0,atol=1e-7)
+    np.testing.assert_allclose(pulse_day+pulse_night+post_day+post_night,volume.sum(1),rtol=0,atol=1e-7)
+    return dict(pulse_day_m3=pulse_day.mean(), pulse_night_m3=pulse_night.mean(),
+                post_day_m3=post_day.mean(), post_night_m3=post_night.mean(),
+                day_vs_full_m3=volume[:,:95].sum(1).mean(), carry_vs_full_m3=volume.sum(1).mean(),
+                changed_paths=len(changed), cuts=int(((delivered<0)&window).sum()),
                 raises=int(((delivered>0)&window).sum()),
                 cut_volume=float(-np.minimum(delivered[window],0).sum()*.25),
                 raise_volume=float(np.maximum(delivered[window],0).sum()*.25))
