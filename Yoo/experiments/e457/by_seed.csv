@@ -1,0 +1,16 @@
+seed,method,check,fit
+10,adjusted,False,False
+10,nearest,False,False
+10,regression,False,False
+11,adjusted,False,False
+11,nearest,False,False
+11,regression,False,False
+12,adjusted,True,False
+12,nearest,False,False
+12,regression,False,False
+13,adjusted,False,False
+13,nearest,False,False
+13,regression,False,False
+14,adjusted,False,False
+14,nearest,True,False
+14,regression,False,True
