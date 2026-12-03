@@ -61,6 +61,30 @@ class Study(guard.Study):
             self.final_cache[key] = int(best)
         return self.final_cache[key]
 
+    def assess60(self, method, date, stage, parent, prefix, x, old):
+        allowed = seq.MASKS[(seq.MASKS % 4 == prefix) & (seq.cal.COUNTS[seq.MASKS ^ parent] <= 2)]
+        other = allowed[(allowed & 4) != (old & 4)]
+        if method == "one":
+            other = other[(other & 8) == (old & 8)]
+        if not len(other):
+            return None
+        pending = old ^ 4 if old ^ 4 in other else int(other[0])
+        costs, volume = [], []
+        for world in fb.pi.WORLDS:
+            bank = self.later[world, prefix]
+            near, _ = self.neighbors(bank, "water", date, stage, x)
+            volume.append(bank.volume[near].mean(0))
+            candidates = []
+            for default in (old, pending):
+                after = self.last_banks[world, default % 8]
+                masks = seq.MASKS[seq.MASKS % 2 == prefix % 2]
+                choices = [default if method == "one" and default != old else
+                           self.final("water", after.days[i], stage, parent, default, after.x["water"][i])
+                           for i in near]
+                candidates.append(bank.delta[near, np.searchsorted(masks, choices)].mean(0))
+            costs.append(candidates)
+        return pending, np.array(costs), np.array(volume)
+
     def advance(self, method, date, stage, parent, at45, n, observed, row):
         if not n:
             return at45, 0
@@ -71,28 +95,11 @@ class Study(guard.Study):
             return old, count
         cache_key = method, date, stage, parent, prefix, tuple(x)
         if cache_key not in self.lookahead_cache:
-            allowed = seq.MASKS[(seq.MASKS % 4 == prefix) & (seq.cal.COUNTS[seq.MASKS ^ parent] <= 2)]
-            other = allowed[(allowed & 4) != (old & 4)]
-            if method == "one":
-                other = other[(other & 8) == (old & 8)]
+            assessment = self.assess60(method, date, stage, parent, prefix, x, old)
             pick = old
-            if len(other):
-                pending = old ^ 4 if old ^ 4 in other else int(other[0])
-                costs, volume = [], []
-                for world in fb.pi.WORLDS:
-                    bank = self.later[world, prefix]
-                    near, _ = self.neighbors(bank, "water", date, stage, x)
-                    volume.append(bank.volume[near].mean(0))
-                    candidates = []
-                    for default in (old, pending):
-                        after = self.last_banks[world, default % 8]
-                        masks = seq.MASKS[seq.MASKS % 2 == prefix % 2]
-                        choices = [default if method == "one" and default != old else
-                                   self.final("water", after.days[i], stage, parent, default, after.x["water"][i])
-                                   for i in near]
-                        candidates.append(bank.delta[near, np.searchsorted(masks, choices)].mean(0))
-                    costs.append(candidates)
-                score = seq.cal.scores(np.array(costs), np.array(volume))
+            if assessment is not None:
+                pending, costs, volume = assessment
+                score = seq.cal.scores(costs, volume)
                 pick = (old, pending)[seq.preferred(score, np.arange(2), 0)]
             self.lookahead_cache[cache_key] = pick
         return self.lookahead_cache[cache_key], count
