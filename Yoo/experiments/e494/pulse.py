@@ -16,7 +16,7 @@ import capacity
 sys.path.insert(0,str(HERE.parent/"e472"))
 import information
 
-PROJECT="e494_late_single_pulse_capacity"
+PROJECT="e494_daytime_single_pulse_capacity"
 METHODS=("original",)+tuple(f"{sign}{i}" for i in range(4) for sign in ("cut","raise"))
 pi=late.pi
 
@@ -33,12 +33,12 @@ def simulate(study,stage,world,code,mask,method):
     selected=np.zeros((len(code),120),bool)
     def target(t,obs,log,base,goal):
         wanted=np.clip(base+direction*pi.LIMIT,0,pi.AIR_MAX)
-        return np.where(t==slot,wanted,goal)
+        return np.where((t==slot)&(t<95),wanted,goal)
     def choose(t,obs,log,base,goal,proposed,allowed):
         s=t-start-2
         high=(mask & (1<<np.clip(s,0,3)))!=0
         early=((t==start)&(proposed<base)) | ((s>=0)&(s<4)&np.where(high,proposed>base,proposed<base))
-        selected[:,t]=(t==slot)&allowed
+        selected[:,t]=(t==slot)&(t<95)&allowed
         return early|selected[:,t]
     trace,audit=pi.simulate(study,world,study.dates[stage],code,"both",initial_pulse=False,
                             flow_target=target,recovery_switch=choose)
@@ -51,7 +51,7 @@ def check(trace,audit,selected,parent,code,method):
     time=np.arange(120)
     changed=(trace!=parent).any(2)
     expected=np.zeros_like(selected)
-    active=np.flatnonzero(code>0)
+    active=np.flatnonzero((code>0)&(slot<95))
     s=slot[active]
     nominal=base[active,s]
     request=np.clip(nominal+direction*pi.LIMIT,0,pi.AIR_MAX)
@@ -59,6 +59,7 @@ def check(trace,audit,selected,parent,code,method):
     realized=proposal[active,s]-nominal
     expected[active,s]=(realized*direction>0)&(np.abs(realized)<=np.abs(request-nominal))
     np.testing.assert_array_equal(selected,expected)
+    assert not selected[:,95:].any()
     np.testing.assert_array_equal(changed.any(1),selected.any(1))
     np.testing.assert_array_equal(changed.argmax(1),selected.argmax(1))
     after=time>=slot[:,None]
@@ -66,7 +67,7 @@ def check(trace,audit,selected,parent,code,method):
     other=np.where(after,base-parent[:,:,0],0.)*.25
     total=(trace[:,:,0]-parent[:,:,0])*.25
     np.testing.assert_allclose(total,direct+other,atol=1e-9,rtol=0)
-    return dict(events=int(selected.sum()),active=len(active),direct_m3=direct.sum(1).mean(),
+    return dict(events=int(selected.sum()),eligible=len(active),active=int((code>0).sum()),direct_m3=direct.sum(1).mean(),
                 other_day_m3=other[:,:95].sum(1).mean(),other_next_m3=other[:,95:].sum(1).mean(),
                 carry_m3=total.sum(1).mean())
 
