@@ -150,6 +150,12 @@ for period in ("train", "held", "dev_raw"):
 for model in ("original", "refits", "original_minus_refits"):
     row(7, 1140, "gaps.csv", dict(period="train",budget=1.0,model=model,contrast="N-F"), "point,lo,hi,valid")
 
+row(1, 1125, "contrasts.csv", dict(period="held",last=True,budget=1.0,arm="U"), "point,lo,hi,valid")
+for world in ("daily", "clock", "late"):
+    row(2, 1138, "operating.csv", dict(world=world,arm="new",setting=25), "cut_fraction")
+row(7, 1116, "summary.csv", dict(condition="dev_raw",mode="closed",rule="nh50",metric="air_pct"), "point")
+row(7, 1116, "summary.csv", dict(condition="dev_raw",mode="closed",rule="F50",metric="nh"), "point")
+
 assert {int(c[1][1:5]) for c in cells} == set(range(1107, 1141))
 with (OUTPUT / "evidence.csv").open("w") as dest:
     writer = csv.writer(dest, lineterminator="\n")

@@ -482,3 +482,12 @@ claim,original,selector,field,value
 7,e1140/gaps.csv,"{""budget"": 1.0, ""contrast"": ""N-F"", ""model"": ""original_minus_refits"", ""period"": ""train""}",lo,-0.12388590682738745
 7,e1140/gaps.csv,"{""budget"": 1.0, ""contrast"": ""N-F"", ""model"": ""original_minus_refits"", ""period"": ""train""}",hi,0.02601531121388396
 7,e1140/gaps.csv,"{""budget"": 1.0, ""contrast"": ""N-F"", ""model"": ""original_minus_refits"", ""period"": ""train""}",valid,397
+1,e1125/contrasts.csv,"{""arm"": ""U"", ""budget"": 1.0, ""last"": true, ""period"": ""held""}",point,-0.02763437030710104
+1,e1125/contrasts.csv,"{""arm"": ""U"", ""budget"": 1.0, ""last"": true, ""period"": ""held""}",lo,-0.06020395150828832
+1,e1125/contrasts.csv,"{""arm"": ""U"", ""budget"": 1.0, ""last"": true, ""period"": ""held""}",hi,-0.007508354650136912
+1,e1125/contrasts.csv,"{""arm"": ""U"", ""budget"": 1.0, ""last"": true, ""period"": ""held""}",valid,399
+2,e1138/operating.csv,"{""arm"": ""new"", ""setting"": 25, ""world"": ""daily""}",cut_fraction,0.41898148148148145
+2,e1138/operating.csv,"{""arm"": ""new"", ""setting"": 25, ""world"": ""clock""}",cut_fraction,0.5450617283950617
+2,e1138/operating.csv,"{""arm"": ""new"", ""setting"": 25, ""world"": ""late""}",cut_fraction,0.764351851851852
+7,e1116/summary.csv,"{""condition"": ""dev_raw"", ""metric"": ""air_pct"", ""mode"": ""closed"", ""rule"": ""nh50""}",point,2.203585096293239
+7,e1116/summary.csv,"{""condition"": ""dev_raw"", ""metric"": ""nh"", ""mode"": ""closed"", ""rule"": ""F50""}",point,0.09387786643589784
