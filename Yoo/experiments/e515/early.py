@@ -51,7 +51,7 @@ def prepare(root, seed, stage):
     return cases,plans,menus
 
 
-def solve(cases, plans, menus, method, each_day, physical, *, max_changes=None, exclude=()):
+def solve(cases, plans, menus, method, each_day, physical, *, max_changes=None, exclude=(), shared_revision=()):
     day, member, code = cases[0][:3]
     n = len(day)
     wi, row, mask = np.array([(w,r,int(m)) for w,menu in enumerate(menus)
@@ -87,6 +87,11 @@ def solve(cases, plans, menus, method, each_day, physical, *, max_changes=None, 
                 if each_day and j:
                     for d in dates:
                         add(values*(day[row]==d)*len(dates),np.zeros(n),-np.inf,cap)
+    for r in shared_revision:
+        # Only rows with a different proposed command in both plants couple the two gates.
+        base_bits = np.array([plan[method][r] & 2 for plan in plans])
+        revision = (row == r) & ((mask & 2) != base_bits[wi])
+        add(revision * np.where(wi == 0, 1., -1.), np.zeros(n), 0, 0)
     if max_changes is not None:
         add(np.zeros(k), np.ones(n), -np.inf, max_changes)
     for locations in exclude:
