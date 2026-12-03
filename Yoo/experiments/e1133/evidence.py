@@ -196,9 +196,12 @@ row(29,1153,"capacity.csv",dict(block="all",arm="excluded-N"))
 row(29,1153,"capacity.csv",dict(block="2",arm="excluded-N"))
 for block in (1,2,3):
     row(30,1154,"review_blend.csv",dict(block=block,exp="e1153"),"gain,lo,hi,capacity")
-assert {int(c[1][1:5]) for c in cells} == set(range(1107, 1142)) | {1143, 1144, 1145, 1146, 1147, 1148, 1149, 1150, 1151, 1152, 1153, 1154}
+for period in (4,5):
+    for component in ("sum","actual"):
+        row(31,1155,"review_additive.csv",dict(period=period,budget=2.0,component=component))
+assert {int(c[1][1:5]) for c in cells} == set(range(1107, 1142)) | {1143, 1144, 1145, 1146, 1147, 1148, 1149, 1150, 1151, 1152, 1153, 1154, 1155}
 with (OUTPUT / "evidence.csv").open("w") as dest:
     writer = csv.writer(dest, lineterminator="\n")
     writer.writerow(["claim", "original", "selector", "field", "value"])
     writer.writerows(cells)
-print(f"{len(cells)} source cells across 47 experiments")
+print(f"{len(cells)} source cells across 48 experiments")

@@ -880,3 +880,15 @@ claim,original,selector,field,value
 30,e1154/review_blend.csv,"{""block"": 3, ""exp"": ""e1153""}",lo,0.10012130464463727
 30,e1154/review_blend.csv,"{""block"": 3, ""exp"": ""e1153""}",hi,0.3649021972239191
 30,e1154/review_blend.csv,"{""block"": 3, ""exp"": ""e1153""}",capacity,0.5663164335611142
+31,e1155/review_additive.csv,"{""budget"": 2.0, ""component"": ""sum"", ""period"": 4}",point,0.019079527945193436
+31,e1155/review_additive.csv,"{""budget"": 2.0, ""component"": ""sum"", ""period"": 4}",lo,0.002282993370006756
+31,e1155/review_additive.csv,"{""budget"": 2.0, ""component"": ""sum"", ""period"": 4}",hi,0.03200412382026045
+31,e1155/review_additive.csv,"{""budget"": 2.0, ""component"": ""actual"", ""period"": 4}",point,0.0216989975890559
+31,e1155/review_additive.csv,"{""budget"": 2.0, ""component"": ""actual"", ""period"": 4}",lo,0.0032747335835265085
+31,e1155/review_additive.csv,"{""budget"": 2.0, ""component"": ""actual"", ""period"": 4}",hi,0.035376031281021784
+31,e1155/review_additive.csv,"{""budget"": 2.0, ""component"": ""sum"", ""period"": 5}",point,0.019566334809082125
+31,e1155/review_additive.csv,"{""budget"": 2.0, ""component"": ""sum"", ""period"": 5}",lo,0.005548886569961976
+31,e1155/review_additive.csv,"{""budget"": 2.0, ""component"": ""sum"", ""period"": 5}",hi,0.0435709614654004
+31,e1155/review_additive.csv,"{""budget"": 2.0, ""component"": ""actual"", ""period"": 5}",point,0.020368679780855714
+31,e1155/review_additive.csv,"{""budget"": 2.0, ""component"": ""actual"", ""period"": 5}",lo,0.005970047294391849
+31,e1155/review_additive.csv,"{""budget"": 2.0, ""component"": ""actual"", ""period"": 5}",hi,0.05131025276053626
