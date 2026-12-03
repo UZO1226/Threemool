@@ -1,0 +1,30 @@
+{
+  "108": {
+    "allowed": 29,
+    "common": 25,
+    "per_seed": [
+      28,
+      28,
+      28,
+      29,
+      28
+    ],
+    "valid_draws": 399,
+    "support_ok": true,
+    "passed": true
+  },
+  "148": {
+    "allowed": 33,
+    "common": 30,
+    "per_seed": [
+      32,
+      32,
+      32,
+      33,
+      33
+    ],
+    "valid_draws": 399,
+    "support_ok": true,
+    "passed": true
+  }
+}
