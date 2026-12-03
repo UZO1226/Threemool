@@ -125,4 +125,9 @@ if __name__ == "__main__":
         run(args.root, args.seed, args.pilot)
     else:
         for name in ("metrics", "bounds", "events"):
-            pd.concat([pd.read_csv(args.root/PROJECT/f"s{s}"/f"{name}.csv") for s in range(10, 15)]).to_csv(HERE/f"{name}.csv", index=False)
+            results = pd.concat([pd.read_csv(args.root/PROJECT/f"s{s}"/f"{name}.csv") for s in range(10, 15)])
+            results.to_csv(HERE/f"{name}.csv", index=False)
+            if name == "metrics":
+                passed = results.groupby(["seed","method","stage"]).half.all().unstack()
+                passed["joint"] = passed.fit & passed.check
+                passed.to_csv(HERE/"by_seed.csv")
