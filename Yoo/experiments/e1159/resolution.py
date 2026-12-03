@@ -1,4 +1,5 @@
 """십분위로 재생하고 같은 날짜 재표집에서 오분위 대비 변화를 계산한다."""
+import importlib.util
 import json
 import os
 import sys
@@ -16,8 +17,15 @@ if OUT == ROOT/'e1158' or TABLES == HERE.parent/'e1158':
 os.environ.update(E1158_OUT=str(OUT), E1158_TABLES=str(TABLES))
 sys.path.insert(0, str(HERE.parent/'e1158'))
 import conditional
-from report import summarize
 from feasibility import capacity, stats
+
+
+def previous_module(name):
+    path = HERE.parent/'e1158'/f'{name}.py'
+    spec = importlib.util.spec_from_file_location(f'e1158_{name}', path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def gains(directory, group):
@@ -54,8 +62,7 @@ def paired():
 
 
 def verify():
-    from verify import audit
-    audit(10)
+    previous_module('verify').audit(10)
     with np.load(OUT/'calibration.npz') as z, np.load(ROOT/'e1158/calibration.npz') as old:
         for key in ('source','train','nh'):
             np.testing.assert_array_equal(z[key],old[key])
@@ -87,7 +94,7 @@ if __name__ == '__main__':
     elif command == 'run':
         conditional.run(int(sys.argv[2]), int(sys.argv[3]), 10)
     elif command == 'report':
-        summarize()
+        previous_module('report').summarize()
         paired()
     elif command == 'verify':
         verify()
