@@ -1,0 +1,70 @@
+{
+  "two_budgets": {
+    "full": true,
+    "persist": false,
+    "clock": false
+  },
+  "cells": [
+    {
+      "mode": "full",
+      "budget": 1.0,
+      "common_draws": 399,
+      "mean_NH": true,
+      "minutes_NH": true,
+      "both": true,
+      "within_limits": true,
+      "joint": true
+    },
+    {
+      "mode": "full",
+      "budget": 1.5,
+      "common_draws": 399,
+      "mean_NH": true,
+      "minutes_NH": true,
+      "both": true,
+      "within_limits": true,
+      "joint": true
+    },
+    {
+      "mode": "persist",
+      "budget": 1.0,
+      "common_draws": 399,
+      "mean_NH": false,
+      "minutes_NH": false,
+      "both": false,
+      "within_limits": true,
+      "joint": false
+    },
+    {
+      "mode": "persist",
+      "budget": 1.5,
+      "common_draws": 399,
+      "mean_NH": false,
+      "minutes_NH": false,
+      "both": false,
+      "within_limits": false,
+      "joint": false
+    },
+    {
+      "mode": "clock",
+      "budget": 1.0,
+      "common_draws": 399,
+      "mean_NH": false,
+      "minutes_NH": false,
+      "both": false,
+      "within_limits": true,
+      "joint": false
+    },
+    {
+      "mode": "clock",
+      "budget": 1.5,
+      "common_draws": 399,
+      "mean_NH": false,
+      "minutes_NH": false,
+      "both": false,
+      "within_limits": false,
+      "joint": false
+    }
+  ],
+  "masked_support": false
+}
