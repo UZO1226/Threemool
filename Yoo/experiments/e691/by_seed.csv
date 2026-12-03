@@ -1,0 +1,16 @@
+mode,seed,check,fit,both
+constant,10,False,False,False
+constant,11,False,False,False
+constant,12,False,False,False
+constant,13,False,False,False
+constant,14,False,False,False
+frozen,10,False,False,False
+frozen,11,False,False,False
+frozen,12,False,False,False
+frozen,13,True,False,False
+frozen,14,False,False,False
+joint,10,False,False,False
+joint,11,False,False,False
+joint,12,False,False,False
+joint,13,False,False,False
+joint,14,False,False,False

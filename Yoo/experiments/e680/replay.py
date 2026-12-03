@@ -14,10 +14,12 @@ pi = native.pi
 PROJECT = "e680_physical_action_branches"
 
 
-def simulate(study,world,dates,code,high30,allow_low,allow_high,arm,following=None,*,return_audit=False,choose_at=None):
+def simulate(study,world,dates,code,high30,allow_low,allow_high,arm,following=None,*,return_audit=False,choose_at=None,choose_first=None):
     assert (allow_low|allow_high).all()
     assert np.isin(arm,np.arange(12)).all()
     start = np.where(code>0,12+6*((code-1)//3),200)
+    if choose_first is not None:
+        high30 = high30.copy()
     rank = arm//4
     high60 = (arm//2)%2==1
     correct = arm%2==1
@@ -27,6 +29,12 @@ def simulate(study,world,dates,code,high30,allow_low,allow_high,arm,following=No
     ends = np.full((len(code),2),np.nan)
 
     def target(t,obs,history,base,goal):
+        if choose_first is not None:
+            rows = np.flatnonzero(start+2==t)
+            if len(rows):
+                decision = choose_first(rows,history[-2][rows],history[-1][rows])
+                assert decision.shape==rows.shape and np.isin(decision,(0,1)).all()
+                high30[rows] = decision
         if choose_at is not None:
             for offset,choices,count in ((3,rank,3),(4,high60,2),(5,correct,2)):
                 rows = np.flatnonzero(start+offset==t)
