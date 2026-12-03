@@ -2,10 +2,12 @@
 import csv
 import json
 from importlib.util import module_from_spec, spec_from_file_location
+import sys
 import numpy as np
 import pandas as pd
 from selection import HERE, METRICS, OUT, TABLES, support
 
+sys.path.insert(0, str(HERE.parent / "e1161"))
 spec = spec_from_file_location("audit", HERE.parent / "e1161/verify.py")
 audit = module_from_spec(spec)
 spec.loader.exec_module(audit)
