@@ -27,14 +27,14 @@ for extra in combinations((7,11,13,14),3):
     MENUS["extra_"+"_".join(map(str,extra))] = [*info.MASKS,*extra]
 
 
-def read(root, seed, stage, world):
+def read(root, seed, stage, world, dose_project="e475_directional_pi_magnitude"):
     prefix = f"{stage}_{world}"
     folder = f"s{seed}"
     case = list(info.read(root,seed,stage,world))
     with np.load(root/"e416_four_flow_choices"/folder/(prefix+".npz")) as tree:
         arms = list(tree["paths"])
     for dose in DOSES:
-        with np.load(root/"e475_directional_pi_magnitude"/folder/f"{prefix}_{dose}.npz") as data:
+        with np.load(root/dose_project/folder/f"{prefix}_{dose}.npz") as data:
             for k, v in zip(("day","member","code"),case[:3]):
                 np.testing.assert_array_equal(data[k],v)
             arms.append(data["trace"])
@@ -49,11 +49,11 @@ def read(root, seed, stage, world):
     return case, chosen
 
 
-def run(root, seed, smoke):
+def run(root, seed, smoke, *, dose_project="e475_directional_pi_magnitude", project=PROJECT):
     prior = pd.read_csv(HERE.parent/"e474"/"bounds.csv").set_index(["seed","stage","budget"])
     bounds, witnesses, metrics = [], [], []
     for stage in (("fit",) if smoke else info.assign.STAGES):
-        inputs = [read(root,seed,stage,w) for w in info.assign.WORLDS]
+        inputs = [read(root,seed,stage,w,dose_project) for w in info.assign.WORLDS]
         np.testing.assert_array_equal(inputs[0][1],inputs[1][1])
         cases = [c for c, _ in inputs]
         dates, ids, change, off = deletions.daily_data(cases)
@@ -104,7 +104,7 @@ def run(root, seed, smoke):
                 assert current["combined"]["best_min_pct"]>=current[method]["best_min_pct"]-1e-7
         print(seed,stage,"all menus verified",flush=True)
     if not smoke:
-        folder = root/PROJECT/f"s{seed}"
+        folder = root/project/f"s{seed}"
         folder.mkdir(exist_ok=True,parents=True)
         for name,rows in (("bounds",bounds),("witness",witnesses),("metrics",metrics)):
             pd.DataFrame(rows).to_csv(folder/f"{name}.csv",index=False)

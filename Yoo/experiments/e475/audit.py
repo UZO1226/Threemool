@@ -60,8 +60,9 @@ def inspect(trace, audit, original, code, mask, gains):
                 raise_volume=float(np.maximum(delivered[window],0).sum()*.25))
 
 
-def report(root):
-    reference = pd.read_csv(HERE.parent/"e473"/"metrics.csv").query("method=='change'").set_index(
+def report(root, *, output=HERE, parent_report=HERE.parent/"e473", parent_project="e473_daily_inflow_policy",
+           project="e475_directional_pi_magnitude"):
+    reference = pd.read_csv(parent_report/"metrics.csv").query("method=='change'").set_index(
         ["seed","stage","world","endpoint"])
     results, activity, hashes = [], [], []
     for seed in range(10,15):
@@ -69,12 +70,12 @@ def report(root):
             for world in assign.WORLDS:
                 folder = f"s{seed}"
                 name = f"{stage}_{world}"
-                with np.load(root/"e473_daily_inflow_policy"/folder/f"{name}_change.npz") as old, np.load(
+                with np.load(root/parent_project/folder/f"{name}_change.npz") as old, np.load(
                         root/"e325_overnight"/folder/stage/world/"neutral.npz") as off:
                     original = old["trace"]
                     neutral = np.stack([off[k] for k in ("air","nh4","max_do")],axis=-1)
                     for method, gains in GAINS.items():
-                        path = root/"e475_directional_pi_magnitude"/folder/f"{name}_{method}.npz"
+                        path = root/project/folder/f"{name}_{method}.npz"
                         ctx = dict(seed=seed,stage=stage,world=world,method=method)
                         with np.load(path) as new:
                             for k in ("day","member","mask"):
@@ -95,10 +96,10 @@ def report(root):
                                 anchor = reference.loc[seed,stage,world,end]
                                 np.testing.assert_allclose([saving,*diff],anchor[list(assign.VALUES)].to_numpy(float),atol=1e-8,rtol=0)
     table = pd.DataFrame(results)
-    table.to_csv(HERE/"metrics.csv",index=False)
-    pd.DataFrame(activity).to_csv(HERE/"activity.csv",index=False)
-    table.groupby(["seed","method","stage"]).half.all().unstack().to_csv(HERE/"by_seed.csv")
-    (HERE/"trajectories.sha256").write_text("\n".join(hashes)+"\n")
+    table.to_csv(output/"metrics.csv",index=False)
+    pd.DataFrame(activity).to_csv(output/"activity.csv",index=False)
+    table.groupby(["seed","method","stage"]).half.all().unstack().to_csv(output/"by_seed.csv")
+    (output/"trajectories.sha256").write_text("\n".join(hashes)+"\n")
 
 
 if __name__=="__main__":
