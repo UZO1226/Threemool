@@ -49,7 +49,7 @@ def build(case):
 
 
 @torch.no_grad()
-def project(study, dyn, obs, exo, frac, prev_zone, initial, first_water, *, cost_steps=None):
+def project(study, dyn, obs, exo, frac, prev_zone, initial, first_water, *, cost_steps=None, fraction_path=None):
     n, masks, guards = len(obs), len(direct.IDS), dyn.n_members
     assert guards == 5
     copies = masks * guards
@@ -59,6 +59,9 @@ def project(study, dyn, obs, exo, frac, prev_zone, initial, first_water, *, cost
     covariates = np.repeat(exo, copies, axis=0)
     angle = np.arctan2(covariates[:,2], covariates[:,3])
     fraction = np.repeat(frac, copies, axis=0)
+    if fraction_path is not None:
+        assert fraction_path.shape == (n, cost_steps, frac.shape[1])
+        np.testing.assert_array_equal(frac, fraction_path[:,0])
     last_zone = np.repeat(prev_zone, copies, axis=0)
     context = SimpleNamespace(t=0, member=guard_id, x={"exo":covariates[:,None], "frac":fraction[:,None]})
     guard = pi.recovery_brake(study.forecast)
@@ -68,6 +71,8 @@ def project(study, dyn, obs, exo, frac, prev_zone, initial, first_water, *, cost
     for slot in range(4 if cost_steps is None else cost_steps):
         nh = state[:,0].astype(float)
         if slot:
+            if fraction_path is not None:
+                fraction[:] = np.repeat(fraction_path[:,slot], copies, axis=0)
             clock = angle + 2*np.pi*slot/96
             covariates[:,2] = np.sin(clock)
             covariates[:,3] = np.cos(clock)
