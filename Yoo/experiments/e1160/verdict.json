@@ -1,0 +1,22 @@
+{
+  "upper95": {
+    "F_saves_within_caps": true,
+    "caps": {
+      "F": true,
+      "H": true,
+      "N": true,
+      "L": true
+    },
+    "F_additional_gain": true
+  },
+  "point": {
+    "F_saves_within_caps": false,
+    "caps": {
+      "F": false,
+      "H": false,
+      "N": false,
+      "L": true
+    },
+    "F_additional_gain": false
+  }
+}
