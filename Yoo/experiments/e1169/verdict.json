@@ -1,0 +1,14 @@
+{
+  "held/nh_minutes/clock_minus_carry": "unresolved",
+  "held/nh_minutes/carry_minus_reset": "unresolved",
+  "held/do_minutes/clock_minus_carry": "unresolved",
+  "held/do_minutes/carry_minus_reset": "positive",
+  "held/mean_nh/clock_minus_carry": "negative",
+  "held/mean_nh/carry_minus_reset": "positive",
+  "dev_raw/nh_minutes/clock_minus_carry": "positive",
+  "dev_raw/nh_minutes/carry_minus_reset": "positive",
+  "dev_raw/do_minutes/clock_minus_carry": "unresolved",
+  "dev_raw/do_minutes/carry_minus_reset": "unresolved",
+  "dev_raw/mean_nh/clock_minus_carry": "negative",
+  "dev_raw/mean_nh/carry_minus_reset": "unresolved"
+}
