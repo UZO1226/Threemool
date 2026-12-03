@@ -56,7 +56,7 @@ def route(paths,actions,rows,start,ctx,program):
     return prefix
 
 
-def live(study,stage,world,info,program,*,after_command=None):
+def live(study,stage,world,info,program,*,after_command=None,select_bit=None):
     days,members,code,initial,state,_,_=info
     start=np.where(code,12+6*((code-1)//3),120)
     support=state["neighbors"]>0
@@ -66,6 +66,13 @@ def live(study,stage,world,info,program,*,after_command=None):
         for j in (1,2,3):
             rows=np.flatnonzero(support&(t==start+2+j))
             if not len(rows):
+                continue
+            if select_bit is not None:
+                bits=select_bit(t,j,rows,picks.copy(),obs,base,candidate,accepted)
+                for r,bit in zip(rows,bits,strict=True):
+                    prefix=int(picks[r])%(1<<j)
+                    picks[r]=dose.allowed_action(int(bit),(),int(state["parent"][r]),prefix,j)
+                    assert picks[r]>>j==int(bit)
                 continue
             for r in rows:
                 mode=programs[r,j-1]
