@@ -92,7 +92,7 @@ def menu(data, mode):
     return row,masks,effect
 
 
-def optimize(day,row,effect,daily):
+def optimize(day,row,effect,daily,*,solver_options=None):
     k = len(row)
     conditions = effect.shape[1]
     def matrix(a, last):
@@ -108,7 +108,7 @@ def optimize(day,row,effect,daily):
             constraints.append(LinearConstraint(matrix(water*(day[row]==date),0),-np.inf,np.tile(LIMIT[1:],conditions)))
     result = milp(np.r_[np.zeros(k),-1.],integrality=np.r_[np.ones(k),0],
                   bounds=Bounds(np.r_[np.zeros(k),-np.inf],np.r_[np.ones(k),np.inf]),
-                  constraints=constraints,options={"mip_rel_gap":0.})
+                  constraints=constraints,options={"mip_rel_gap":0., **(solver_options or {})})
     if result.status==2:
         return None,-np.inf
     assert result.success,result.message
