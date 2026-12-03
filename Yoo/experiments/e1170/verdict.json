@@ -1,0 +1,10 @@
+{
+  "held/morning_minus_full": "positive",
+  "held/single_minus_full": "positive",
+  "held/persist_minus_full": "positive",
+  "held/profile_minus_full": "unresolved",
+  "dev_raw/morning_minus_full": "positive",
+  "dev_raw/single_minus_full": "unresolved",
+  "dev_raw/persist_minus_full": "positive",
+  "dev_raw/profile_minus_full": "unresolved"
+}
