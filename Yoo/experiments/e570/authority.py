@@ -61,12 +61,14 @@ def live(study,stage,world,info,program):
     start=np.where(code,12+6*((code-1)//3),120)
     support=state["neighbors"]>0
     picks=initial.copy()
+    programs=np.broadcast_to(np.asarray(program), (len(code),3))
     def switch(t,obs,history,base,goal,candidate,accepted):
-        for j,mode in enumerate(program,1):
+        for j in (1,2,3):
             rows=np.flatnonzero(support&(t==start+2+j))
             if not len(rows):
                 continue
             for r in rows:
+                mode=programs[r,j-1]
                 prefix=int(picks[r])%(1<<j)
                 parent=int(state["parent"][r])
                 if j==1:
