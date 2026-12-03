@@ -163,9 +163,15 @@ for period in ("held", "dev_raw"):
     for ref in ("H", "N"):
         row(18, 1141, "matched_audit.csv", dict(period=period, reference=ref), "F_air_pct,gain,lo,hi,valid")
 
-assert {int(c[1][1:5]) for c in cells} == set(range(1107, 1142))
+for b in (1.0, 1.5):
+    for m in ("air_pct", "gain_nh", "gain_minutes", "gain_do"):
+        row(19, 1143, "fit_transfer.csv", dict(budget=b, split="average", metric=m), "point,lo,hi,valid")
+    for arm in ("nearest", "outcome5", "outcome1", "own_day"):
+        for m in ("air_pct", "nh", "nh_minutes"):
+            row(20, 1144, "neighbor_audit.csv", dict(budget=b,method=arm,metric=m), "point,lo,hi,valid")
+assert {int(c[1][1:5]) for c in cells} == set(range(1107, 1142)) | {1143, 1144}
 with (OUTPUT / "evidence.csv").open("w") as dest:
     writer = csv.writer(dest, lineterminator="\n")
     writer.writerow(["claim", "original", "selector", "field", "value"])
     writer.writerows(cells)
-print(f"{len(cells)} source cells across 35 experiments")
+print(f"{len(cells)} source cells across 37 experiments")
