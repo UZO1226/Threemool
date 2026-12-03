@@ -64,7 +64,7 @@ def select(banks,eligible,query,cost,method):
     return int(direct.IDS[i]),physical
 
 
-def run(root,seed,smoke,*,build=prepare,selector=select,project_name=PROJECT,methods=("mix","mean"),audit_baseline=False):
+def run(root,seed,smoke,*,build=prepare,selector=select,project_name=PROJECT,methods=("mix","mean"),audit_baseline=False,live=model.live):
     banks=[build(planner.expanded.load(root,seed,w)) for w in stable.WORLDS]
     dyn=model.quality.observer(root)
     study=planner.prior.pi.HistoricalStudy(seed,root/project_name)
@@ -87,7 +87,7 @@ def run(root,seed,smoke,*,build=prepare,selector=select,project_name=PROJECT,met
                     errors.extend(dict(seed=seed,stage=stage,world=world,method="nearest",**v) for v in baseline_scores)
             result={"nearest":(original_ids,old_trace)}
             for method in methods:
-                ids,trace,_,scores=model.live(study,case,stage,world,dyn,banks,method,selector=selector)
+                ids,trace,_,scores=live(study,case,stage,world,dyn,banks,method,selector=selector)
                 result[method]=ids,trace
                 errors.extend(dict(seed=seed,stage=stage,world=world,method=method,**v) for v in scores)
                 if not smoke:
