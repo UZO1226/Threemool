@@ -6,13 +6,13 @@
 
 **Abstract**
 
-On 40 winter days simulated from Tilburg plant records, a predictive shield reduced the mean violation cost of an ammonium feedback controller from 5.195 to 4.625. The paired 95% interval for the change in air use included zero. When the shield and evaluation used different process surrogates, both cost intervals included zero. Adding actor correction and action selection to shielded FCSRL saved 6.54% air on the base surrogate, but none of five seeds saved air while maintaining both violation rates on either surrogate.
+On 40 simulated winter days from Tilburg plant records, a predictive shield cut the violation cost of an ammonium feedback controller from 5.195 to 4.625; the 95% interval for air use included zero. With mismatched shield and evaluation surrogates, both cost intervals included zero. Adding actor correction and action selection to shielded FCSRL saved 6.54% air, but no seed kept both violation rates. Averaging four FCSRL policies cut air by 2.44 to 6.38% and both violation times versus the members alone on training days.
 
 **요  약**
 
-하수처리 폭기 제어에서 실행 직전에 공기 명령을 수정하는 예측 차단의 효과를 평가했다. Tilburg 처리장 기록으로 적합한 기준 대리 모델에서 겨울 40일을 모의한 결과, 동일한 암모늄 피드백 제어기에 차단을 켜자 에피소드당 합산 위반 비용이 5.195에서 4.625로 감소했다. 날짜 블록 95% 구간은 비용 차이에서 −0.960~−0.260이었고 공기량 차이에서는 0을 포함했다. 차단 모델과 평가 모델을 서로 다르게 둔 두 조건에서는 비용 차이의 구간이 모두 0을 포함했다. 차단을 적용한 안전 강화학습 정책 FCSRL에 출력 보정과 감량 선택을 추가하면 기준 모델에서 평균 공기량은 6.54% 줄었다. 그러나 공기를 줄이면서 암모늄과 용존산소 위반률을 모두 유지한 시드는 두 평가 모델에서 각각 0/5였다. 결과는 모의 운전에서 측정한 공기 부피와 공정 내 수질 문턱에 한정된다.
+하수처리 폭기 제어에서 실행 직전에 공기 명령을 수정하는 예측 차단의 효과를 평가했다. Tilburg 처리장 기록으로 적합한 대리 모델의 겨울 40일 모의에서 암모늄 피드백 제어기에 차단을 켜자 합산 위반 비용이 5.195에서 4.625로 줄었고(날짜 블록 95% 구간 −0.960~−0.260), 공기량 차이의 구간은 0을 포함했다. 차단 모델과 평가 모델을 다르게 둔 두 조건에서는 비용 차이의 구간이 모두 0을 포함했다. 차단을 적용한 FCSRL에 출력 보정과 감량 선택을 더하면 공기가 6.54% 줄었으나, 두 위반률을 함께 유지한 시드는 두 평가 모델에서 모두 없었다. 학습된 FCSRL 정책 네 개의 명령을 평균하면 정책 학습일에서 구성원 단독 평균보다 공기가 2.44~6.38% 줄고 두 위반 시간도 짧아졌다. 결과는 모의 운전의 공기 부피와 공정 내 수질 문턱에 한정된다.
 
-**Key words** : Wastewater treatment, Aeration control, Predictive safety filter, Safe reinforcement learning, Surrogate model
+**Key words** : Wastewater treatment, Aeration control, Predictive safety filter, Safe reinforcement learning, Surrogate model, Policy ensemble
 
 ## Ⅰ. 서론
 
@@ -20,7 +20,7 @@ On 40 winter days simulated from Tilburg plant records, a predictive shield redu
 
 공정 산업의 강화학습 연구는 운전 비용과 품질을 함께 다루는 제어 문제를 주요 응용 대상으로 제시한다 [2]. 본 연구는 제약 위반과 관련된 상태 표현을 학습하는 FCSRL(Feasibility Consistent Safe Reinforcement Learning) [3]을 폭기 제어에 적용하였다. 원 연구의 제어 과제를 먼저 재현한 뒤, 처리장 데이터로 학습한 대리 모델에서 기본 정책과 보정 정책을 비교하였다.
 
-본 연구는 같은 제어기에서 예측 차단이 어떤 수질 위반을 얼마나 줄이며 그 효과가 평가 모델을 바꾸어도 유지되는지 묻는다. 먼저 암모늄 피드백 제어기의 제안은 그대로 두고 차단만 켜거나 끈다. 이어 차단이 미래 수질을 계산하는 모델과 실제 다음 상태를 생성하는 평가 모델을 독립적으로 선택해 네 조합을 비교한다. 강화학습의 추가 기여는 같은 차단 위에서 정책을 바꾸거나, 같은 정책에서 위험 선택과 출력 보정을 추가해 조사한다. 비교마다 공기 부피와 두 위반률을 함께 보고하고, 마지막으로 기록된 폭기를 재생한 예측을 실측 수질과 대조한다.
+본 연구는 같은 제어기에서 예측 차단이 어떤 수질 위반을 얼마나 줄이며 그 효과가 평가 모델을 바꾸어도 유지되는지 묻는다. 먼저 암모늄 피드백 제어기의 제안은 그대로 두고 차단만 켜거나 끈다. 이어 차단이 미래 수질을 계산하는 모델과 실제 다음 상태를 생성하는 평가 모델을 독립적으로 선택해 네 조합을 비교한다. 강화학습의 추가 기여는 같은 차단 위에서 정책을 바꾸거나, 같은 정책에서 위험 선택과 출력 보정을 추가해 조사한다. 비교마다 공기 부피와 두 위반률을 함께 보고하고, 마지막으로 기록된 폭기를 재생한 예측을 실측 수질과 대조한다. 추가로 학습된 정책 네 개의 명령을 평균하는 앙상블과 수질 제약을 둔 정책 갱신이 공기와 두 수질을 함께 개선하는지 조사한다.
 
 ## Ⅱ. 본론
 
@@ -79,6 +79,14 @@ Fig. 1. Aeration control loop
 시간순 실험에서 결합한 것은 Yoo의 학습 중 출력 보정과 Lee의 위험 선택이다. 동일 정책 비교에서는 위험 선택과 Park의 예측 차단을 각각 단독으로 적용했다. 전자는 학습된 네 스텝 위반 점수로 행동을 고르고, 후자는 공정 모델의 예측으로 최종 명령을 수정한다. 후속 실험에서는 같은 FCSRL에서 선택한 후보를 곧바로 차단에 넘기는 단순 직렬과, 선택기가 증량을 제안하면 원 명령을 유지한 뒤 차단에 넘기는 감량 선택을 비교했다. 최종 차단은 두 경우 모두 증량과 감량이 가능하다. 감량 선택은 학습 중 출력을 보정한 정책에서도 평가했다. 차단 단독 대비 공기량이 줄고 NH4와 DO 위반률이 모두 늘지 않는지를 두 평가 모델에서 각각 판정했다.
 <!-- exp: Yoo/e139 decision.csv and Yoo/e155 run.py, Yoo/e157 REFERENCES_AND_DESIGN.md and evaluate.py, commits e3d6499, 7080520 and bf0913f -->
 
+#### 라. 학습 정책 앙상블과 수질 제약 갱신
+
+추가 실험에서는 학습을 마친 FCSRL 정책 네 개를 고정하고, 15분마다 같은 현재 관측을 네 정책에 주어 얻은 공기 명령의 평균을 실행했다. 이 행동 평균은 Park의 이전 실험에서 쓴 연산을 그대로 적용한 것이며 새 학습은 없다. 정책 시드 0~7을 짝수와 홀수 두 묶음으로 나누고, 같은 네 정책을 각각 단독으로 운전한 결과의 평균을 기준으로 삼았다.
+<!-- exp: Yoo/e1218 README.md and REFERENCES_AND_DESIGN.md, run commit d741f58, merge fbc699b -->
+
+수질 제약 갱신은 정책의 마지막 층을 공기를 줄이는 방향으로 한 번 조정하되, 그 방향에서 NH4와 DO 초과를 늘리는 성분을 투영으로 제거한다. 투영 없이 공기만 줄이는 갱신을 대조군으로 두었다. 이 갱신을 단일 정책, 앞 기간에서 정한 후보 혼합, 하루 첫 NH4에 따른 정책 선택, 기존 앙상블의 각 구성원에 적용했다.
+<!-- exp: Yoo/e1241, e1245, e1247, e1248 and e1250 README.md, commits 9d763b4, 586b1a2, e12c3cd, 3278997 and 8972be2 -->
+
 ### 4. 실험 설정
 
 #### 가. 공개 구현 재현
@@ -123,6 +131,11 @@ Safety Gymnasium의 여섯 과제에서 저자 공개 코드의 TD3-Lag 기반 F
 Tilburg에서는 기록된 폭기에서 차단의 15분 NH4 경보와 최근 농도 기울기를 비교했다. 별도로 Uster의 20분 간격 측정 자료에서 현재 NH4가 4 mg N/L 이하인 창의 한 시간 내 신규 초과를 예측했다 [7]. 여섯 반응조에 공통 날짜 경계를 적용해 앞 기간으로 재학습하고 이후 120일을 평가했다. 같은 오경보 수에서의 검출 창 수는 평가 점수의 순위를 비교하는 지표다. 또 초기 폭기량이 다른 유사 주기를 짝지어 수위 하강 전 NH4 문턱 통과 여부가 갈린 짝을 집계했다.
 <!-- exp: Yoo/e162, Yoo/e179 and Yoo/e180 README.md, commits a473771, 8455b12 and c26ff59 -->
 
+#### 사. 앙상블과 제약 갱신의 평가 조건
+
+앙상블과 제약 갱신 실험은 DARROW 정책 학습일 중 33일을 앞 16일과 뒤 17일로 나눠 평가했다. 이 33일은 정책 학습에 쓰인 날짜이며 기준 대리 모델(v11)의 적합에도 들어갔고, 앞 148일 모델(past148)은 이 날짜를 보지 않았다. 두 모델 각각 다섯 구성원에서 하루 95개 15분 결정을 모의했다. 주 판정은 평균 공기가 1% 이상 줄고 NH4 초과(4 mg N/L 초과)와 구역 최대 DO 초과(2 mg/L 초과) 시간이 늘지 않는 것이며, 두 모델에서 함께 충족해야 통과로 셌다. 판정 기준은 실행 전에 기록했다.
+<!-- exp: Yoo/e1218 and Yoo/e1231 README.md and REFERENCES_AND_DESIGN.md, commits fbc699b and 9778293 -->
+
 ### 5. 실험 결과 및 분석
 
 #### 가. 동일 제어기에서 예측 차단의 효과
@@ -163,6 +176,9 @@ Table 1. Cost and air use by controller and module
 
 겨울 40일에 같은 차단을 씌운 예측 제어와 학습 앙상블을 날짜별로 비교하자, 기본 예측 제어의 평균 비용 차이는 −0.233이었고 5일 블록 95% 구간은 −0.550~+0.010이었다. 따라서 이 날짜 표본에서 두 제어기 간 비용 순위는 확정하기 어렵다.
 <!-- exp: Park/e82 results.md and Park/e85 README.md, snapshot 2acb791 -->
+
+차단이 NH4 위반 대 공기 곡선을 낮추는 효과는 암모늄 피드백 제어와 예측 제어, 여러 운전점, 계절 반쪽에서 관찰됐지만 모두 학습 구간이었고 검증 40일로는 일반화되지 않았다. 검증 40일에서 NH4가 높은 날은 7일뿐이어서 사전 규칙상 판정하지 않았다. 차단 위의 피드백 제어에 NH4 상승의 선행 항이나 유입 NH4 부하 앞먹임을 더해도 이 곡선은 더 낮아지지 않았다.
+<!-- exp: Park/e99, Park/e101, Park/e103 and Park/e104 README.md, pre-registration commits d8148c1, 0d46b60, 24915b9 and e124de9, merge 6fe5184 -->
 
 #### 나. 차단 모델과 평가 모델의 교차 비교
 
@@ -276,6 +292,39 @@ Table 5. Water quality across evaluation periods
 별도 시설인 Uster의 여섯 반응조 실측 자료로 예측기를 다시 적합하고 120일에서 평가했다 [7]. 한 시간 내 NH4 신규 초과를 포함한 창은 5,425개였다. 평가 오경보 수를 289개로 맞춘 단면에서 기울기 예측은 341개, 일반 신경망은 820개, FCSRL 보조 표현은 794개, 무작위 고정 인코더는 1,139개를 검출했다. 인접한 창은 동일한 초과 사건을 포함할 수 있다. 초기 공기 부피가 다른 유사 운전 687쌍에서도 수위 하강 전 NH4 문턱 통과 여부가 서로 다른 짝은 두 개였다. 이 자료는 기록 운전의 경보를 평가할 수 있지만 폭기 정책을 바꾼 효과를 추정하기에는 결과가 갈린 짝이 적다.
 <!-- exp: Yoo/e179 metrics.csv and README.md, Yoo/e180 README.md, commits 8455b12 and c26ff59 -->
 
+#### 사. 학습 정책 행동 평균 앙상블
+
+네 정책의 공기 명령을 매 시점 평균하자, 같은 네 정책을 단독으로 운전한 결과의 평균보다 공기와 두 초과 시간이 함께 줄었다(표 6). 33일 전체로 보면 하루 공기는 v11에서 2.44%와 3.46%, past148에서 2.94%와 6.38% 줄었고, NH4 초과 시간은 하루 64.64~133.50분, DO 초과 시간은 6.02~22.59분 짧아졌다. 두 모델과 두 묶음의 네 경우 모두 주 판정을 충족했다. NH4 4 mg N/L 이상과 DO 2 mg/L 이상의 어느 농도 문턱에서도 앙상블의 초과 시간은 구성원 단독 평균보다 길지 않았다.
+<!-- exp: Yoo/e1218 README.md and contrasts.csv, run d741f58; Yoo/e1220 README.md and scores.csv, run a369d67 -->
+
+Table 6. Action-averaged ensemble versus its members
+
+표 6. 행동 평균 앙상블과 구성원 단독 평균의 차이
+
+| Model | Period | Seeds | ΔAir (%) | ΔNH4 (min/d) | ΔDO (min/d) |
+| --- | --- | --- | ---: | ---: | ---: |
+| v11 | First | Even | −4.22 | −76.97 | −11.02 |
+| v11 | First | Odd | −6.99 | −94.78 | −19.92 |
+| v11 | Last | Even | −0.65 | −62.78 | −1.32 |
+| v11 | Last | Odd | −0.15 | −115.54 | −4.24 |
+| Past148 | First | Even | −3.09 | −94.45 | −8.95 |
+| Past148 | First | Odd | −7.36 | −125.53 | −38.48 |
+| Past148 | Last | Even | −2.74 | −36.57 | −3.75 |
+| Past148 | Last | Odd | −5.04 | −141.00 | −7.63 |
+<!-- exp: Yoo/e1231 README.md and pairs.csv, commit 9778293 -->
+
+First와 Last는 앞 16일과 뒤 17일, Even과 Odd는 짝수와 홀수 시드 묶음이며, 음수는 앙상블이 구성원 단독 평균보다 공기를 적게 쓰거나 초과 시간이 짧았다는 뜻이다. 기간을 나누어도 여덟 조건 모두에서 세 지표가 줄었으나, v11의 뒤 17일은 두 묶음 모두 공기 절감이 1%에 미달해 사전에 정한 기간별 기준(4/4)은 3/4에 그쳤다. 정책 추론을 NumPy 배정밀도로 다시 구현해도 여덟 조건의 판정이 모두 같았다. 구성원 하나를 뺀 세 정책 앙상블은 8개 조합 중 6개에서 기준을 충족해, 어느 구성원을 빼도 이득이 남는다는 가설은 기각했다.
+<!-- exp: Yoo/e1231, Yoo/e1235 and Yoo/e1236 README.md, commits 9778293, f0e03ce and d59c30e -->
+
+이득은 명령을 평균하는 연산만으로는 설명되지 않았다. 네 단독 운전의 같은 시각 명령을 평균한 시간표를 같은 총공기로 재생하면 NH4 초과 시간이 오히려 하루 31.86~251.80분 늘었다. 반면 앙상블이 같은 현재 상태를 보고 만든 시간표는 총공기를 맞춘 비교에서 네 조건 모두 두 초과 시간이 짧았다. 앙상블의 평균 명령을 FCSRL 특징을 쓰는 단일 정책으로 증류하면 명령 오차는 원 관측이나 고정 표현을 쓴 경우보다 작았지만, 직접 운전에서는 교사보다 공기를 3.05~7.99% 더 썼다.
+<!-- exp: Yoo/e1237 README.md and scores.csv, Yoo/e1232 README.md and scores.csv, commits 34e8b71 and bb22016 -->
+
+기준을 바꾸면 결론이 달라진다. 같은 연산을 적용한 고정 표현 앙상블과 직접 비교하면 학습 표현 앙상블의 NH4 초과 시간이 네 경우 모두 하루 32.91~57.91분 길었다. 모방 초기 정책 단독과 비교하면 여덟 조건 모두 NH4 초과 시간이 4.1~202.5분 길었다. 기록 공기 재생 대비 공동 기준을 충족한 경우는 두 모델의 뒤 기간뿐이었다. 따라서 이 결과는 학습된 정책 묶음을 함께 쓸 때의 모의 이득이며, 표현 학습 자체의 기여나 기록 운전 대비 우위를 보여주지 않는다. 평가한 33일은 정책 학습에 쓰인 날짜다.
+<!-- exp: Yoo/e1218 README.md and review_intervals.csv, Yoo/e1231 README.md and joint.csv, commits fbc699b and 9778293 -->
+
+공기만 줄이는 갱신은 원 정책보다 NH4 초과 시간을 하루 6.66~8.14분 늘렸고, 수질 제약 투영은 공기만 줄이는 갱신보다 이를 10.19~10.48분 줄였다. 그러나 공기 1% 이상 절감과 두 수질 유지를 두 모델에서 함께 달성한 시드는 단일 정책 갱신, 후보 혼합, 첫 NH4에 따른 선택에서 모두 0/8이었다. 제약이 고른 방향은 반대 방향 대조보다 NH4 초과 시간을 줄였으나(7/8 시드), 공기와 DO까지 함께 지킨 시드는 없었다. 날짜마다 결과를 미리 보고 정책을 고르는 사후 상한은 8/8 시드에서 1.076~2.834%를 절감했지만, 앞 기간에서 정한 규칙은 뒤 17일에 0/8이었다. 기존 앙상블의 각 구성원에 같은 갱신을 더하면 NH4 초과 시간은 네 조건 모두 짧아졌으나 공동 기준은 0/4였다.
+<!-- exp: Yoo/e1241, e1245, e1247, e1248 and e1250 README.md, commits 9d763b4, 586b1a2, e12c3cd, 3278997 and 8972be2 -->
+
 ### 6. 보충 결과
 
 #### 가. 원 구현의 재현 범위
@@ -285,12 +334,12 @@ Table 5. Water quality across evaluation periods
 
 #### 나. 기준 대리 모델에서의 초기 정책 비교
 
-동일한 데이터와 학습 예산에서 PPO-Lag, 기본 FCSRL, 정책 출력을 보정한 FCSRL을 비교했다(표 6). 기본 FCSRL은 PPO-Lag보다 NH4 초과가 드물었으나 공기를 더 썼고 DO 초과도 늘었다. 출력 보정 후에는 기본 FCSRL 대비 평균 공기가 5.73% 감소하고 평균 비용도 11.34에서 10.32로 줄었다. 그러나 동일 시드끼리 보면 보정 후 비용이 낮아진 쌍은 다섯 중 둘이었다. 나머지 세 쌍에서는 보정 정책이 공기를 덜 쓰는 대신 비용이 높아졌다. 평균 비용이 한도 12 이하인 시드 수와 보정으로 비용이 낮아진 시드 수는 서로 다른 질문에 답한다.
+동일한 데이터와 학습 예산에서 PPO-Lag, 기본 FCSRL, 정책 출력을 보정한 FCSRL을 비교했다(표 7). 기본 FCSRL은 PPO-Lag보다 NH4 초과가 드물었으나 공기를 더 썼고 DO 초과도 늘었다. 출력 보정 후에는 기본 FCSRL 대비 평균 공기가 5.73% 감소하고 평균 비용도 11.34에서 10.32로 줄었다. 그러나 동일 시드끼리 보면 보정 후 비용이 낮아진 쌍은 다섯 중 둘이었다. 나머지 세 쌍에서는 보정 정책이 공기를 덜 쓰는 대신 비용이 높아졌다. 평균 비용이 한도 12 이하인 시드 수와 보정으로 비용이 낮아진 시드 수는 서로 다른 질문에 답한다.
 <!-- exp: Yoo/e50 results.md and summary.json, commit c87f6eb -->
 
-Table 6. Policy performance on the base surrogate
+Table 7. Policy performance on the base surrogate
 
-표 6. 기준 대리 모델에서의 정책별 성능
+표 7. 기준 대리 모델에서의 정책별 성능
 
 | Method | Air (m³) | Cost | NH4 (%) | DO (%) | Return |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -323,6 +372,9 @@ NH4 중심 비용을 사용한 진단에서 원래 명령으로 평가한 FCSRL�
 
 학습 정책에서 관찰한 이득도 대조 조건에 따라 달랐다. 공기량을 맞춘 위험 보정은 기존 다섯 시드에서 기본 FCSRL보다 두 위반률을 낮췄다. 여기에 실행 직전 DO 검사를 더한 방법은 새 다섯 시드에서 NH4 및 합산 비용의 추가 개선 기준에 미달했다. 차단을 적용한 FCSRL에 출력 보정과 감량 선택을 모두 더하면 기준 모델의 평균 공기 부피는 6.54% 줄었으나, 공기 절감과 두 위반률 유지를 함께 달성한 시드는 두 모델에서 각각 0/5였다.
 <!-- exp: Lee/e63 results.md, Lee/e82 RESULT.md, Yoo/e157 results.md, commits 37f7a26, 5c98df3 and 77de9a4 -->
+
+추가 실험에서 학습된 FCSRL 정책 네 개의 명령을 매 시점 평균하자, 정책 학습일 33일의 두 모델에서 구성원 단독 운전 평균보다 공기가 2.44~6.38% 줄고 NH4와 DO 초과 시간도 짧아졌다. 이 판정은 별도 수치 구현에서 재현됐다. 같은 명령을 시간표로 평균해 재생하면 NH4 초과 시간이 늘어, 명령 평균 연산만으로는 이득을 설명하기 어려웠다. 그러나 고정 표현 앙상블과 모방 정책보다 NH4 초과 시간이 길었고, 수질 제약 갱신으로 공기 1% 절감과 두 수질 유지를 함께 달성한 시드는 없었다. 정책 학습에 쓰지 않은 날짜와 새 시드에서 앙상블의 이득을 확인하는 것이 다음 과제다.
+<!-- exp: Yoo/e1218, e1231, e1235, e1237 and e1241 to e1250 README.md, commits fbc699b, 9778293, f0e03ce, 34e8b71 and 8972be2 -->
 
 실측 검증은 과거에 실행한 폭기 명령에 한정된다. 기록 유량을 재생했을 때조차 수질 문턱을 넘는 시간에 오차가 있었고, 다른 폭기 명령을 내렸을 때의 실제 수질은 관측할 수 없었다. 현장 효과를 판단하려면 차단이 사용하는 유입 정보의 실시간 가용성을 확인하고, 개입 시점의 NH4와 DO 반응 및 송풍 전력을 함께 측정해야 한다.
 <!-- exp: Yoo/e104 and Yoo/e139 README.md, commits a0b28e5 and e3d6499 -->
