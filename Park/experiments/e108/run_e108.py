@@ -54,7 +54,7 @@ def run(a):
     splits, env, dyn = setup(a)
     days = splits['test']
     assert len(days) == 41
-    names = jobs()[a.part::a.nparts]
+    names = a.only.split(',') if a.only else jobs()[a.part::a.nparts]
     for n in names:
         assert not (out / f'log_{n}_c0.npz').exists(), f'평가 구간 기록이 이미 있음: {n}. 다시 돌리지 않는다'
     for n in names:
@@ -109,6 +109,7 @@ def main():
     o = sub.add_parser('run')
     o.add_argument('--part', type=int, required=True)
     o.add_argument('--nparts', type=int, default=8)
+    o.add_argument('--only', default='', help='쉼표로 이은 이름만 돈다 (경로 오류로 못 돈 작업을 이어 돌릴 때)')
     for k in ('data', 'surrogate', 'runs', 'out'):
         o.add_argument(f'--{k}', required=True)
     r = sub.add_parser('report')
