@@ -29,7 +29,7 @@ def template(arm, seed, days):
 
 
 def schedules(days, zone):
-    volume = zone.sum(-1)[:, None, :]
+    volume = zone.sum(-1)[None, :, None, :]
     arms, ties = [], []
     for arm in ARMS:
         rates = np.stack([template(arm, seed, days) for seed in range(5)])
