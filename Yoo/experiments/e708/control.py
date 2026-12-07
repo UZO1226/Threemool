@@ -35,7 +35,7 @@ def alarms():
 
 
 @torch.no_grad()
-def simulate(study, world, dates, bank, first_only_log=None, before_apply=None, accept_first=None):
+def simulate(study, world, dates, bank, first_only_log=None, before_apply=None, accept_first=None, followup=None):
     env = study.envs[world]
     episodes = list(pi.old.all_episodes(dates, 5))
     n = len(episodes)
@@ -88,6 +88,8 @@ def simulate(study, world, dates, bank, first_only_log=None, before_apply=None, 
                 if before_apply is not None and changed.any():
                     before_apply(t, changed, obs, now-hist[0], initial, reduction)
                 cmd[changed] = safe[changed]
+        if followup is not None:
+            changed |= followup(t, obs, actor, cmd, initial, changed, guard, env)
         _, _, _, _, info = env.step(cmd)
         np.testing.assert_array_equal(info["air"] != initial, changed)
         if first_only_log is not None:
