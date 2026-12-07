@@ -1,6 +1,7 @@
 """Compare five first commands from identical measured states until the end of the day."""
 from concurrent.futures import ProcessPoolExecutor
 from itertools import product
+from multiprocessing import get_context
 from pathlib import Path
 import argparse
 import os
@@ -105,11 +106,12 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('mode', choices=['check', 'run'])
     args = parser.parse_args()
-    initialize()
     if args.mode == 'check':
+        initialize()
         simulate(('past148', 48, True))
     else:
         OUTPUT.mkdir(exist_ok=False, parents=True)
         tasks = list(product(WORLDS, STARTS, [False]))
-        with ProcessPoolExecutor(max_workers=len(tasks)) as pool:
+        with ProcessPoolExecutor(max_workers=len(tasks), mp_context=get_context('spawn'),
+                                 initializer=initialize) as pool:
             list(pool.map(simulate, tasks))
