@@ -19,3 +19,7 @@ e1292의 개발 27일, 2,457시점과 입력을 재사용했다. LS와 LAD 모�
 [사전 설계](REFERENCES_AND_DESIGN.md) [날짜별 지표](daily.csv) [전체 대비](contrasts.csv) [신규 경보](alarms.csv)
 
 e1287의 inputs.npz와 e1292의 predictions.npz를 /home/jio/fcsrl_src/results 아래에 둔다. E1293_OUT을 새 빈 디렉터리로 정하고 OPENBLAS_NUM_THREADS=1 및 OMP_NUM_THREADS=1에서 /home/jio/fcsrl_src/.venv/bin/python loss.py smoke, loss.py, verify.py 순으로 실행한다.
+
+## 심사 후 원자료 검산
+
+절대편차 적합에서 이름 보존 빼기 기본의 날짜별 MAE 차는 최대 DO −0.000174 [−0.000837,+0.000538], NH4 −0.001477 [−0.002555,−0.000439] mg/L였다. 사후 날짜별 RMSE에서 이름 보존은 현재값 유지보다 −0.00755 [−0.01079,−0.00447], 크기순보다 −0.00242 [−0.00402,−0.00089] mg/L 낮았다. 사전 판정 지표는 MAE다. 이름 보존 LAD가 예측한 최대 DO 변화의 중앙 절댓값은 0.00580 mg/L, 0.01 mg/L 미만은 69.31%였다. 실측 변화가 작은 90%에서 LS, LAD, 유지의 MAE는 0.0600, 0.0098, 0.0038이었고 나머지에서 0.3155, 0.3210, 0.3645였다. [추가 대조](review_contrasts.csv) [전체 초과 집계, 표적 0은 NH4, 1은 최대 DO](review_alarms.csv)
