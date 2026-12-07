@@ -1,0 +1,17 @@
+target,arm,eligible,positives,tp,fp
+nh4,ls_base,2374,5,2,5
+nh4,lad_base,2374,5,2,5
+nh4,ls_named,2374,5,2,4
+nh4,lad_named,2374,5,2,4
+nh4,ls_sorted,2374,5,2,5
+nh4,lad_sorted,2374,5,2,5
+nh4,persistence,2374,5,0,0
+nh4,slope,2374,5,3,7
+max_do,ls_base,2404,19,1,8
+max_do,lad_base,2404,19,0,1
+max_do,ls_named,2404,19,1,8
+max_do,lad_named,2404,19,0,0
+max_do,ls_sorted,2404,19,1,8
+max_do,lad_sorted,2404,19,0,1
+max_do,persistence,2404,19,0,0
+max_do,slope,2404,19,2,11
