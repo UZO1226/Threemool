@@ -19,9 +19,9 @@ methods = ('raw','frozen','learned','tree')
 
 def load_encoders():
     learned = experiment.policy
-    learned.obs_normalizer.set_read_only()
     frozen = factory('frozen',0,experiment.prep,experiment.base.common.config(66))
     frozen.load(experiment.root/'e172/main/frozen/seed_0/model_final')
+    assert learned.obs_normalizer.state() == frozen.obs_normalizer.state()
     return {k: a.fixed_encoder.eval() for k,a in [('learned',learned),('frozen',frozen)]}
 
 
