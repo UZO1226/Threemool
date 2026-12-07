@@ -1,0 +1,9 @@
+world,arm,starts,dates,hits,false_alarms,eligible,caught,exact,below_at_original
+v11,reference,0,0,0,0,13,0,0,0
+v11,trend,443,90,9,434,13,4,0,6
+v11,shift,443,90,0,443,13,0,0,2
+v11,oracle,13,3,13,0,13,13,13,12
+past148,reference,0,0,0,0,42,0,0,0
+past148,trend,441,90,15,426,42,7,0,18
+past148,shift,441,90,3,438,42,3,0,16
+past148,oracle,42,16,42,0,42,42,42,35
