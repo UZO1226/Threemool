@@ -1,0 +1,5 @@
+world,mode,steps,recommended_up,recommended_down,executed_up,executed_down
+v11,up,31950,354,945,354,0
+v11,down,31950,340,1125,0,1125
+past148,up,31950,401,180,401,0
+past148,down,31950,355,194,0,194
