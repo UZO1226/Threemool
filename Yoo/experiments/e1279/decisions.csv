@@ -1,0 +1,7 @@
+world,policy,P,S,days_with_selection
+v11,always_S,0,434,45
+v11,v11,250,190,45
+v11,past148,35,401,45
+past148,always_S,0,439,45
+past148,v11,234,206,45
+past148,past148,38,400,45
