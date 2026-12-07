@@ -1,0 +1,18 @@
+{
+  "action": "cut",
+  "conditions": [
+    [
+      "inflow",
+      "gt",
+      1.752368688583374
+    ],
+    [
+      "sin",
+      "le",
+      0.5446390509605408
+    ]
+  ],
+  "min_training_saving": 0.07110387854199113,
+  "candidates": 2596,
+  "feasible": 367
+}
