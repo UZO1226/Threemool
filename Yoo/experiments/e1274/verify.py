@@ -1,8 +1,8 @@
 """Check every applied command, the next PI proposal, and contrasts against the daily records."""
 import numpy as np
 import pandas as pd
-from factorial import dates,experiment
 from report import out,root,controls,modes,read,resamples
+from factorial import experiment
 
 daily=pd.read_csv(out/'daily.csv').set_index(['world','control','mode','day']).sort_index()
 effects=pd.read_csv(out/'effects.csv')
