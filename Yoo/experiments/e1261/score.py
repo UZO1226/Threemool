@@ -3,10 +3,17 @@ import csv
 import numpy as np
 
 from branches import experiment, out, worlds
-from evaluate import metrics
+
 
 root = experiment.root
 keys = ('air_m3', 'nh4_minutes', 'do_minutes')
+
+
+def metrics(trace):
+    air = trace[:, :, 0].sum(1) * 0.25
+    nh4 = (trace[:, :, 1] > 4).sum(1) * 15
+    do = (trace[:, :, 2] > 2).sum(1) * 15
+    return np.column_stack((air, nh4, do)).reshape(-1, 5, 3)
 
 
 def write(name, rows):
