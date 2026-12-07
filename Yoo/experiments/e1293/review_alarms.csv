@@ -1,0 +1,17 @@
+arm,target_index,positives,tp,fp
+ls_base,0,85,82,6
+ls_base,1,52,30,18
+lad_base,0,85,82,6
+lad_base,1,52,33,18
+ls_named,0,85,82,5
+ls_named,1,52,31,18
+lad_named,0,85,82,5
+lad_named,1,52,33,17
+ls_sorted,0,85,82,6
+ls_sorted,1,52,30,18
+lad_sorted,0,85,82,6
+lad_sorted,1,52,33,18
+persistence,0,85,80,3
+persistence,1,52,33,20
+slope,0,85,83,7
+slope,1,52,34,23
