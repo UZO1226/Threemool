@@ -35,7 +35,7 @@ def alarms():
 
 
 @torch.no_grad()
-def simulate(study, world, dates, bank, first_only_log=None):
+def simulate(study, world, dates, bank, first_only_log=None, before_apply=None, accept_first=None):
     env = study.envs[world]
     episodes = list(pi.old.all_episodes(dates, 5))
     n = len(episodes)
@@ -46,6 +46,7 @@ def simulate(study, world, dates, bank, first_only_log=None):
     hist = deque(maxlen=5)
     traces, decisions = [], []
     diverged = np.zeros(len(mode), bool)
+    considered = np.zeros(len(mode), bool)
     for t in range(120):
         if t == 95:
             env = pi.continue_env(env, study.days)
@@ -67,6 +68,8 @@ def simulate(study, world, dates, bank, first_only_log=None):
             take = eligible & (mode != "base")
             if first_only_log is not None:
                 take &= ~diverged
+            if accept_first is not None:
+                take &= ~considered
             for name, inputs in [("level", now[:, None]), ("history", np.column_stack((now, now-hist[0])))]:
                 model, threshold = bank[name]
                 take &= (mode != name) | (model.predict_proba(inputs)[:, 1] < threshold)
@@ -78,6 +81,12 @@ def simulate(study, world, dates, bank, first_only_log=None):
                 safe, _ = guard(obs, request, env)
                 reduction = initial - pi.old.action_to_air(safe)
                 changed = take & (reduction > 0) & (reduction <= 450)
+                if accept_first is not None and changed.any():
+                    considered |= changed
+                    accepted = accept_first(t, changed, obs, now-hist[0], initial, reduction)
+                    changed[changed] = accepted
+                if before_apply is not None and changed.any():
+                    before_apply(t, changed, obs, now-hist[0], initial, reduction)
                 cmd[changed] = safe[changed]
         _, _, _, _, info = env.step(cmd)
         np.testing.assert_array_equal(info["air"] != initial, changed)
