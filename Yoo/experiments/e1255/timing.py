@@ -40,12 +40,12 @@ def first_hour(arm, controller, obs):
 
 
 @torch.no_grad()
-def run(world, arm):
+def run(world, arm, control_type=ABAC, destination=out):
     experiment.initialize()
     env = experiment.fast.BatchEnv({d:experiment.records[d] for d in experiment.dates},
                                    experiment.fast.FastDynamics(experiment.WORLDS[world]))
     obs = env.reset(list(product(experiment.dates, range(5))))
-    pi = ABAC(env, LOW, 4000., 1600.)
+    pi = control_type(env, LOW, 4000., 1600.)
     shield = experiment.ctl.brake(experiment.shield_model)
     steps = []
     for t in range(env.T):
@@ -65,7 +65,7 @@ def run(world, arm):
     trace = np.stack(steps, axis=1)
     assert done and trace.shape == (165,95,5) and np.isfinite(trace).all()
     np.testing.assert_allclose(trace[:,:,4].mean(1), MEAN, atol=1e-12,rtol=0)
-    np.savez_compressed(out / f'{world}_{arm}.npz',day=experiment.dates,trace=trace)
+    np.savez_compressed(destination / f'{world}_{arm}.npz',day=experiment.dates,trace=trace)
     print(world,arm,'complete',flush=True)
 
 
