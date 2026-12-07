@@ -1,7 +1,7 @@
 """Compare five first commands from identical measured states until the end of the day."""
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ThreadPoolExecutor
 from itertools import product
-from multiprocessing import get_context
+import subprocess
 from pathlib import Path
 import argparse
 import os
@@ -104,14 +104,21 @@ def simulate(task):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('mode', choices=['check', 'run'])
+    parser.add_argument('mode', choices=['check', 'run', 'partition'])
+    parser.add_argument('--world', choices=list(WORLDS))
+    parser.add_argument('--start', type=int, choices=STARTS)
     args = parser.parse_args()
-    if args.mode == 'check':
-        initialize()
-        simulate(('past148', 48, True))
-    else:
+    if args.mode == 'run':
         OUTPUT.mkdir(exist_ok=False, parents=True)
-        tasks = list(product(WORLDS, STARTS, [False]))
-        with ProcessPoolExecutor(max_workers=len(tasks), mp_context=get_context('spawn'),
-                                 initializer=initialize) as pool:
-            list(pool.map(simulate, tasks))
+        jobs = [[sys.executable, __file__, 'partition', '--world', w, '--start', str(t)]
+                for w, t in product(WORLDS, STARTS)]
+        with ThreadPoolExecutor(max_workers=len(jobs)) as pool:
+            results = [pool.submit(subprocess.run, job, check=True) for job in jobs]
+            for result in results:
+                result.result()
+    else:
+        initialize()
+        if args.mode == 'check':
+            simulate(('past148', 48, True))
+        else:
+            simulate((args.world, args.start, False))
