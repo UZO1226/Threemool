@@ -1,0 +1,26 @@
+[
+  {
+    "world": "v11",
+    "half": "first",
+    "beats_both": true,
+    "component": false
+  },
+  {
+    "world": "v11",
+    "half": "second",
+    "beats_both": true,
+    "component": false
+  },
+  {
+    "world": "past148",
+    "half": "first",
+    "beats_both": true,
+    "component": true
+  },
+  {
+    "world": "past148",
+    "half": "second",
+    "beats_both": true,
+    "component": false
+  }
+]
