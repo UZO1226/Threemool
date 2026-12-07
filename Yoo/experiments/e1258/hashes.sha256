@@ -1,0 +1,16 @@
+b3a56e60ae6a191c738bf57ca9704ca9727034d1d7e3c3d2d71f4796f5d89c93  /home/jio/fcsrl_src/results/e1258/diagnostics.csv
+a37af0e627965ac60920d83e233954dac922b4d160933af5409b243ea51fc410  /home/jio/fcsrl_src/results/e1258/locked.npz
+86cc4e5e4dfb040075f1178ca7086a9620dcdef2eb27c1237a0f37cb10153ca1  /home/jio/fcsrl_src/results/e1258/past148_A.npz
+feca632afe0aae3fb46c399fcb84db21d6845fb254e9d4773516f3e38aabff6e  /home/jio/fcsrl_src/results/e1258/past148_M.npz
+6dbc786aa0dcd388f748f8f725f14d4faf55ba094a1661a1aa567810c92d5ef9  /home/jio/fcsrl_src/results/e1258/predictions.csv
+46fc915377864691c5b996510a59d34768b7cdc32ef68b4c8d52328e8a6bd44e  /home/jio/fcsrl_src/results/e1258/scores.csv
+e876ffe456aa0a512f20b7b64a6630ba822008661e3f132cf6e172ebc7483d44  /home/jio/fcsrl_src/results/e1258/v11_A.npz
+8a3ac4eefc55419085a9ce6262d8d3593509ef9f007872b530c059654809e9e7  /home/jio/fcsrl_src/results/e1258/v11_M.npz
+cb8819ab899436d5427eb6ed995a8995be30fb4dcaf8c6217a8d19e3b0fe2cfe  /home/jio/fcsrl_src/results/e172/main/frozen/seed_0/model_final/model.pt
+fc9f4ec63c7d30d07262920eca84d7a186a39666538ae62dc0cc34cffe770985  /home/jio/fcsrl_src/results/e172/main/frozen/seed_0/model_final/normalizer.json
+357074f2542ab32db9c684404c2f11c6610a4f5efa160e96b4dfea0d80911ee5  /home/jio/fcsrl_src/results/e172/main/frozen/seed_0/model_final/representation.pt
+aa0baa74163b37edb87828849e3d0d31df0384f43682fb1afdda60afe602e527  /home/jio/fcsrl_src/results/e1252/v11.npz
+e2d9f8588ef9e6e36adb25463bde6afe0ab6878470510d5fc93c0cf93714588d  /home/jio/fcsrl_src/results/e1252/past148.npz
+af6951a256a2b79a89f5ced4de160ceb301ae6321b0882d19fc4ae6adddc20b9  /home/jio/fcsrl_src/results/e1256/v11_M.npz
+f9304c7700f212d07a67a0dce87a4b11c23488fca02e739b8bd57fd75c04a9d9  /home/jio/fcsrl_src/results/e1256/past148_M.npz
+fc3761425faca44e84ebfd49b1e468348fdb6b6cdefe88091ae6fb17349df3ca  ../e30/data_manifest.json

@@ -1,0 +1,11 @@
+period,method,positive,selected,tp,fp,fn,tn,auc
+early,raw,8,12,6,6,2,2,0.59375
+early,frozen,8,12,6,6,2,2,0.59375
+early,learned,8,4,3,1,5,7,0.640625
+early,A,8,0,0,0,8,8,0.5
+early,M,8,16,8,8,0,0,0.5
+late,raw,14,15,14,1,0,2,0.8095238095238095
+late,frozen,14,7,5,2,9,1,0.3333333333333333
+late,learned,14,6,5,1,9,2,0.6904761904761905
+late,A,14,0,0,0,14,3,0.5
+late,M,14,17,14,3,0,0,0.5
