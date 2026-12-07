@@ -1,0 +1,7 @@
+model,rule,eligible,crossings,alerts,hits,false_alarms,prevented,induced
+legacy,all,20013,290,20013,290,19723,12,4
+legacy,T,20013,290,322,112,210,1,1
+legacy,M,20013,290,194,57,137,2,1
+mapped,all,20240,302,20240,302,19938,15,0
+mapped,T,20240,302,336,124,212,5,0
+mapped,M,20240,302,192,66,126,3,0
