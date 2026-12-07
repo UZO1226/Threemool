@@ -3,6 +3,7 @@ import csv
 import numpy as np
 from scipy.stats import rankdata
 from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import StandardScaler
 
 from simulate import dates, experiment, out, worlds
 
@@ -36,7 +37,7 @@ with np.load(out / 'locked.npz') as frozen:
                     with np.load(out / f'{other}.npz') as src, np.load(experiment.root / 'e1258' / f'{other}_A.npz') as src_base:
                         d = totals(src['trace']) - totals(src_base['trace'])
                         truth = (d[:, 0] < 0) & (d[:, 1:] <= 0).all(1)
-                        train_x = src[name].astype('float64')
+                        train_x = src[name]
                     for fold in range(1, 5):
                         past = np.repeat(frozen['blocks'] < fold, 5)
                         current = np.repeat(frozen['blocks'] == fold, 5)
@@ -44,17 +45,10 @@ with np.load(out / 'locked.npz') as frozen:
                         if np.unique(truth[past]).size < 2:
                             expected = truth[past][0]
                         else:
-                            center, scale = x.mean(0), x.std(0)
-                            scale[scale < 1e-12] = 1
-                            # Match the original float32 two-step scaler rounding.
-                            def transform(a):
-                                a = a.astype(np.float32)
-                                a -= center
-                                a /= scale
-                                return a
-                            m = LogisticRegression(max_iter=2000).fit(transform(x), truth[past])
-                            expected = m.predict_proba(transform(new[name][current]))[:, 1]
-                        np.testing.assert_allclose(p[current], expected, rtol=0, atol=2e-4)
+                            scaler = StandardScaler().fit(x)
+                            m = LogisticRegression(max_iter=2000).fit(scaler.transform(x), truth[past])
+                            expected = m.predict_proba(scaler.transform(new[name][current]))[:, 1]
+                        np.testing.assert_allclose(p[current], expected, rtol=0, atol=1e-9)
                 use = p >= .5
                 chosen = np.where(use[keep,None,None], b[keep], a[keep])
                 assert use[keep].sum()==int(row['switches'])
