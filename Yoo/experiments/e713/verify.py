@@ -13,8 +13,7 @@ from selector import FEATURES, KEYS, PROJECT, decide
 from capture import features, guard
 
 
-def verify(root):
-    seed = 10
+def verify(root, seed):
     rules = joblib.load(root / PROJECT / "selector.joblib")
     study = guard.pi.HistoricalStudy(seed, root / PROJECT)
     dates = list(study.dates["late"])[:-1]
@@ -54,11 +53,14 @@ def verify(root):
             np.testing.assert_allclose(err, 0, atol=1e-7, rtol=0)
             audit.append(dict(world=world, end=end, paths=n, considered=seen.sum(), selected=cuts.sum(),
                               max_abs_error=err.max()))
-    pd.DataFrame(audit).to_csv(HERE / "live_check.csv", index=False)
+    name = "live_check.csv" if seed == 10 else f"live_check_s{seed}.csv"
+    pd.DataFrame(audit).to_csv(HERE / name, index=False)
     print(pd.DataFrame(audit))
 
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("root", type=Path)
-    verify(cli.parse_args().root)
+    cli.add_argument("--seed", type=int, choices=range(10, 15), default=10)
+    args = cli.parse_args()
+    verify(args.root, args.seed)

@@ -1,0 +1,5 @@
+world,end,paths,considered,selected,max_abs_error
+raw,95,195,193,0,0.0
+raw,120,195,193,0,0.0
+refit,95,195,191,0,0.0
+refit,120,195,191,0,0.0
