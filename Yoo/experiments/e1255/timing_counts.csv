@@ -1,0 +1,17 @@
+world,period,arm,first_hour,pairs
+v11,early,G,71,880
+v11,late,G,39,935
+v11,early,Y,455,880
+v11,late,Y,403,935
+v11,early,E,880,880
+v11,late,E,935,935
+v11,early,L,0,880
+v11,late,L,0,935
+past148,early,G,51,880
+past148,late,G,42,935
+past148,early,Y,313,880
+past148,late,Y,398,935
+past148,early,E,880,880
+past148,late,E,935,935
+past148,early,L,0,880
+past148,late,L,0,935
