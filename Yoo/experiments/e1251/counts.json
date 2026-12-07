@@ -1,0 +1,42 @@
+{
+  "early": {
+    "days": 16,
+    "starts": 64,
+    "proposals": 320,
+    "unique": 194,
+    "eligible": 96,
+    "cut_starts": 33,
+    "joint_days": 6,
+    "v11": 33,
+    "past148": 31,
+    "both": 15,
+    "either": 49,
+    "jaccard": 0.30612244897959184,
+    "gates": [
+      true,
+      false,
+      false
+    ],
+    "passed": false
+  },
+  "late": {
+    "days": 17,
+    "starts": 68,
+    "proposals": 340,
+    "unique": 328,
+    "eligible": 160,
+    "cut_starts": 64,
+    "joint_days": 15,
+    "v11": 82,
+    "past148": 76,
+    "both": 42,
+    "either": 116,
+    "jaccard": 0.3620689655172414,
+    "gates": [
+      true,
+      true,
+      false
+    ],
+    "passed": false
+  }
+}
