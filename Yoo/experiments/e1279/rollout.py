@@ -36,16 +36,7 @@ def first_paths(world,tr):
 
 
 @torch.no_grad()
-def run(world,policy,smoke=False):
-    base.experiment.initialize()
-    with np.load(root/'e1275'/f'{world}_reachable.npz') as z:
-        days=z['day'][45:46 if smoke else 90]
-        limits=z['limits']
-    rules=pd.read_csv(here.parent/'e1278/rules.csv',float_precision='round_trip')
-    if policy!='always_S':
-        rule=rules[(rules.source==policy)&(rules.policy=='combined')].iloc[0]
-        assert (rule.left,rule.right)==(1,0) and rule.feature in ('air','delta_NH4')
-    env,obs=base.env_for(world,days)
+def feedback(env,obs,policy,limits,rule):
     pi=base.MeasurementPI(env,3.2,4000.,1600.)
     shield=base.experiment.ctl.brake(base.experiment.shield_model)
     last=before=None
@@ -59,7 +50,7 @@ def run(world,policy,smoke=False):
         raw_nh=env.state[:,0].copy()
         chosen=np.full(len(obs),-1,int)
         restore=np.zeros(len(obs),bool)
-        if 24<=t<88:
+        if policy!='A' and 24<=t<88:
             restore=gate(now,past,last,limits,'reachable')
             available=(t<=83)&(t>=next_free)&(now<4)&restore
             if policy=='always_S':
@@ -85,6 +76,22 @@ def run(world,policy,smoke=False):
                                      proposal,pi.air,restore,chosen)))
     tr=np.stack(rows,axis=1)
     assert np.isfinite(tr).all()
+    return tr
+
+
+@torch.no_grad()
+def run(world,policy,smoke=False):
+    base.experiment.initialize()
+    with np.load(root/'e1275'/f'{world}_reachable.npz') as z:
+        days=z['day'][45:46 if smoke else 90]
+        limits=z['limits']
+    rules=pd.read_csv(here.parent/'e1278/rules.csv',float_precision='round_trip')
+    rule=None
+    if policy!='always_S':
+        rule=rules[(rules.source==policy)&(rules.policy=='combined')].iloc[0]
+        assert (rule.left,rule.right)==(1,0) and rule.feature in ('air','delta_NH4')
+    env,obs=base.env_for(world,days)
+    tr=feedback(env,obs,policy,limits,rule)
     n=first_paths(world,tr)
     if not smoke:
         with (out/f'{world}_{policy}.npz').open('xb') as f:
