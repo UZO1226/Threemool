@@ -12,7 +12,7 @@ from sklearn.preprocessing import StandardScaler
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "e715"))
-from response import KEYS, OUTCOMES, PRE, POST, ROOT_PROJECT, guard, pi, run_part
+from second_pulse import KEYS, OUTCOMES, PRE, POST, ROOT_PROJECT, guard, pi, run_part
 
 
 def load(root, part):
