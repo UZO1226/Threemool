@@ -63,3 +63,24 @@ for w in ('v11','past148'):
         ci=np.quantile(effect(weights@a,weights@b),[.025,.975])
         np.testing.assert_allclose([observed,*ci],[float(row[f]) for f in ('delta','low','high')],atol=1e-9)
 print('Verified both exact diagonals, 16 new runs, 22 operating points, 48 paired intervals, 1980 daily rows.')
+
+from members import env_for, experiment, guard_view
+experiment.initialize()
+env,obs=env_for('v11',days[:2].tolist())
+guard=experiment.ctl.brake(experiment.shield_model)
+K=len(guard.grid)
+state=np.repeat(obs[:,:5].astype(float),K,axis=0)
+X=np.column_stack((state,np.repeat(env.x['exo'][:,0],K,axis=0),
+                   np.repeat(env.x['frac'][:,0],K,axis=0)*np.tile(guard.grid,len(obs))[:,None]/1000,
+                   np.repeat(env.prev_zone,K,axis=0)/1000))
+pred=np.stack([np.column_stack([reg.predict(X) for reg in models]) for models in guard.dyn.models])
+for omit in range(-1,5):
+    include=[i for i in range(5) if i!=omit]
+    view=guard_view(env,omit)
+    actual=guard._predict(X,np.repeat(view.member,K),5)
+    np.testing.assert_allclose(actual,pred[include].mean(0),rtol=0,atol=1e-12)
+    nh=np.clip(state[None,:,0]+pred[include,:,0],0,guard.dyn.hi[0])
+    margin=np.array([next((m for upper,m in guard.margins if sd<upper),guard.margins[-1][1])
+                     for sd in nh.std(0)])
+    np.testing.assert_array_equal(guard._adaptive_ok(obs,view).ravel(),nh.mean(0)+margin<=4)
+print('Explicit member averaging and adaptive NH4 feasibility agree for six committees on ten states across the candidate grid.')
