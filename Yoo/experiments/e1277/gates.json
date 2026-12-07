@@ -1,0 +1,16 @@
+{
+  "v11": {
+    "durable": true,
+    "joint": {
+      "RP": false,
+      "RS": false
+    }
+  },
+  "past148": {
+    "durable": false,
+    "joint": {
+      "RP": false,
+      "RS": false
+    }
+  }
+}
