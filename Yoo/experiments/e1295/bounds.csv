@@ -1,0 +1,6 @@
+objective,status,feasible,maximum,solver_message
+windows,0,True,43.0,Optimization terminated successfully. (HiGHS Status 7: Optimal)
+pairs,0,True,21.0,Optimization terminated successfully. (HiGHS Status 7: Optimal)
+nh_pairs,0,True,1.0,Optimization terminated successfully. (HiGHS Status 7: Optimal)
+do_pairs,0,True,0.0,Optimization terminated successfully. (HiGHS Status 7: Optimal)
+joint,2,False,,The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)
