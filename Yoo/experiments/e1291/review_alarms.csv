@@ -1,0 +1,11 @@
+arm,target,positive,tp,fp,changed_from_base
+base,NH4,87,84,3,0
+base,DO,56,30,8,0
+zone,NH4,87,84,3,0
+zone,DO,56,29,9,6
+previous_day,NH4,87,84,3,0
+previous_day,DO,56,30,8,0
+persistence,NH4,87,82,3,8
+persistence,DO,56,35,20,23
+slope,NH4,87,85,7,5
+slope,DO,56,36,23,29
