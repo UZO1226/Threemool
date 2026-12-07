@@ -26,7 +26,8 @@ for world in ('v11','past148'):
     print('positive NH4 at step four',np.mean(dn[:,-1]>0),'near boundary',np.sort(s[prevented,:,1].max(1)))
     for i in np.flatnonzero(prevented):
         follow=ref[row[i],t[i]+4:t[i]+12,1]
-        print('followup',days[row[i]//5],row[i]%5,t[i],len(follow),follow[0],follow.max(),yok[i]&lok[i])
+        print('followup',days[row[i]//5],row[i]%5,t[i],len(follow),follow[0],follow.max(),yok[i]&lok[i],
+              "first S crossing offset",np.flatnonzero(s[i,:,1]>4)[0])
     print('different flow, equal/higher predicted NH4, Lee selected, actor below S',
           sum(distinct),sum(distinct&(pn==sn)),sum(distinct&(pn>sn)),sum(lok&distinct),
           ((actor[distinct]+1)*4500<s[distinct,0,0]).mean())
