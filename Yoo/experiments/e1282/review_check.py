@@ -37,6 +37,14 @@ with np.load(folder/'records.npz') as z:
     row('P',p)
     row('recorded_air',logged)
     row('Z',np.zeros_like(y,float))
+    row('R',z['history_freq'][...,1])
+    row('H',np.broadcast_to((z['initial'][:,2:]>2).any(-1)[:,None],y.shape).astype(float))
+    for i,arm in enumerate('AC'):
+        component=np.square(ranks[i]-y[:,None,:]).mean()
+        pooled=np.square(ranks[i].mean(1)-y).mean()
+        spread=ranks[i].var(1).mean()
+        np.testing.assert_allclose(component-pooled,spread,atol=1e-14)
+        print(arm,'mean individual Brier, pooled, variance',component,pooled,spread)
     table=pd.DataFrame(rows)
     table.to_csv(Path(sys.argv[1])/'review_pool.csv',index=False)
     union=ranks[0].mean(1)>=.5
