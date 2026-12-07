@@ -1,0 +1,16 @@
+mode,seed,check,fit,both
+anchor,10,False,False,False
+anchor,11,False,False,False
+anchor,12,False,False,False
+anchor,13,False,False,False
+anchor,14,False,False,False
+current,10,False,False,False
+current,11,False,False,False
+current,12,False,False,False
+current,13,False,False,False
+current,14,False,False,False
+lead,10,False,False,False
+lead,11,False,False,False
+lead,12,False,False,False
+lead,13,False,False,False
+lead,14,False,False,False
