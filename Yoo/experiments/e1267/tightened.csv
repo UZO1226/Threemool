@@ -1,0 +1,17 @@
+world,arm,stage,candidates,episode_steps,episodes,days
+v11,joint_A,base,4158,1022,267,85
+v11,joint_A,conflict,111,32,18,9
+v11,joint_M,base,8233,1925,395,89
+v11,joint_M,conflict,201,51,32,16
+v11,mean_M,base,6561,1721,373,89
+v11,mean_M,conflict,190,55,32,17
+v11,margin_M,base,4578,1051,331,89
+v11,margin_M,conflict,0,0,0,0
+past148,joint_A,base,4250,985,246,76
+past148,joint_A,conflict,44,15,15,9
+past148,joint_M,base,8213,1919,381,90
+past148,joint_M,conflict,74,24,20,10
+past148,mean_M,base,6427,1685,371,87
+past148,mean_M,conflict,63,20,18,9
+past148,margin_M,base,4158,1023,318,89
+past148,margin_M,conflict,0,0,0,0
