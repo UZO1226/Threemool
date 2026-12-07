@@ -19,3 +19,9 @@
 [사전 설계](REFERENCES_AND_DESIGN.md) [날짜별 오차](daily.csv) [전체 대비](contrasts.csv) [전체 초과 및 신규 초과](alarms.csv)
 
 입력 /home/jio/fcsrl_src/results/e1287/inputs.npz, 원예측 /home/jio/fcsrl_src/results/e1292/predictions.npz. 새 빈 경로를 E1292_OUT으로 정하고 OPENBLAS_NUM_THREADS=1에서 /home/jio/fcsrl_src/.venv/bin/python forecast.py smoke, forecast.py, verify.py 순으로 실행한다.
+
+## 심사 후 검산
+
+크기순 빼기 기본의 MAE 차이는 NH4 +0.00043, 최대 DO −0.00080 mg/L로 두 구간 모두 0을 포함했다. NH4에서 수질 이력과 총유량 변화만 받는 기본 팔도 기울기보다 0.00970 mg/L 낮았다. 이름을 보존해 그 위에 더한 차이는 0.00102 mg/L였다. 이름 보존과 크기순의 경보는 NH4와 최대 DO에서 각각 2,457개 중 한 시점만 달랐다. [사후 대조 표](review_contrasts.csv)
+
+최대 DO의 실측 한 걸음 변화는 81.77%에서 절댓값이 0.01 mg/L 미만이었고, 상위 25개 시점은 변화 제곱합의 63.76%였다. 전체 시점을 합친 RMSE는 이름 팔 0.16272, 현재값 유지 0.16384 mg/L다. 날짜별 RMSE의 짝 차는 +0.01145 [−0.00129,+0.02597] mg/L였다. 제곱오차로 적합해 절대오차로 평가했고 드문 큰 변화의 가중치가 두 지표에서 다르다.
