@@ -45,3 +45,18 @@ for w in ['v11','past148']:
         val=100*(x-y)/y if e.metric=='air' else x-y
         np.testing.assert_allclose(val,e.delta,atol=1e-10)
     print(w,'all constrained commands, per-day metrics and contrasts match')
+
+with np.load(root/'e1260/locked.npz') as z:
+    ids=z['blocks'][23:]
+weights=np.zeros((3000,90),int)
+draw=np.random.default_rng(0)
+for b in sorted(set(ids)):
+    indices=np.flatnonzero(ids==b)
+    sampled=draw.choice(indices,(3000,len(indices)))
+    np.add.at(weights,(np.arange(3000)[:,None],sampled),1)
+for e in effects.itertuples():
+    a=weights@daily.loc[e.world,e.control,e.mode][e.metric].values
+    b=weights@daily.loc[e.world,e.baseline,e.mode][e.metric].values
+    d=(a/b-1)*100 if e.metric=='air' else (a-b)/90
+    np.testing.assert_allclose(np.percentile(d,[2.5,97.5]),[e.low,e.high],atol=1e-9)
+print('54 paired uncertainty intervals verified')
