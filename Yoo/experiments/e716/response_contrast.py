@@ -86,6 +86,15 @@ def main(root):
     train = early[early.day.isin(dates[:19])]
     models = {m:fit(train, names) for m,names in [("pre",PRE),("post",PRE+POST)]}
     joblib.dump(models,root/ROOT_PROJECT/"models.joblib")
+    params = []
+    for mode, rules in models.items():
+        names = PRE if mode == "pre" else PRE + POST
+        for world, rule in zip(("raw", "refit"), rules):
+            scaler, ridge = rule.steps[0][1], rule.steps[1][1]
+            params.extend(dict(mode=mode, world=world, feature=name, center=center, scale=scale,
+                               weight=weight, intercept=ridge.intercept_)
+                          for name, center, scale, weight in zip(names, scaler.mean_, scaler.scale_, ridge.coef_))
+    pd.DataFrame(params).to_csv(HERE/"coefficients.csv",index=False)
     groups, actions = [], []
     for period, data in [("sep",early[early.day.isin(dates[20:])]),("oct_nov",late)]:
         group, flags = evaluate(data,models,period)
