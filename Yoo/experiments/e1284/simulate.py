@@ -6,7 +6,7 @@ import numpy as np
 
 here=Path(__file__).resolve().parent
 sys.path.insert(0,str(here.parent/'e1283'))
-from replay import base, factual, CorrectedDynamics, root
+from replay import base, CorrectedDynamics, root
 
 out=Path(os.environ.get('E1284_OUT',root/'e1284'))
 scales=(0.,.5,1.)
@@ -21,13 +21,17 @@ def rollout(world,days,prediction,alpha,arm,ratio=None):
     applied=[]
     for t in range(env.T):
         current=env.state[:,0].copy()
-        flow=env.x['air'][:,t]
+        factor=np.ones(len(current))
         if arm=='guard' and t:
             eligible=current+4*np.maximum(0,current-previous)<4
-            flow=flow*np.where(eligible,.98,1.)
+            factor=np.where(eligible,.98,1.)
         if arm=='uniform':
-            flow=flow*ratio
-        base.advance(env,flow)
+            factor=ratio
+        zone=env.x['zone'][:,t]*factor[:,None]
+        flow=zone.sum(1)
+        env.state=plant.step(env.state,env.x['exo'][:,t],zone,env.prev_zone,env.member)
+        env.prev_air,env.prev_zone=flow,zone
+        env.t+=1
         applied.append(flow)
         previous=current
     states=np.stack(plant.trace,axis=1)
@@ -43,8 +47,11 @@ def main(world,smoke=False):
         days,blocks=days[:1],blocks[:1]
     base.experiment.records={d:records[d] for d in days}
     env,_=base.env_for(world,days)
-    prediction=factual(env)
-    recorded=env.x['air'][:,:95]
+    zones=env.x['zone']
+    prediction=np.stack([env.dyn.step(env.x['state'][:,t],env.x['exo'][:,t],zones[:,t],
+                         zones[:,max(0,t-1)],env.member) for t in range(env.T)],axis=1)
+    recorded=zones[:,:95].sum(-1)
+    np.testing.assert_allclose(recorded,env.x['air'][:,:95],rtol=0,atol=1e-9)
     measured=env.x['state'][:,1:96]
     saved_flow,saved_states=[],[]
     for alpha in scales:
@@ -54,7 +61,7 @@ def main(world,smoke=False):
         uniform,uniform_state=rollout(world,days,prediction,alpha,'uniform',ratio)
         np.testing.assert_array_equal(ref,recorded)
         np.testing.assert_allclose(guard.sum(1),uniform.sum(1),atol=1e-8,rtol=0)
-        assert np.all(guard>=.98*ref) and np.all(guard<=ref)
+        assert np.all(guard>=.98*ref-1e-9) and np.all(guard<=ref+1e-9)
         if alpha==1:
             np.testing.assert_allclose(reference_state,measured,atol=1e-9,rtol=0)
         if alpha==0:
