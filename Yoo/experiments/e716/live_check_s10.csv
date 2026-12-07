@@ -1,0 +1,9 @@
+seed,world,metric,second_actions,max_error
+10,raw,delta_air,36,1.8189894035458565e-12
+10,raw,nh,36,0.0
+10,raw,do,36,0.0
+10,raw,mean_nh,36,2.220446049250313e-16
+10,refit,delta_air,40,3.637978807091713e-12
+10,refit,nh,40,0.0
+10,refit,do,40,0.0
+10,refit,mean_nh,40,2.220446049250313e-16

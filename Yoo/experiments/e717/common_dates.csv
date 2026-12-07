@@ -1,0 +1,11 @@
+period,seeds,passed,days
+early,10 11 12 13,False,
+early,10 11 12 14,False,
+early,10 11 13 14,False,
+early,10 12 13 14,False,
+early,11 12 13 14,False,
+late,10 11 12 13,False,
+late,10 11 12 14,False,
+late,10 11 13 14,False,
+late,10 12 13 14,False,
+late,11 12 13 14,False,
