@@ -1,0 +1,7 @@
+source,policy,feature,j,threshold,left,right
+v11,constant,constant,-1,0.0,0,0
+v11,sensors,air,2,1851.4387892353764,1,0
+v11,combined,air,2,1851.4387892353764,1,0
+past148,constant,constant,-1,0.0,0,0
+past148,sensors,delta_NH4,3,0.24353030347221938,1,0
+past148,combined,delta_NH4,3,0.24353030347221938,1,0
