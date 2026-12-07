@@ -35,12 +35,13 @@ def alarms():
 
 
 @torch.no_grad()
-def simulate(study, world, dates, bank):
+def simulate(study, world, dates, bank, first_only_log=None):
     env = study.envs[world]
     episodes = list(pi.old.all_episodes(dates, 5))
     n = len(episodes)
-    env.reset(episodes * len(MODES))
-    mode = np.repeat(MODES, n)
+    modes = MODES if first_only_log is None else ("base", "history")
+    env.reset(episodes * len(modes))
+    mode = np.repeat(modes, n)
     guard = pi.recovery_brake(study.forecast)
     hist = deque(maxlen=5)
     traces, decisions = [], []
@@ -64,6 +65,8 @@ def simulate(study, world, dates, bank):
             now = hist[-1]
             eligible = (now >= 2) & (now <= 4)
             take = eligible & (mode != "base")
+            if first_only_log is not None:
+                take &= ~diverged
             for name, inputs in [("level", now[:, None]), ("history", np.column_stack((now, now-hist[0])))]:
                 model, threshold = bank[name]
                 take &= (mode != name) | (model.predict_proba(inputs)[:, 1] < threshold)
@@ -78,11 +81,13 @@ def simulate(study, world, dates, bank):
                 cmd[changed] = safe[changed]
         _, _, _, _, info = env.step(cmd)
         np.testing.assert_array_equal(info["air"] != initial, changed)
+        if first_only_log is not None:
+            first_only_log.append((initial - info["air"]) / 4)
         diverged |= changed
         traces.append(np.column_stack((info["air"], env.state[:, 0], env.state[:, 2:].max(axis=1))))
         decisions.append(np.column_stack((eligible, changed)))
-    traces = np.stack(traces, axis=1).reshape(len(MODES), n, 120, 3)
-    decisions = np.stack(decisions, axis=1).reshape(len(MODES), n, 120, 2)
+    traces = np.stack(traces, axis=1).reshape(len(modes), n, 120, 3)
+    decisions = np.stack(decisions, axis=1).reshape(len(modes), n, 120, 2)
     assert not decisions[:, :, 95:, 1].any()
     for trace, decision in zip(traces, decisions):
         before = ~np.maximum.accumulate(decision[:, :, 1], axis=1)
