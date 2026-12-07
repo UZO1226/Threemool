@@ -26,7 +26,7 @@ for w in ('v11','past148'):
                 residual=votes-label
                 vals=[np.dot(residual,residual)/95,15*sum(label),15*sum(votes),
                       15*abs(sum(votes)-sum(label))]
-                np.testing.assert_allclose(daily.loc[w,d,endpoint,arm].values[-4:],vals,atol=1e-10)
+                np.testing.assert_allclose(daily.loc[(w,d,endpoint,arm),['brier','observed_min','predicted_min','absolute_min_error']].to_numpy(dtype=float),vals,atol=1e-10)
                 b.append(vals[0])
             errors.append(b)
         for half,sl in [('first',slice(0,45)),('second',slice(45,None))]:
