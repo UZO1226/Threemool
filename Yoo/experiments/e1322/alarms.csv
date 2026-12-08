@@ -1,0 +1,8 @@
+arm,target,n,positive,tp,fp
+legacy,nh4,2484,86,78,10
+legacy,max_do,2484,54,32,25
+mapped,nh4,2484,86,78,9
+mapped,max_do,2484,54,28,23
+measured_do,nh4,2484,86,84,14
+persistence,nh4,2484,86,66,13
+persistence,max_do,2484,54,8,45
