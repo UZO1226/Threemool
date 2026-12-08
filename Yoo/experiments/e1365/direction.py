@@ -41,7 +41,7 @@ def evaluate_fold(fold, raw):
     np.testing.assert_array_equal(split['test'], ref['dates'])
     day = np.array([np.flatnonzero(dates == d).item() for d in split['test']])
     train = raw['zone'][np.isin(dates, split['train']), :-1]
-    assert len(train) == len(split['train']) and split['train'].max() < split['test'].min()
+    assert len(train) == len(split['train']) and max(split['train']) < min(split['test'])
     lower, upper = train.min(axis=(0, 1)), train.max(axis=(0, 1))
     t = np.arange(8, 92)
     np.testing.assert_array_equal(t, ref['t'])
