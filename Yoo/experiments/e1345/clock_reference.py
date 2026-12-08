@@ -46,7 +46,7 @@ def run(out):
             np.testing.assert_equal(src['u'],u)
             first=src['paths'][[0,1],3,:,:4]
         v=u+4; d=days.searchsorted(dates)
-        assert days[train].max()<dates.min()
+        assert max(days[train]) < min(dates)
         phases=np.unique(v)
         nh=first[0,:,2,0]; own=air0[:,3]; total=own.sum(1)
         shares=np.divide(own,total[:,None],out=np.full_like(own,.2),where=total[:,None]>0)
