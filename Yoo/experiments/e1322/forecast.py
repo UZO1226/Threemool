@@ -134,6 +134,7 @@ def smoke():
 
     state = np.ones((1,96,5))
     state[0,:,2] = np.arange(96)
+    state[0,:,3] = 1 + np.arange(96)
     exo = np.zeros((1,96,9))
     zone = np.full((1,96,5), 1000.)
     bank = [Increment(j) for j in (2, 0, 14, 19, 6)]
