@@ -7,7 +7,7 @@
 |공통 초기 상태에서 각 개입의 다음 상태를 재귀 계산|Lin, McGrath 등 gfoRmula 논문 §3, §4.9의 고정 개입과 공식 gfoRmula 커밋 9db90b6, R/simulate.R의 intfunc 호출 및 시점별 상태 갱신|e1322 고정 모델과 관측 외생 경로를 쓰고 각 분기의 상태를 다음 시점에 입력한다. 여기서는 관측으로 인과 효과를 식별하는 가정을 검증할 수 없다. e1325의 보관된 기록 유량 재생과 대조한다.|
 |동일한 정보에서 세 배분을 결정|e1335 analog.py의 과거 다섯 날짜 평균, e1325 allocation.py의 rollout|유사일 잔차를 현재 총량에서 0합 변화로 사용한다. 모델의 반응 비선형성 때문에 평균 잔차 하나를 배분한 뒤 예측한다. 역방향과 이동량이 같은지 확인한다.|
 
-[원문](https://arxiv.org/pdf/1908.07072) · [공식 구현](https://github.com/CausalInference/gfoRmula/blob/9db90b6b4f115d22c8d29cab152a73274c0471b1/R/simulate.R)
+[원문](https://arxiv.org/pdf/1908.07072) [공식 구현](https://github.com/CausalInference/gfoRmula/blob/9db90b6b4f115d22c8d29cab152a73274c0471b1/R/simulate.R)
 
 ## 고정한 입력과 판정
 
