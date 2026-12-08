@@ -51,3 +51,5 @@ py=/home/jio/fcsrl_src/.venv/bin/python
 ```
 
 [등록 설계](REFERENCES_AND_DESIGN.md), [날짜별 오차](daily.csv), [열 개 비교 구간](intervals.csv)
+
+332회차에서 당시 총유량을 양쪽에 제공하자 최신 수질의 평균 유량 MAE 감소량은 67.65에서 17.94 Nm³/h로 줄었고, 한 시간 전 수질 대비 차이의 구간은 0을 포함했다. [332회차 조건부 비교](https://github.com/UZO1226/Threemool/pull/696)
