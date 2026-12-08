@@ -1,5 +1,6 @@
 """Replay ammonia-gated hourly airflow and a matched daily volume control."""
 import argparse
+import os
 from pathlib import Path
 import sys
 
@@ -11,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'e30'))
 from surrogate_dw import features
 
 ROOT = Path('/home/jio/fcsrl_src/results')
-OUT = ROOT / 'e1341'
+OUT = Path(os.environ.get('E1341_OUT', ROOT / 'e1341'))
 ARMS = ('hold', 'water', 'cuts', 'gate', 'uniform', 'logged')
 MODELS = ('tree', 'anchored')
 

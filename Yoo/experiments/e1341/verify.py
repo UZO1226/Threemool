@@ -1,4 +1,5 @@
 """Check gate, dose, thresholds and intervals against the frozen inputs."""
+import os
 from pathlib import Path
 
 import joblib
@@ -6,7 +7,7 @@ import numpy as np
 import pandas as pd
 
 root = Path('/home/jio/fcsrl_src/results')
-out = root / 'e1341'
+out = Path(os.environ.get('E1341_OUT', root / 'e1341'))
 daily = pd.read_csv(out/'daily.csv').set_index(['fold','date','arm','model'])
 support = pd.read_csv(out/'support.csv').set_index(['fold','arm'])
 activation = pd.read_csv(out/'activation.csv').set_index(['fold','date'])
