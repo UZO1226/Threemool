@@ -1,0 +1,9 @@
+model,metric,baseline,difference,lo,hi,lower_days,higher_days
+tree,nh4_minutes,hold,0.0,0.0,0.0,0,0
+tree,nh4_minutes,reverse,0.0,0.0,0.0,0,0
+tree,do_minutes,hold,0.37037037037037024,0.026455026455026426,0.6878306878306878,2,8
+tree,do_minutes,reverse,0.3968253968253968,0.10582010582010577,0.6613756613756613,2,11
+anchored,nh4_minutes,hold,0.0,0.0,0.0,0,0
+anchored,nh4_minutes,reverse,0.0,0.0,0.0,0,0
+anchored,do_minutes,hold,0.37037037037037035,0.07936507936507937,0.6878306878306878,2,9
+anchored,do_minutes,reverse,0.29100529100529104,0.0529100529100529,0.5291005291005292,2,9
