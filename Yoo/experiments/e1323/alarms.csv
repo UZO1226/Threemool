@@ -1,0 +1,11 @@
+arm,target,new_positive,detected,false_alarm
+mapped,nh4,20,12,2
+mapped,max_do,40,15,14
+hold_do3,nh4,20,12,2
+hold_do3,max_do,40,13,17
+centered,nh4,20,12,2
+centered,max_do,40,13,17
+level,nh4,20,12,2
+level,max_do,40,14,12
+persistence,nh4,20,0,0
+persistence,max_do,40,0,0
