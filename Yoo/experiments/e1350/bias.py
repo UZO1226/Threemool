@@ -61,10 +61,10 @@ def run(out):
             np.testing.assert_equal(np.tile(ORIGINS,9),old['u'])
             np.testing.assert_equal(old['dates'],dates.repeat(20))
             paths = old['paths'][[4,0]].reshape(2,9,20,8,5)
-            last_train = old['train'].max()
+            last_train = max(old['train'])
         target = days.searchsorted(dates)
         calibration = target[:,None]-[2,1]
-        assert np.all(days[calibration] < dates[:,None]) and days[calibration].min()>last_train
+        assert np.all(days[calibration] < dates[:,None]) and min(days[calibration].ravel())>last_train
         history, inverse = np.unique(calibration,return_inverse=True)
         d = history.repeat(20)
         u = np.tile(ORIGINS,len(history))
