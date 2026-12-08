@@ -1,11 +1,14 @@
 """Rebuild each schedule from dated measurements and replay every saved outcome."""
+import argparse
 from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
 
 root = Path('/home/jio/fcsrl_src/results')
-out = root/'e1356'
+parser = argparse.ArgumentParser()
+parser.add_argument('--out', type=Path, default=root/'e1356')
+out = parser.parse_args().out
 raw = np.load(root/'e1287/inputs.npz')
 order = np.argsort(raw['days'])
 dates,state,flow,exo = [raw[k][order] for k in ('days','state','zone','exo')]
