@@ -6,11 +6,11 @@
 
 **Abstract**
 
-On 40 winter days simulated from Tilburg records, shielding ammonium feedback control reduced mean violations from 5.195 to 4.625 per episode. The 95% interval for the air-volume difference included zero. A paired reanalysis across two fixed evaluators found 0.553 fewer violations when shield and evaluator used the same surrogate. Adding actor correction and action selection to shielded FCSRL cut mean air by 6.54% on the base model. In each evaluator, 0/5 seeds saved air while keeping both violation rates from rising.
+On 40 winter days simulated from Tilburg records, shielding ammonium feedback control reduced mean violations from 5.195 to 4.625 per episode. The 95% interval for the air-volume difference included zero. On these reused days, matching shield and evaluator reduced violations by 0.553 across two models. Three days accounted for 95% of the net reduction. Adding actor correction and action selection to shielded FCSRL cut mean air by 6.54% on the base model. In each evaluator, 0/5 seeds saved air while keeping both violation rates from rising.
 
 **요  약**
 
-Tilburg 하수처리장 기록으로 모의한 겨울 40일에서 암모늄 피드백 제어기에 예측 차단을 켜자 에피소드당 평균 합산 위반 횟수가 5.195에서 4.625로 줄었다. 공기 부피 차이의 95% 구간은 0을 포함했다. 같은 날짜에 차단 모델만 바꾼 사후 대조에서는 두 평가 모델에 같은 가중치를 주었을 때 차단 모델과 평가 모델이 일치한 조건에서 위반이 0.553회 적었다(차이의 95% 구간 −1.183~−0.110). 차단을 적용한 FCSRL에 출력 보정과 감량 선택을 더하면 기준 모델에서 평균 공기는 6.54% 줄었다. 그러나 공기를 절감하면서 NH4와 DO 위반률을 모두 유지한 시드는 두 평가 모델 각각 0/5였다. 결과는 모의 운전에서의 공기 부피와 공정 내 수질 문턱에 한정한다.
+Tilburg 하수처리장 기록으로 모의한 겨울 40일에서 암모늄 피드백 제어기에 예측 차단을 켜자 에피소드당 평균 합산 위반 횟수가 5.195에서 4.625로 줄었다. 공기 부피 차이의 95% 구간은 0을 포함했다. 반복 사용한 겨울 날짜에서 차단 모델만 바꾼 사후 대조에서는 두 평가 모델에 같은 가중치를 주었을 때 차단 모델과 평가 모델이 일치한 조건에서 위반이 0.553회 적었다(차이의 95% 구간 −1.183~−0.110). 순감소의 95%는 세 날짜에서 나왔다. 차단을 적용한 FCSRL에 출력 보정과 감량 선택을 더하면 기준 모델에서 평균 공기는 6.54% 줄었다. 그러나 공기를 절감하면서 NH4와 DO 위반률을 모두 유지한 시드는 두 평가 모델 각각 0/5였다. 결과는 모의 운전에서의 공기 부피와 공정 내 수질 문턱에 한정한다.
 
 **Key words** : Wastewater treatment, Aeration control, Predictive safety filter, Safe reinforcement learning, Surrogate model, Policy ensemble
 
@@ -202,8 +202,8 @@ Table 2. Feedback control across process models
 | Past148 | Past148 | 8.335 | 8.05 | 0.72 |
 <!-- exp: Yoo/e156 results.md, results commit f3897ed -->
 
-같은 날짜에 평가 모델을 고정하고 일치 차단에서 불일치 차단을 뺀 사후 대조에서는 합산 위반 차이가 기준 모델에서 −0.275회 [−0.710, +0.060], 앞 148일 모델에서 −0.830회 [−1.805, −0.080]였다. 날짜 안에서 두 차이를 동일 가중해 5일 블록으로 재표집한 평균은 −0.553회 [−1.183, −0.110]였다. 평균 NH4 위반률 차이는 −0.368%p [−0.845, −0.034], DO는 −0.213%p [−0.453, 0.000]였다. 공기량 차이는 기준 모델에서 +908 m³, 앞 148일 모델에서 −2,125 m³였다. 따라서 이 대조는 실현 공기가 달라질 수 있는 조건에서 차단 모델 교체의 효과를 추정한다.
-<!-- exp: Yoo/e1374 contrasts.csv, commit b7ce9452 -->
+같은 날짜에 평가 모델을 고정하고 일치 차단에서 불일치 차단을 뺀 사후 대조에서는 합산 위반 차이가 기준 모델에서 −0.275회 [−0.710, +0.060], 앞 148일 모델에서 −0.830회 [−1.805, −0.080]였다. 날짜 안에서 두 차이를 동일 가중해 5일 블록으로 재표집한 평균은 −0.553회 [−1.183, −0.110]였다. 평균 NH4 위반률 차이는 −0.368%p [−0.845, −0.034], DO는 −0.213%p [−0.453, 0.000]였다. 공기량 차이는 기준 모델에서 +908 m³, 앞 148일 모델에서 −2,125 m³였다. 40일 중 24일에서 합산 위반이 줄고 11일은 같았으며 5일은 늘었다. 순감소 22.1회 가운데 21.0회가 11월 27일, 11월 30일, 12월 8일에 집중됐다. 이 대조는 실현 공기가 달라질 수 있는 조건에서 차단 모델 교체의 효과를 추정한다.
+<!-- exp: Yoo/e1374 contrasts.csv, commit b71e49f2 -->
 
 공기량을 맞춘 별도 비교에서는 피드백 제어기의 차단 운전점 네 개를 차단 없는 제어기의 공기 범위 안에서 날짜별로 보간했다. 사전에 정한 겨울 후반 41일에서 차단을 켰을 때 NH4 위반률이 0.34%p 낮았고(차이의 95% 구간 −0.53~−0.17), 두 위반률의 합은 0.52%p 낮았다(−0.71~−0.35). 같은 실험에서 학습 정책과 PPO-Lag의 운전 범위가 겹치지 않아 두 정책의 우열은 판정하지 못했다. 별도로 공정 모델의 적합 시드를 바꾼 두 환경에서 검증 40일의 DO 차이는 −0.54와 −0.50%p였지만 NH4 차이는 −0.20과 +0.11%p였다.
 <!-- exp: Park/e108 results.md and Park/e110 README.md, commits 84dc8f73 and b8e0d8e3 -->
@@ -376,8 +376,8 @@ First와 Last는 앞 16일과 뒤 17일, Even과 Odd는 짝수와 홀수 시드 
 
 ## Ⅲ. 결론
 
-기준 대리 모델의 겨울 40일에서 동일한 암모늄 피드백 제어기에 예측 차단을 추가하자 에피소드당 합산 비용은 0.570 감소했다. 공기량 차이의 날짜 블록 95% 구간은 −660~+566 m³였다. 차단과 평가 모델을 교차한 네 조건 중 비용 감소의 구간이 0 아래인 경우는 두 모델이 일치한 두 조건이었다. 앞 148일 모델끼리 일치한 경우에도 NH4 위반률은 7.68%에서 8.05%로 올랐고 DO 위반률은 2.04%에서 0.72%로 낮아졌다. 같은 날짜에 일치 차단과 불일치 차단을 직접 대조한 사후 분석에서 두 평가 모델 평균의 합산 위반 차이는 −0.553회 [−1.183, −0.110]였다. 기준 모델에서는 일치 차단의 공기와 DO 위반률 점추정이 모두 증가했다. 이 비교는 같은 계열의 두 모델에 대한 민감도를 보여준다.
-<!-- exp: Park/e86, Yoo/e156 and Yoo/e1374, commits 2acb791, f3897ed and b7ce9452 -->
+기준 대리 모델의 겨울 40일에서 동일한 암모늄 피드백 제어기에 예측 차단을 추가하자 에피소드당 합산 비용은 0.570 감소했다. 공기량 차이의 날짜 블록 95% 구간은 −660~+566 m³였다. 차단과 평가 모델을 교차한 네 조건 중 비용 감소의 구간이 0 아래인 경우는 두 모델이 일치한 두 조건이었다. 앞 148일 모델끼리 일치한 경우에도 NH4 위반률은 7.68%에서 8.05%로 올랐고 DO 위반률은 2.04%에서 0.72%로 낮아졌다. 반복 사용한 겨울 개발 40일에서 일치 차단과 불일치 차단을 직접 대조한 사후 분석에서 두 평가 모델 평균의 합산 위반 차이는 −0.553회 [−1.183, −0.110]였다. 기준 모델에서는 일치 차단의 공기와 DO 위반률 점추정이 모두 증가했다. 이 비교는 같은 계열의 두 모델에 대한 민감도를 보여준다.
+<!-- exp: Park/e86, Yoo/e156 and Yoo/e1374, commits 2acb791, f3897ed and b71e49f2 -->
 
 학습 정책에서 관찰한 이득도 대조 조건에 따라 달랐다. 공기량을 맞춘 위험 보정은 기존 다섯 시드에서 기본 FCSRL보다 두 위반률을 낮췄다. 여기에 실행 직전 DO 검사를 더한 방법은 새 다섯 시드에서 NH4 및 합산 비용의 추가 개선 기준에 미달했다. 차단을 적용한 FCSRL에 출력 보정과 감량 선택을 모두 더하면 기준 모델의 평균 공기 부피는 6.54% 줄었으나, 공기 절감과 두 위반률 유지를 함께 달성한 시드는 두 모델에서 각각 0/5였다.
 <!-- exp: Lee/e63 results.md, Lee/e82 RESULT.md, Yoo/e157 results.md, commits 37f7a26, 5c98df3 and 77de9a4 -->
