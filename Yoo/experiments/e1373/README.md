@@ -25,3 +25,12 @@ dest="$(mktemp -d)/replay"
 "$py" benchmarks.py --out "$dest"
 "$py" verify.py --out "$dest"
 ```
+
+## 실행 산출물
+
+GitHub 초안 릴리스 `yoo-e1373-artifacts-20261210`에 예측 배열, 비교표, 실행 및 검산 로그, 입출력 체크섬을 보관했다. 첨부 파일 `e1373-run.tar.gz`의 SHA256은 `6a3cbb65a380c45ea5aed042a6086d98c1bf5dc28d986430c7a4a528144e85a1`이다. 초안에 접근할 수 있는 계정에서 아래 명령으로 내려받아 확인할 수 있다.
+
+```bash
+gh release download yoo-e1373-artifacts-20261210 --repo UZO1226/Threemool --pattern e1373-run.tar.gz
+sha256sum e1373-run.tar.gz
+```
