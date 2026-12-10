@@ -20,7 +20,7 @@ for evaluator in ('past148', 'v11'):
         with np.load(args.root / filename) as z:
             for day in dates:
                 sel = z['day'] == day
-                np.testing.assert_equal(sorted(z['member'][sel]), range(5))
+                np.testing.assert_array_equal(np.sort(z['member'][sel]), np.arange(5))
                 nh4 = (z['nh4'][sel] > 4).sum()
                 do = (z['do'][sel] > 2).sum()
                 records.append([100 * nh4 / 475, 100 * do / 475, (nh4 + do) / 5, z['air'][sel].sum() / 20])
