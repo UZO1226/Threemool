@@ -1,10 +1,10 @@
 <!-- owner: none -->
 ## Abstract
 
-On 40 simulated winter days from Tilburg plant records, a predictive shield cut the violation cost of an ammonium feedback controller from 5.195 to 4.625; the 95% interval for air use included zero. With mismatched shield and evaluation surrogates, both cost intervals included zero. Adding actor correction and action selection to shielded FCSRL saved 6.54% air, but no seed kept both violation rates. Averaging four FCSRL policies cut air by 2.44 to 6.38% and both violation times versus the members alone on training days.
-<!-- exp: Park/e86 results.md, Yoo/e156 and Yoo/e157 results.md, commits 2acb791, f3897ed and 77de9a4; Yoo/e1218 and Yoo/e1231 README.md, commits fbc699b and 9778293 -->
+On 40 winter days simulated from Tilburg records, shielding ammonium feedback control reduced mean violations from 5.195 to 4.625 per episode. The 95% interval for the air-volume difference included zero. A paired reanalysis across two fixed evaluators found 0.553 fewer violations when shield and evaluator used the same surrogate. Adding actor correction and action selection to shielded FCSRL cut mean air by 6.54% on the base model. In each evaluator, 0/5 seeds saved air while keeping both violation rates from rising.
+<!-- exp: Park/e86, Yoo/e156, e157 and e1374, commits 2acb791, f3897ed, 77de9a4 and b7ce9452 -->
 
 ## 요약
 
-하수처리 폭기 제어에서 실행 직전에 공기 명령을 수정하는 예측 차단의 효과를 평가했다. Tilburg 처리장 기록으로 적합한 대리 모델의 겨울 40일 모의에서 암모늄 피드백 제어기에 차단을 켜자 합산 위반 비용이 5.195에서 4.625로 줄었고(날짜 블록 95% 구간 −0.960~−0.260), 공기량 차이의 구간은 0을 포함했다. 차단 모델과 평가 모델을 다르게 둔 두 조건에서는 비용 차이의 구간이 모두 0을 포함했다. 차단을 적용한 FCSRL에 출력 보정과 감량 선택을 더하면 공기가 6.54% 줄었으나, 두 위반률을 함께 유지한 시드는 두 평가 모델에서 모두 없었다. 학습된 FCSRL 정책 네 개의 명령을 평균하면 정책 학습일에서 구성원 단독 평균보다 공기가 2.44~6.38% 줄고 두 위반 시간도 짧아졌다. 결과는 모의 운전의 공기 부피와 공정 내 수질 문턱에 한정된다.
-<!-- exp: Park/e86 results.md, Yoo/e156 and Yoo/e157 results.md, commits 2acb791, f3897ed and 77de9a4; Yoo/e1218 and Yoo/e1231 README.md, commits fbc699b and 9778293 -->
+Tilburg 하수처리장 기록으로 모의한 겨울 40일에서 암모늄 피드백 제어기에 예측 차단을 켜자 에피소드당 평균 합산 위반 횟수가 5.195에서 4.625로 줄었다. 공기 부피 차이의 95% 구간은 0을 포함했다. 같은 날짜에 차단 모델만 바꾼 사후 대조에서는 두 평가 모델에 같은 가중치를 주었을 때 차단 모델과 평가 모델이 일치한 조건에서 위반이 0.553회 적었다(차이의 95% 구간 −1.183~−0.110). 차단을 적용한 FCSRL에 출력 보정과 감량 선택을 더하면 기준 모델에서 평균 공기는 6.54% 줄었다. 그러나 공기를 절감하면서 NH4와 DO 위반률을 모두 유지한 시드는 두 평가 모델 각각 0/5였다. 결과는 모의 운전에서의 공기 부피와 공정 내 수질 문턱에 한정한다.
+<!-- exp: Park/e86, Yoo/e156, e157 and e1374, commits 2acb791, f3897ed, 77de9a4 and b7ce9452 -->
