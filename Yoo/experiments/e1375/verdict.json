@@ -1,0 +1,7 @@
+{
+  "fcsrl_bracketed": 5,
+  "fcsrl_within_air": 1,
+  "n_seeds": 5,
+  "shield_vs_plain": "quality_gate_failed",
+  "primary": "air_mismatch"
+}
