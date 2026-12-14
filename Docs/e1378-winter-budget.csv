@@ -1,0 +1,7 @@
+period,plant,ctrl,shield,limit,init,effect,metric,mean,lo,hi,n_dates
+winter,mapped,aware,fixed,exact,1,minus_abac,total,-1.0218228498074458,-2.7512708600770215,0.6675481386392803,41
+winter,mapped,aware,fixed,exact,1,minus_masked,total,-3.553273427471118,-4.237227214377407,-2.8261874197689343,41
+winter,mapped,aware,off,exact,1,minus_masked,total,0.4498074454428749,-1.0546854942233639,1.9512708600770208,41
+winter,past108,aware,fixed,exact,1,minus_abac,total,-1.1922978177150183,-2.4225930680359427,0.03183568677792138,41
+winter,past108,aware,fixed,exact,1,minus_masked,total,-3.4957637997432593,-4.1910397946084705,-2.8138639281129656,41
+winter,past108,aware,off,exact,1,minus_masked,total,7.393068035943519,4.198023106546854,10.455686777920405,41
