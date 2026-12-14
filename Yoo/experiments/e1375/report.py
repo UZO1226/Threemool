@@ -115,7 +115,7 @@ for name,cfg in lock['controllers'].items():
 all_bracketed=len(actor)==5
 air_ok=all_bracketed and all(abs(pct)<=1 for pct,_ in actor)
 status='outside_calibration_range'
-result=dict(fcsrl_bracketed=len(actor), fcsrl_within_air=sum(abs(pct)<=1 for pct,_ in actor),
+result=dict(fcsrl_bracketed=len(actor), fcsrl_within_air=sum(1 for pct,_ in actor if abs(pct)<=1),
             n_seeds=5, shield_vs_plain=shield_status)
 intervals=[]
 if all_bracketed:
