@@ -35,7 +35,7 @@ HP, HH, HC, OPF = ("{%s}" % NS[k] for k in ("hp", "hh", "hc", "opf"))
 FIG_WIDTH = 20781    # 양식 그림 폭 (HWPUNIT, 약 73mm)
 FIG_MAX_H = 22000    # 그림 최대 높이
 TABLE_WIDTH = 22482  # 양식 표 폭
-ROW_H = 1482         # 표 행 높이 (내용에 맞게 한글에서 늘어난다)
+ROW_H = 1350         # 표 행 높이 (내용에 맞게 한글에서 늘어난다)
 PX = 75              # 96 dpi 기준 픽셀당 HWPUNIT
 PART_RE = re.compile(r"^[ⅠⅡⅢⅣⅤⅥ]\.")
 
@@ -242,6 +242,13 @@ class Builder:
         self.zin = zipfile.ZipFile(template)
         self.section = etree.fromstring(self.zin.read("Contents/section0.xml"))
         self.header = etree.fromstring(self.zin.read("Contents/header.xml"))
+        # 한양 HFT가 설치된 한글에서는 원 서체를 쓰고, 없는 뷰어에는 같은 계열을 지정한다.
+        substitutes = {"한양신명조": "Noto Serif CJK KR", "한양중고딕": "Noto Sans CJK KR"}
+        for font in self.header.iter(HH + "font"):
+            fallback = substitutes.get(font.get("face"))
+            if fallback and font.find(HH + "substFont") is None:
+                font.insert(0, etree.Element(HH + "substFont", face=fallback,
+                                              type="TTF", isEmbedded="0"))
         self.hpf = etree.fromstring(self.zin.read("Contents/content.hpf"))
         self.chars = CharPrs(self.header)
         self.top = list(self.section)
@@ -249,6 +256,8 @@ class Builder:
         self.oid = 1500000000
         self.images = []
         self.proto = self.find_protos()
+        self.paras = self.header.find(f".//{HH}paraProperties")
+        self.para_styles = {}
 
     def find(self, pred, what, items=None):
         for p in items if items is not None else self.top:
@@ -296,10 +305,12 @@ class Builder:
             tab.tail = part
         return t
 
-    def set_text(self, p, text, rich=True):
-        """문단의 글자를 바꾼다. 첫 run 의 글자 모양을 바탕으로 쓴다."""
+    def set_text(self, p, text, rich=True, base=None):
+        """공백이나 안내문 앞의 서식 대신 실제 텍스트의 글자 모양을 사용한다."""
         runs = p.findall(HP + "run")
-        base = runs[0].get("charPrIDRef") if runs else "0"
+        if base is None:
+            source = next((r for r in runs if text_of(r)), runs[0] if runs else None)
+            base = source.get("charPrIDRef") if source is not None else "0"
         for r in runs:
             p.remove(r)
         for e in p.findall(HP + "linesegarray"):
@@ -322,6 +333,34 @@ class Builder:
         if text is not None:
             self.set_text(p, text, rich)
         return p
+
+    def paragraph_style(self, p, *, align=None, keep_next=False):
+        base = p.get("paraPrIDRef")
+        key = (base, align, keep_next)
+        if key not in self.para_styles:
+            style = copy.deepcopy(self.paras.find(f"{HH}paraPr[@id='{base}']"))
+            new_id = str(max(int(it.get("id")) for it in self.paras) + 1)
+            style.set("id", new_id)
+            if align:
+                style.find(HH + "align").set("horizontal", align)
+            if keep_next:
+                style.find(HH + "breakSetting").attrib.update(dict(keepWithNext="1", keepLines="1"))
+            self.paras.append(style)
+            self.paras.set("itemCnt", str(len(self.paras)))
+            self.para_styles[key] = new_id
+        p.set("paraPrIDRef", self.para_styles[key])
+
+    @staticmethod
+    def attach_caption(obj, paragraphs, side):
+        width = obj.find(HP + "sz").get("width")
+        caption = etree.Element(HP + "caption", side=side, fullSz="0",
+                                width=width, gap="1450" if side == "TOP" else "650", lastWidth=width)
+        sub = etree.SubElement(caption, HP + "subList", id="", textDirection="HORIZONTAL",
+                               lineWrap="BREAK", vertAlign="TOP", linkListIDRef="0",
+                               linkListNextIDRef="0", textWidth="0", textHeight="0",
+                               hasTextRef="0", hasNumRef="0")
+        sub.extend(paragraphs)
+        obj.find(HP + "outMargin").addnext(caption)
 
     def picture(self, path):
         data = path.read_bytes()
@@ -347,12 +386,18 @@ class Builder:
         pic.find(HP + "orgSz").attrib.update(dict(width=str(ow), height=str(oh)))
         pic.find(HP + "curSz").attrib.update(dict(width=str(w), height=str(h)))
         rect = pic.find(HP + "imgRect")
-        for name, (x, y) in zip(("pt0", "pt1", "pt2", "pt3"), ((0, 0), (w, 0), (w, h), (0, h))):
+        for name, (x, y) in zip(("pt0", "pt1", "pt2", "pt3"), ((0, 0), (ow, 0), (ow, oh), (0, oh))):
             rect.find(HC + name).attrib.update(dict(x=str(x), y=str(y)))
         pic.find(HP + "imgClip").attrib.update(dict(left="0", top="0", right=str(ow), bottom=str(oh)))
         pic.find(HP + "imgDim").attrib.update(dict(dimwidth=str(ow), dimheight=str(oh)))
         pic.find(HC + "img").set("binaryItemIDRef", item_id)
         pic.find(HP + "sz").attrib.update(dict(width=str(w), height=str(h)))
+        rendering = pic.find(HP + "renderingInfo")
+        for matrix in rendering:
+            matrix.attrib.update(dict(e1="1", e2="0", e3="0", e4="0", e5="1", e6="0"))
+        scaling = rendering.find(HC + "scaMatrix")
+        scaling.attrib.update(dict(e1=str(w / ow), e5=str(h / oh)))
+        pic.find(HP + "shapeComment").text = path.stem
         return p
 
     def table(self, rows):
@@ -361,11 +406,21 @@ class Builder:
         tbl.set("id", self.new_id())
         trs = tbl.findall(HP + "tr")
         head_tc = copy.deepcopy(trs[0].find(HP + "tc"))
-        body_tc = copy.deepcopy(trs[1].find(HP + "tc")) if len(trs) > 1 else copy.deepcopy(head_tc)
+        body_tc = trs[min(2, len(trs) - 1)].find(HP + "tc")
         for tr in trs:
             tbl.remove(tr)
         ncol = max(len(r) for r in rows)
-        colw = TABLE_WIDTH // ncol
+        # 열마다 가장 긴 단어와 셀 길이를 함께 고려해 숫자와 단위의 줄바꿈을 줄인다.
+        weights = []
+        for ci in range(ncol):
+            cells = [row[ci] for row in rows if ci < len(row)]
+            longest = max((len(token) for cell in cells for token in cell.split()), default=1)
+            preferred = max(map(len, cells), default=1)
+            weights.append(max(4, longest, min(preferred, 16) * 0.8) + 1)
+        widths = [round(TABLE_WIDTH * weight / sum(weights)) for weight in weights]
+        widths[-1] += TABLE_WIDTH - sum(widths)
+        tbl.set("pageBreak", "NONE")
+        tbl.find(HP + "inMargin").attrib.update(dict(left="150", right="150", top="90", bottom="90"))
         for ri, row in enumerate(rows):
             tr = etree.SubElement(tbl, HP + "tr")
             for ci in range(ncol):
@@ -375,12 +430,20 @@ class Builder:
                 for extra in cps[1:]:
                     sub.remove(extra)
                 self.set_text(cps[0], row[ci] if ci < len(row) else "")
+                tc.set("header", "1" if ri == 0 else "0")
+                tc.set("hasMargin", "1")
+                tc.find(HP + "cellMargin").attrib.update(dict(left="150", right="150", top="90", bottom="90"))
+                cell_text = row[ci] if ci < len(row) else ""
+                alignment = "RIGHT" if ri and re.match(r"^[+−0-9]", cell_text) else "LEFT"
+                self.paragraph_style(cps[0], align=alignment)
+                cps[0].set("id", str(self.pid))
+                self.pid += 1
                 tc.find(HP + "cellAddr").attrib.update(dict(colAddr=str(ci), rowAddr=str(ri)))
                 tc.find(HP + "cellSpan").attrib.update(dict(colSpan="1", rowSpan="1"))
-                tc.find(HP + "cellSz").attrib.update(dict(width=str(colw), height=str(ROW_H)))
+                tc.find(HP + "cellSz").attrib.update(dict(width=str(widths[ci]), height=str(ROW_H)))
                 tr.append(tc)
         tbl.attrib.update(dict(rowCnt=str(len(rows)), colCnt=str(ncol)))
-        tbl.find(HP + "sz").attrib.update(dict(width=str(colw * ncol), height=str(ROW_H * len(rows))))
+        tbl.find(HP + "sz").attrib.update(dict(width=str(TABLE_WIDTH), height=str(ROW_H * len(rows))))
         return p
 
     # -- 전체 조립
@@ -389,14 +452,17 @@ class Builder:
         title_tbl = self.top[0].find(f".//{HP}tbl")
         if title_tbl is None:
             fail("양식 첫 문단에 제목 표가 없다")
-        for p in title_tbl.iter(HP + "p"):
+        # 접수본 첫 쪽에서 오른쪽 단도 제목, 초록, 키워드 아래에서 시작한다.
+        title_tbl.find(HP + "sz").set("height", "35500")
+        front_cell = title_tbl.find(f".//{HP}subList")
+        for p in list(front_cell.findall(HP + "p")):
             t = text_of(p)
-            if "논문제목" in t:
+            if not t or "저자이름" in t:
+                front_cell.remove(p)
+            elif "논문제목" in t:
                 self.set_text(p, front["title_ko"], rich=False)
             elif "Paper Title" in t:
                 self.set_text(p, front["title_en"], rich=False)
-            elif "저자이름" in t:
-                self.set_text(p, "", rich=False)  # 신규 접수본은 저자 정보를 넣지 않는다
             elif t.startswith("Abstract"):
                 self.set_text(p, "Abstract", rich=False)
             elif "Please put the abstract" in t:
@@ -407,12 +473,19 @@ class Builder:
                 self.set_text(p, front["yoyak"])
             elif t.startswith("Key words"):
                 self.set_text(p, f"Key words : {front['keywords']}", rich=False)
-        for top in self.top:
-            if "Corresponding author" in text_of(top) and top.find(f".//{HP}tbl") is not None:
-                for p in top.iter(HP + "p"):
-                    t = text_of(p)
-                    if "신규논문 시 삭제" in t or "Corresponding author" in t:
-                        self.set_text(p, "", rich=False)
+        # 접수용은 저자 정보와 견본의 출판 이력을 싣지 않는다.
+        for top in self.top[1:self.top.index(self.proto["start"])]:
+            self.section.remove(top)
+
+    def table_caption(self, key, prefix, title):
+        p = self.clone(key)
+        runs = p.findall(HP + "run")
+        number_style = runs[0].get("charPrIDRef")
+        title_style = runs[-1].get("charPrIDRef")
+        self.set_text(p, prefix, rich=False, base=number_style)
+        run = etree.SubElement(p, HP + "run", charPrIDRef=self.chars.get(title_style))
+        run.append(self.make_t(title))
+        return p
 
     def build_body(self, blocks):
         out = []
@@ -421,17 +494,21 @@ class Builder:
             if out and out[-1][0] != "blank":
                 out.append(("blank", self.clone("blank", "", rich=False)))
 
+        table_captions = []
         prev = None
         for kind, val in blocks:
             if kind == "part":
                 blank()
                 key = "refs_head" if val == "References" else "part"
-                out.append((kind, self.clone(key, val, rich=False)))
-                blank()
+                heading = self.clone(key, val, rich=False)
+                self.paragraph_style(heading, keep_next=True)
+                out.append((kind, heading))
             elif kind in ("h1", "h2", "h3"):
-                if prev != "part":
+                if prev not in ("part", "h1", "h2"):
                     blank()
-                out.append((kind, self.clone(kind, val, rich=False)))
+                heading = self.clone(kind, val, rich=False)
+                self.paragraph_style(heading, keep_next=True)
+                out.append((kind, heading))
             elif kind == "para":
                 out.append((kind, self.clone("body", val)))
             elif kind == "code":
@@ -446,15 +523,25 @@ class Builder:
             elif kind == "fig_en":
                 out.append((kind, self.clone("fig_en", val, rich=False)))
             elif kind == "fig_ko":
-                out.append((kind, self.clone("fig_ko", f"그림\t{val[0]}.\t{val[1]}", rich=False)))
+                korean = self.clone("fig_ko", f"그림 {val[0]}. {val[1]}", rich=False)
+                if len(out) >= 2 and out[-2][0] == "img" and out[-1][0] == "fig_en":
+                    english = out.pop()[1]
+                    self.attach_caption(out[-1][1].find(f".//{HP}pic"), [english, korean], "BOTTOM")
+                else:
+                    out.append((kind, korean))
                 blank()
             elif kind == "tab_en":
                 blank()
-                out.append((kind, self.clone("tab_en", val, rich=False)))
+                number, title = val.split(". ", 1)
+                table_captions.append(self.table_caption("tab_en", number + ". ", title))
             elif kind == "tab_ko":
-                out.append((kind, self.clone("tab_ko", f"표\t{val[0]}.  {val[1]}", rich=False)))
+                table_captions.append(self.table_caption("tab_ko", f"표 {val[0]}. ", val[1]))
             elif kind == "table":
-                out.append((kind, self.table(val)))
+                paragraph = self.table(val)
+                if table_captions:
+                    self.attach_caption(paragraph.find(f".//{HP}tbl"), table_captions, "TOP")
+                    table_captions.clear()
+                out.append((kind, paragraph))
                 blank()
             elif kind == "ref":
                 out.append((kind, self.clone("ref", val)))
